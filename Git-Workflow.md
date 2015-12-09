@@ -11,7 +11,7 @@ The general process for working with Polly is:
 
 You should **never** work on a clone of master, and you should **never** send a pull request from master - always from a branch. The reasons for this are detailed below.
 
-## Basic Git workflow
+## Learning Git Workflow
 For an introduction to Git, check out [GitHub Guides](https://guides.github.com/). For more information about GitHub Flow, please head over to the [Understanding the GitHub Flow](https://guides.github.com/introduction/flow/index.html) illustrated guide, both by the awesome people at GitHub.
 
 ## Handling Updates from Upstream/Master
