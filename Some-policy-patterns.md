@@ -1,9 +1,11 @@
+There are many ways of using Polly.  The examples below show common patterns and address queries which have been raised in github issues.
+
 ## Re-using retry instances
 
 A retry policy instance can safely be used for multiple calls.  Each call to `.Execute(...)` establishes new, independent underlying policy state.  
 
 ``` csharp
-var retryPolicy = Policy.Handle<Exception>().Retry(3);
+var retryPolicy = Policy.Handle<SomeException>().Retry(3);
 
 // Imagine Foo() encounters exceptions twice but succeeds on the third try ...
 retryPolicy.Execute(() => Foo()); 
@@ -16,7 +18,7 @@ More generalised:
 ``` csharp
 public class SubsystemGateway()
 {
-    var retryPolicy = Policy.Handle<Exception>().Retry(3);
+    var retryPolicy = Policy.Handle<HttpException>().Retry(3);
 
     public SomeResult PlaceCallA()
     {
@@ -41,7 +43,7 @@ In the below example, the shared circuit-breaker means if multiple CallA failure
 ``` csharp
 public class SubsystemGateway()
 {
-    var breaker = Policy.Handle<Exception>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
+    var breaker = Policy.Handle<HttpException>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
 
     public SomeResult PlaceCallA()
     {
@@ -66,8 +68,8 @@ Calls through policies may be nested:
 ``` csharp
 public class SubsystemGateway()
 {
-    var retryPolicy = Policy.Handle<Exception>().Retry(3);
-    var breaker = Policy.Handle<Exception>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
+    var retryPolicy = Policy.Handle<HttpException>().Retry(3);
+    var breaker = Policy.Handle<HttpException>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
 
     public SomeResult PlaceCallA()
     {
@@ -93,4 +95,4 @@ The internal state of policy instances is thread-safe, but non-thread-safe deleg
 
 ## Async variants
 
-The information on this page applies equally to `.ExecuteAsync(...)` variants as `.Execute(...)`
+The information on this page applies equally to `.Execute(...)` and `.ExecuteAsync(...)` variants.
