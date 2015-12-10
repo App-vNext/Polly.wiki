@@ -18,7 +18,7 @@ For an introduction to Git, check out [GitHub Guides](https://guides.github.com/
 
 While you're working away in your branch it's quite possible that your upstream master may be updated. If this happens you should:
 
-1. [Stash](http://progit.org/book/ch6-3.html) any un-committed changes you need to
+1. [Stash](http://git-scm.com/book/en/v2/Git-Tools-Stashing-and-Cleaning) any un-committed changes you need to
 1. `git checkout master`
 1. `git pull upstream master`
 1. `git rebase master myBranch`
