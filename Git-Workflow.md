@@ -1,6 +1,7 @@
 The general process for working with Polly is:
 
 1. [Fork](http://help.github.com/forking/) on GitHub
+1. Make sure your line endings are [correctly configured](Stifle the excess file changes: Fix your line endings!)
 1. Clone your fork locally
 1. Configure the upstream repo (`git remote add upstream git://github.com/App-vNext/Polly`)
 1. Create a local branch (`git checkout -b myBranch`)
