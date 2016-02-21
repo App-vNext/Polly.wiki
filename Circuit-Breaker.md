@@ -30,7 +30,7 @@ All exceptions thrown by actions executed through the policy (both handled excep
 
 As the circuit-breaker must track failures across multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
 
-## Circuit state (eg for health reporting) (Polly v4.0)
+## Circuit state (for health reporting) (Polly v4.0)
 
 ```csharp
 CircuitState state = breaker.CircuitState;
@@ -54,7 +54,7 @@ CircuitState.Isolated
 _Note_: It is _not_ suggested to the query the circuit state as a basis for deciding whether to place an action.  Code such as this:
 
 ```csharp
-if (!breaker.State == breakerState.Open && !breaker.State == breakerState.Isolated)
+if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated)
 {
   breaker.Execute(...) // place call
 }
