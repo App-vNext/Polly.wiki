@@ -8,7 +8,7 @@ RetryPolicy retry = Policy
 ```
 The above example will create a retry policy which will retry three times, an action which fails with an exception handled by the Policy.
 
-## How it works
+## How Polly Retry works
 
 The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
 
