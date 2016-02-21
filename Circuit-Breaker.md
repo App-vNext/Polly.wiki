@@ -28,7 +28,9 @@ All exceptions thrown by actions executed through the policy (both handled excep
 
 ### Thread-safety and locking
 
-As the circuit-breaker must track failures across multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
+As the circuit-breaker must track failures _across_ multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
+
+The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe!
 
 ## Circuit state (for health reporting) (Polly v4.0)
 
