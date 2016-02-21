@@ -1,0 +1,63 @@
+_For an overview of retry syntax and the retry options available, first read https://github.com/App-vNext/Polly#retry.  This article describes the operation of Retry policies in more detail._
+
+```csharp
+RetryPolicy retry = Policy
+  .Handle<HttpException>()
+  .Or<WebException>()
+  .Retry(3);
+```
+The above example will create a retry policy which will retry three times, an action which fails with an exception handled by the Policy.
+
+## How it works
+
+The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
+
+If the action throws an unhandled exception, this is rethrown and the policy exits: no further tries are made.
+
+If the action throws a handled exception, the policy:
+* Counts the exception
+* Checks whether another retry is permitted.  
+  - If not, the exception is rethrown and the policy terminates.
+  - If another try is permitted, the policy:
+* Raises the onRetry delegate (if configured)
+* In the case of WaitAndRetry, calculates the duration to wait from the IEnumerable<TimeSpan>  or Func<int, TimeSpan> configured, and waits.
+* Retries executing the action.
+
+## Overall number of attempts
+
+The overall number of attempts that may be made to execute the action is 1 + the number of retries configured.  For example, if the policy is configured .Retry(3), up to four attempts are made: the initial attempt, plus up to three retries.
+
+## Exponential backoff
+
+A common retry strategy is exponential backoff: this allows for retries to be made initially quickly, but then at progressively longer intervals, to avoid hitting a subsystem with too many simultaneous calls if the subsystem may be struggling.
+
+Exponential backoff can be achieved by configuring waits-between-retries manually:
+
+```csharp
+Policy
+  .Handle<DivideByZeroException>()
+  .WaitAndRetry(new[]
+  {
+    TimeSpan.FromSeconds(1),
+    TimeSpan.FromSeconds(2),
+    TimeSpan.FromSeconds(3)
+  });
+```
+
+or by calculation:
+
+```csharp
+Policy
+  .Handle<DivideByZeroException>()
+  .WaitAndRetry(5, retryAttempt => 
+    TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)) 
+  );
+```
+
+## Thread-safety
+
+Each call to `.Execute(…)` (or similar) through a retry policy maintains its own private state.  A retry policy can therefore be re-used safely in a multi-threaded environment.
+
+## OnRetry delegate
+
+The delegate is executed immediately after the policy determines a retry is permitted, but before (when waits apply) the wait-between-tries commences.  Parameters passed (depending on overload chosen) include the exception, duration of wait before the next try, and (where relevant) context.
