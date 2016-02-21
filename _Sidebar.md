@@ -3,4 +3,5 @@
 1. **Contributing**
  - [[Git Workflow]]
  - [[Fix your line endings!|Stifle the excess file changes: Fix your line endings!]]
+1. [[Circuit Breaker]]
 1. [[Some policy patterns]]
