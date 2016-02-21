@@ -58,6 +58,8 @@ Policy
 
 Each call to `.Execute(…)` (or similar) through a retry policy maintains its own private state.  A retry policy can therefore be re-used safely in a multi-threaded environment.
 
+The internal operation of the retry policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe!
+
 ## OnRetry delegate
 
 The delegate is executed immediately after the policy determines a retry is permitted, but before (when waits apply) the wait-between-tries commences.  
