@@ -60,4 +60,4 @@ Each call to `.Execute(…)` (or similar) through a retry policy maintains its o
 
 ## OnRetry delegate
 
-The delegate is executed immediately after the policy determines a retry is permitted, but before (when waits apply) the wait-between-tries commences.  Parameters passed (depending on overload chosen) include the exception, duration of wait before the next try, and (where relevant) context.
+The delegate is executed immediately after the policy determines a retry is permitted, but before (when waits apply) the wait-between-tries commences.  
