@@ -60,7 +60,7 @@ if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated
 }
 ```
 
-is not recommended.  First, it is redundant: it is sufficient just to place the call `breaker.Execute(...)`, and the breaker will decide whether the action can be executed.  Second, in a multi-threaded environment, the breaker state could in any case change between evaluating the if condition and executing the action.
+is not recommended.  First, it is redundant: it is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide whether the action can be executed.  Second, in a multi-threaded environment, the breaker state could in any case change between evaluating the if condition and executing the action.
 
 ## Manual control  (Polly v4.0)
 
