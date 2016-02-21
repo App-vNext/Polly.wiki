@@ -1,6 +1,6 @@
 # Circuit Breaker
 
-_For basic circuit-breaker syntax and background to the concept, read first the https://github.com/App-vNext/Polly/blob/master/README.md#circuit-breaker and articles within the readme at the foot of the Circuit-Breaker section.  This article describes the operation of the circuit-breaker in detail._
+_For basic circuit-breaker syntax and background to the concept, read first https://github.com/App-vNext/Polly#circuit-breaker and circuit-breaker articles linked at the foot of that section.  This article describes the operation of the circuit-breaker in detail._
 
 ```csharp
 CircuitBreakerPolicy breaker = Policy
@@ -10,7 +10,7 @@ CircuitBreakerPolicy breaker = Policy
 
 The above example will create a circuit-breaker which would break after two exceptions of the handled type (`HttpException`) are thrown by actions executed through the policy.  The circuit would remain broken for 1 minute.  
 
-## How it works ##
+## How the Polly CircuitBreaker works 
 
 Consider `.CircuitBreaker(int, TimeSpan)`.  
 
