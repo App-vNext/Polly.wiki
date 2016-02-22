@@ -22,9 +22,9 @@ For the Nth (consecutive) action through the policy throwing a handled exception
 
 For the given timespan thereafter, any action executed through the policy will be blocked (not executed); instead, the call will fail fast with a `BrokenCircuitException`.  This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
 
-At the first action executed after the timespan, the circuit will transition to the half-open state.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to open.  If the call throws no exception, the circuit transitions back to closed.
+At the first action executed after the timespan, the circuit will transition to the half-open state.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to open, and remains open again for the configured timespan.  If the call throws no exception, the circuit transitions back to closed.
 
-All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are rethrown.  The circuit-breaker _measures_ handled exceptions thrown by actions, in order to determine breaking action, but (unlike retry) does not absorb them.  Using circuit-breaker nested within a retry policy (or vice versa) can be a powerful combination.
+All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are rethrown.  The circuit-breaker _measures_ handled exceptions thrown by actions, in order to determine breaking action, but (unlike retry) does not absorb them.  Consider using circuit-breaker nested within a retry policy (or vice versa), for a powerful combination.
 
 ### Thread-safety and locking
 
