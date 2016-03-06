@@ -16,7 +16,7 @@ Consider `.CircuitBreaker(int, TimeSpan)`.
 
 The circuit initially starts closed.  
 
-The circuit will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int` number of exceptions the policy was configured with.   (If fewer than N _consecutive_ handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on next success.)
+The circuit will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int` number of exceptions the policy was configured with.   (If fewer than N _consecutive_ handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on that next success.)
 
 For the Nth (consecutive) action through the policy throwing a handled exception, the circuit will transition to open, but the original exception will still be thrown.  
 
