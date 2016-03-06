@@ -16,7 +16,7 @@ Consider `.CircuitBreaker(int, TimeSpan)`.
 
 The circuit initially starts closed.  
 
-The circuit will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int` number of exceptions the policy was configured with.   
+The circuit will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int` number of exceptions the policy was configured with.   If fewer than N _consecutive_ exceptions handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again.
 
 For the Nth (consecutive) action through the policy throwing a handled exception, the circuit will transition to open, but the original exception will still be thrown.  
 
@@ -25,6 +25,8 @@ For the given timespan thereafter, any action executed through the policy will b
 At the first action executed after the timespan, the circuit will transition to the half-open state.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to open, and remains open again for the configured timespan.  If the call throws no exception, the circuit transitions back to closed.
 
 All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are rethrown.  The circuit-breaker _measures_ handled exceptions thrown by actions, in order to determine breaking action, but (unlike retry) does not absorb them.  Consider using circuit-breaker nested within a retry policy (or vice versa), for a powerful combination.
+
+Unhandled exceptions thrown by an action governed by a circuit-breaker are rethrown, and have no effect on the metrics governing circuit state.
 
 ### Thread-safety and locking
 
