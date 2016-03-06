@@ -6,7 +6,7 @@ RetryPolicy retry = Policy
   .Or<WebException>()
   .Retry(3);
 ```
-The above example will create a retry policy which will retry three times, an action which fails with an exception handled by the Policy.
+The above example will create a retry policy which will retry up to three times, an action which fails with an exception handled by the Policy.
 
 ## How Polly Retry works
 
@@ -25,7 +25,7 @@ If the action throws a handled exception, the policy:
 
 ## Overall number of attempts
 
-The overall number of attempts that may be made to execute the action is 1 + the number of retries configured.  For example, if the policy is configured .Retry(3), up to four attempts are made: the initial attempt, plus up to three retries.
+The overall number of attempts that may be made to execute the action is one plus the number of retries configured.  For example, if the policy is configured .Retry(3), up to four attempts are made: the initial attempt, plus up to three retries.
 
 ## Exponential backoff
 
@@ -40,7 +40,7 @@ Policy
   {
     TimeSpan.FromSeconds(1),
     TimeSpan.FromSeconds(2),
-    TimeSpan.FromSeconds(3)
+    TimeSpan.FromSeconds(4)
   });
 ```
 
@@ -49,7 +49,7 @@ or by calculation:
 ```csharp
 Policy
   .Handle<DivideByZeroException>()
-  .WaitAndRetry(5, retryAttempt => 
+  .WaitAndRetry(3, retryAttempt => 
     TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)) 
   );
 ```
