@@ -1,7 +1,7 @@
 # Polly Roadmap
 The roadmap indicates currently envisaged or candidate development directions for Polly.
 
-To comment on the roadmap - overall direction, new features, prioritisation requests - comment under the roadmap placeholder issue #XXX.  **_Community feedback on features you would like, or priorities, is actively sought._**  
+To comment on the roadmap - overall direction, new features, prioritisation requests - comment under the roadmap [placeholder issue #90](https://github.com/App-vNext/Polly/issues/90).  **_Community feedback on features you would like, or priorities, is actively sought._**  
 
 
 ## Current roadmap
@@ -115,7 +115,7 @@ Policy
 
 ## Getting involved!
 
-Comment on this roadmap [here]
+Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
 
 Expressions of interest in developing any of the above functionality welcome! (if a major feature, contact the Polly team first, to avoid duplication of effort on either side).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!  
 
