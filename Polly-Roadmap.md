@@ -1,5 +1,5 @@
 # Polly Roadmap
-The roadmap indicates currently envisaged development directions for Polly.
+The roadmap indicates currently envisaged or candidate development directions for Polly.
 
 To comment on the roadmap - overall direction, new features, prioritisation requests - comment under the roadmap placeholder issue #XXX.  **_Community feedback on features you would like, or priorities, is actively sought._**  
 
