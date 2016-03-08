@@ -95,7 +95,7 @@ Policy
   .ExecuteAsync(...) // Executes the action through the pipeline of policies, nested within each other.
 ```
 
-_Is this the best syntax? Is pipeline the best terminology? The idea is that the policies to the left (in the pipeline declaration) wrap those further to the right, the combined set eventually wrapping the action._
+_Are there better syntax options for this? Is pipeline the best terminology? The idea is that the policies to the left (in the pipeline declaration) wrap those further to the right, the combined set eventually wrapping the action._
 
 ### Further enhancements to existing functionality
 
