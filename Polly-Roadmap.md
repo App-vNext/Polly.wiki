@@ -14,13 +14,13 @@ _may be under active development, may be found in an upcoming release_
 
 **Align Polly to [.Net Core](https://dotnet.github.io/)** ([#51](https://github.com/App-vNext/Polly/pull/51))
 
-**Policies to handle return values** ([#14](https://github.com/App-vNext/Polly/issues/14)) New Policy configuration to handle both exceptions and return values.  This may be particularly useful for policies protecting HTTP calls, which may return failure either as an exception or an HTTP status code.  Policies of this kind should be able to handle both exceptions and return values in the same policy, eg:
+**Policies to handle return values** ([#14](https://github.com/App-vNext/Polly/issues/14)) New Policy configuration to handle both exceptions and return values.  An example usage might be policies protecting HTTP calls, which may return failure either as an exception or an HTTP status code; but it could be applied to any function returning failure as status codes.  Policies of this kind should be able to handle both exceptions and return values in the same policy, eg:
 
 ```csharp
 // Feature under consideration
 HttpResponse result = Policy
   .Handle<HttpException>()
-  .Or<HttpResponse>(r => r.StatusCode != 200)
+  .Or<HttpResponse>(r => r.StatusCode != 200) // (crude status code filtering for illustration only...)
   .Retry(...)
   .Execute<HttpResponse>( /* some Func<...,HttpResponse> */ )
 ```
