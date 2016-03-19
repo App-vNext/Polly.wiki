@@ -105,7 +105,7 @@ _Are there better syntax options for this? Is pipeline the best terminology? The
 // Possible syntax
 Policy
   .Handle<Whatever>(...)
-  .ProportionCircuitBreaker(int exceptionThreshold, int perTotal, TimeSpan durationOfBreak)
+  .ProportionCircuitBreaker(int exceptionThreshold, int perTotalActions, TimeSpan durationOfBreak)
 
 // Possible syntax
 Policy
