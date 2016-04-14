@@ -125,10 +125,10 @@ Expressions of interest in developing any of the above functionality welcome! (i
 
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
-### Delivered features from previous Roadmaps
+### Features delivered from previous Roadmaps
 
-March 2016: Full ContextualPolicy support
+_Mar 2016:_ Full ContextualPolicy support
 
-February 2016: Manual control and public state for circuit breaker, for health/performance monitoring
+_Feb 2016:_ Manual control and public state for circuit breaker, for health/performance monitoring
 
-January 2016: Full async support.
+_Jan 2016:_ Full async support.
