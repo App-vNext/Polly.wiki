@@ -2,7 +2,7 @@
 
 The original Polly `CircuitBreaker` takes the number of consecutive exceptions thrown as its indicator of the health of the underlying actions.  This remains highly effective in many scenarios, is easy to understand, and simple to configure.  We recommend it as the starting point for most situations.
 
-There are however situations where a breaker with more detailed configuration parameters may be useful.  In high-throughput (and variable throughput) scenarios particularly, proportion of failures can be a more consistent indicator of circuit health than consecutive count, which can fluctuate with load.
+There are however situations where a breaker with more detailed configuration parameters may be useful.  In high-throughput (and variable throughput) scenarios in particular, proportion of failures can be a more consistent indicator of circuit health than consecutive count, which can fluctuate with load.
 
 # The AdvancedCircuitBreaker (v4.2)
 
