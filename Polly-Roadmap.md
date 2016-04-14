@@ -99,20 +99,6 @@ _Are there better syntax options for this? Is pipeline the best terminology? The
 
 ### Further enhancements to existing functionality
 
-**Ability to circuit break on proportion or frequency** The current (v4) circuit-breaker breaks on a number of consecutive action failures.  However, some systems may exhibit intermittent failure without a particularly high consecutive failure rate, eg ffsffsffsf (s= success, f=failure).  The ability to set a threshold for breaking the circuit based on proportion of failures (eg 7 in 10) or frequency (eg 5 per second) could address these scenarios.
-
-```csharp
-// Possible syntax
-Policy
-  .Handle<Whatever>(...)
-  .ProportionCircuitBreaker(int exceptionThreshold, int perTotalActions, TimeSpan durationOfBreak)
-
-// Possible syntax
-Policy
-  .Handle<Whatever>(...)
-  .FrequencyCircuitBreaker(int exceptionThreshold, TimeSpan perTimeSpan, TimeSpan durationOfBreak)
-```
-
 **Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/50).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
 
 ## Getting involved!
@@ -126,6 +112,8 @@ Expressions of interest in developing any of the above functionality welcome! (i
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 ### Features delivered from previous Roadmaps
+
+_April 2016_: Advanced Circuit Breaker
 
 _Mar 2016:_ Full ContextualPolicy support
 
