@@ -4,7 +4,7 @@ The original Polly `CircuitBreaker` takes the number of consecutive exceptions t
 
 There are however situations where a breaker with more detailed configuration parameters may be useful.  In high-throughput (and variable throughput) scenarios particularly, proportion of failures can be a more consistent indicator of circuit health than consecutive count, which can fluctuate with load.
 
-# The AdvancedCircuitBreaker
+# The AdvancedCircuitBreaker (v4.2)
 
 The `AdvancedCircuitBreaker` offers a circuit-breaker which:
 
