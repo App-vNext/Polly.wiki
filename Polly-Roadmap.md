@@ -3,7 +3,7 @@ The roadmap indicates currently envisaged or candidate development directions fo
 
 To comment on the roadmap - overall direction, new features, prioritisation requests - comment under the [roadmap placeholder issue](https://github.com/App-vNext/Polly/issues/90).  
 
-**_Community feedback on features you would like, or priorities, is actively sought._**  
+_Community feedback on features you would like, or priorities, is welcome._
 
 
 ## Current roadmap
