@@ -17,7 +17,7 @@ The `AdvancedCircuitBreaker` offers a circuit-breaker which:
 ```
 Policy
   .Handle<Whatever>(...)
-  .AdvancedCircuitBreaker(double failureThreshold, TimeSpan samplingDuration, int minimumThroughput)
+  .AdvancedCircuitBreaker(double failureThreshold, TimeSpan samplingDuration, int minimumThroughput, TimeSpan durationOfBreak)
 ```
 
 ## Definition
