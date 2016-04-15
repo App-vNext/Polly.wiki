@@ -1,8 +1,8 @@
 # The original CircuitBreaker
 
-The original Polly `CircuitBreaker` takes the number of consecutive exceptions thrown as its indicator of the health of the underlying actions.  This remains highly effective in many scenarios, is easy to understand, and simple to configure.  We recommend it as the starting point for most situations.
+The original Polly `CircuitBreaker` takes the number of consecutive exceptions thrown as its indicator of the health of the underlying actions.  This remains highly effective in many scenarios, is easy to understand, and simple to configure.  We recommend it as the starting point for many situations.
 
-There are however situations where a breaker with more detailed configuration parameters may be useful.  In high-throughput (and variable throughput) scenarios in particular, proportion of failures can be a more consistent indicator of circuit health than consecutive count, which can fluctuate with load.
+There are however situations where a breaker with more detailed configuration parameters may be useful.  In high-throughput (and variable throughput) scenarios in particular, proportion of failures can be a more consistent indicator of circuit health than consecutive count, which may fluctuate with load.
 
 # The AdvancedCircuitBreaker (v4.2)
 
@@ -75,9 +75,9 @@ The `samplingDuration` is the duration over which statistics are measured; any s
 
 + Keep in mind that this translates into how quickly your circuit will respond to failure.  For a responsive circuit, configure `samplingDuration` in the order of seconds (rather than minutes or hours).  
 
-To understand this, consider how a 'long tail' of successes may affect statistics.  Consider a circuit with reasonable throughput, configured with a sampling duration of 5 minutes and set to break at 50% failure threshold. Suppose the actions governed by the circuit have been working perfectly (100% success) for the past 5 minutes, then 100% failure starts occurring.  Such a circuit would take (other things being equal) around 2.5 minutes to reach 50% failure rate, to 'work off' the statistics from the 100% success era.  Generalising, a circuit with sampling duration _T_ requiring a failure ratio _r_ to trip, would (other things being equal) require _T * r_ time to react to worst case (100% failure) from best case (100% success).  While the real world may not be as regular as this, circuit responsiveness remains broadly proportional to `samplingDuration` in this manner.    
+To understand this, consider how a 'long tail' of successes may affect statistics.  Consider a circuit with reasonable throughput, configured with a sampling duration of 5 minutes and set to break at 50% failure threshold. Suppose the actions governed by the circuit have been working perfectly (100% success) for the past 5 minutes plus, then 100% failure starts occurring.  Such a circuit would (other things being equal) take around 2.5 minutes to reach 50% failure rate, to 'work off' the statistics from the 100% success era.  Generalising, a circuit with sampling duration _T_ requiring a failure ratio _r_ to trip, would (other things being equal) require _T * r_ time to react to worst case (100% failure) from best case (100% success).  While the real world may not be as regular as this, circuit responsiveness remains broadly proportional to `samplingDuration` in this manner.    
 
-+ The minimum permitted for `samplingDuration` is 20 milliseconds, reflecting the minimum resolution for the circuit's timers.
++ The minimum permitted `samplingDuration` is 20 milliseconds, reflecting the minimum resolution for the circuit's timers.
 
 #### Detailed operation of failure statistics
 
