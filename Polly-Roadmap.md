@@ -12,7 +12,7 @@ _Community feedback on features you would like, or priorities, is welcome._
 
 _may be under active development, may be found in an upcoming release_
 
-**Align Polly to [.Net Core](https://dotnet.github.io/)** ([#51](https://github.com/App-vNext/Polly/pull/51)).  _We have analysed the codebase and there are no issues aligning to .NET Core save exception serialization which can be removed. Awaiting time to deliver._
+**Align Polly to [.Net Core](https://dotnet.github.io/)** ([#51](https://github.com/App-vNext/Polly/pull/51)).  _We have analysed the codebase and there are no issues aligning to .NET Core except exception serialization for transmission across AppDomains, which can be removed. Awaiting time to deliver._
 
 **Policies to handle return values** ([#14](https://github.com/App-vNext/Polly/issues/14)) New Policy configuration to handle both exceptions and return values.  An example usage might be policies protecting HTTP calls, which may return failure either as an exception or an HTTP status code; but it could be applied to any function returning failure as status codes.  Policies of this kind should be able to handle both exceptions and return values in the same policy, eg:
 
