@@ -85,8 +85,8 @@ The `samplingDuration` is not however further subdivided into slices if `samplin
 
 ### Minimum throughput
 
-Choose any minimum throughput you consider appropriate: set a value to keep statistics significant, and to eliminate hard-breaking in 'slower' periods if desired.
+Set a value to keep statistics significant, and to eliminate hard-breaking in 'slower' periods if desired.
 
-+ Keep in mind that the value should be considered a _minimum_, not close to the circuit's _typical_ throughput.  If the value is in practice too close to the circuit's typical throughput, the circuit may spend a significant proportion of time waiting to meet the minimum throughput threshold, and therefore not break as often as you might want/expect.
++ Keep in mind that the value should be considered a _minimum_, not close to the circuit's typical throughput.  If the value is in practice too close to the circuit's typical throughput, the circuit may spend a significant proportion of time waiting to meet the minimum throughput threshold, and therefore not break as often as you might want or expect.
 
-+ At the lower end of the scale, bear in mind how `minimumThroughput` will translate into the minimum resolution of the breaker's failure statistics.  A low `minimumThroughput` will result in a coarse initial resolution of the statistics.  For example, a `minimumThroughput` value of 2 will mean your circuit's minimum/initial resolution will be the value set 0%, 50%, 100%.  This may be too coarse depending on your configured `failureThreshold`.  
++ At the lower end of the scale, bear in mind how `minimumThroughput` will translate into the minimum resolution of the breaker's failure statistics.  A low `minimumThroughput` will result in a coarse initial resolution of the statistics.  For example, a `minimumThroughput` value of 2 (the lowest permitted) will mean your circuit's minimum/initial resolution will be the value set 0%, 50%, 100%.  This may be too coarse depending on your configured `failureThreshold`.  
