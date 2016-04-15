@@ -44,9 +44,23 @@ The circuit will break if, within any timespan of duration `samplingDuration`, t
 
 ## Configuration recommendations
 
-There is no substitute for tuning circuit configuration in light of the performance characteristics of your individual systems.  
+A starting configuration for governing RESTful calls to a downstream system might be:
 
-The following points are however worth bearing in mind:
+```csharp
+Policy
+   .Handle<TException>(...)
+   .AdvancedCircuitBreaker(
+        failureThreshold: 0.5,
+        samplingDuration: TimeSpan.FromSeconds(5),
+        minimumThroughput: 20, 
+        durationOfBreak: TimeSpan.FromSeconds(30))
+```
+
+... if you want your circuit to respond to a faulty underlying subsystem within at most 10 seconds (see discussion below), assuming your calls meet this minimum throughput and you want to break for 30 seconds at a time.
+
+There is no substitute however for tuning circuit configuration in light of the performance characteristics of your individual system.  A good strategy for tuning can be to take circuit settings from a configuration file, have code monitor that file for changes, and replace the live circuit with the newly-configured one, when you detect changes in the underlying config file.
+
+The following points are also worth bearing in mind:
 
 ### failureThreshold
 
