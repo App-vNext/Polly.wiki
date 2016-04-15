@@ -58,15 +58,14 @@ Policy
 
 ... if you want your circuit to respond to a faulty underlying subsystem within at most 10 seconds (see discussion below), assuming your calls meet this minimum throughput and you want to break for 30 seconds at a time.
 
-There is no substitute for tuning circuit configuration in light of the performance characteristics of your individual system.  A good strategy for tuning can be to take circuit settings from a configuration file, have code monitor that file for changes, and replace the live circuit with a newly-configured one any time you detect changes in the underlying config file.
+There is no substitute for tuning circuit configuration in light of the performance characteristics of your individual system.  A good strategy for tuning can be to take circuit settings from a configuration file, have code monitor that file for changes, and replace the live circuit with a newly-configured one any time you detect changes in the underlying config file.  Tolerances to set can depend on many factors - not only the governed system, but the nature of fallback or failover alternatives in place if this circuit breaks.
 
 The following points are also worth bearing in mind:
 
 ### failureThreshold
 
 + Middling values such as 0.5 (50% failure or above) or 0.7 (70% failure) are good starting points from which to adjust.  
-+ A very low value (0.1) will naturally cause a circuit to break very easily, likely too easily.  
-+ Tolerances to set can depend on many factors, such as whether you have alternative systems for actions to failover to, if this circuit breaks.
+
 
 ### samplingDuration
 
@@ -74,7 +73,7 @@ The `samplingDuration` is the duration over which statistics are measured; any s
 
 + Keep in mind that this translates into how quickly your circuit will respond to failure.  For a responsive circuit, configure `samplingDuration` in the order of seconds (rather than minutes or hours).  
 
-To understand this, consider how a 'long tail' of successes may affect statistics.  Consider a circuit with reasonable throughput, configured with a sampling duration of 5 minutes and set to break at 50% failure threshold. Suppose the actions governed by the circuit have been working perfectly (100% success) for the past 5 minutes, then 100% failure starts occurring.  Such a circuit would take (other things being equal) around 2.5 minutes to reach 50% failure rate, to 'work off' the statistics from the 100% success era.  Generalising, a circuit with sampling duration _T_ requiring a failure ratio _r_ to trip, would (other things being equal) require _T * r_ time to react to worst case (100% failure) from best case (100% success).  While the real world may not be as regular as this, circuit responsiveness remains broadly proportional to `samplingDuration` in this manner.  To ensure that a circuit will respond to its `failureThreshold` within the order of, say, 10 or 30 seconds, use `samplingDuration` in a similar order of magnitude.  
+To understand this, consider how a 'long tail' of successes may affect statistics.  Consider a circuit with reasonable throughput, configured with a sampling duration of 5 minutes and set to break at 50% failure threshold. Suppose the actions governed by the circuit have been working perfectly (100% success) for the past 5 minutes, then 100% failure starts occurring.  Such a circuit would take (other things being equal) around 2.5 minutes to reach 50% failure rate, to 'work off' the statistics from the 100% success era.  Generalising, a circuit with sampling duration _T_ requiring a failure ratio _r_ to trip, would (other things being equal) require _T * r_ time to react to worst case (100% failure) from best case (100% success).  While the real world may not be as regular as this, circuit responsiveness remains broadly proportional to `samplingDuration` in this manner.    
 
 + The minimum permitted for `samplingDuration` is 20 milliseconds, reflecting the minimum resolution for the circuit's timers.
 
