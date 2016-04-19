@@ -71,7 +71,7 @@ Policy
   .Timeout(TimeSpan timeout)
 ```
 
-**Fallback** A policy to provide a fallback result, if a handled exception is thrown.  Inspiration from Hystrix for Java.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
+**Fallback** A policy to provide a fallback result, if a handled exception is thrown.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
 
 ```csharp
 // Possible syntax
@@ -80,6 +80,20 @@ Policy
   .Fallback<TResult>(() => // some Func<TResult> )
   .Execute(Func<..., TResult> myFunc) // Provides the result of the myFunc; but if a handled exception is thrown, provides the result of the fallback delegate.
 ```
+
+**Caching** A non-exception-handling policy, to provide results from cache, where available.  Drawing on `ICacheProvider` to allow any existing .NET cache implementation.
+
+```csharp
+// Possible configuration syntax
+var cachingPolicy = Policy
+  .CacheProvider(ICacheProvider provider);
+
+// Execution syntax for Funcs might different slightly from the normal policy .Execute() syntax, eg:
+// Possible syntax:
+cachingPolicy.ExecuteOrGetExisting<TResult>(Func<TResult> func, string cacheKey);
+```
+
+Other `.ExecuteOrGetExisting(...)` overloads could also be provided, mimicking `ICacheProvider` `.AddOrGetExisting(...)` overloads for simple comprehension.
 
 **Pipeline** If a number of new resilience strategies (as above) were added, an easy syntax to compose them (combine them in a pipeline) could be valuable.
 
