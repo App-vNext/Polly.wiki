@@ -81,7 +81,7 @@ Policy
   .Execute(Func<..., TResult> myFunc) // Provides the result of the myFunc; but if a handled exception is thrown, provides the result of the fallback delegate.
 ```
 
-**Caching** A non-exception-handling policy, to provide results from cache, where available.  Drawing on `ICacheProvider` to allow any existing .NET cache implementation.
+**Caching** A non-exception-handling policy, to provide results from cache, where available.  Drawing on `ICacheProvider` to allow any existing .NET cache implementation.  Where the cache held a result under the corresponding key, this would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
 
 ```csharp
 // Possible configuration syntax
