@@ -43,7 +43,7 @@ Policy
   .Execute(...);
 ```
 
-_Is this an improvement? Is the existing number of overloads an issue?_  We would welcome community feedback (particularly as this represents development time for no new functionality). The intention is not change for change's sake: rather, so that each addition of a new optional feature to, say, the circuit-breaker, or `.Execute(...)`, does not lead to a doubling in the number of (already numerous) overloads.  
+_Is this an improvement? Is the existing number of overloads an issue?_  We would welcome community feedback (particularly as this represents development time for no new functionality). The intention is so that each addition of a new optional feature to, say, the circuit-breaker, or `.Execute(...)` does not lead to a doubling in the number of (already numerous) overloads.  
 
 Existing syntax should be maintained for backward compatibility, but documentation could prefer, and new features could be added only in, a new syntax.
 
@@ -55,7 +55,7 @@ _other possibilities which can be envisaged, but on which we are seeking communi
 
 A longer-term possibility to grow Polly towards a wider resilience framework for the .NET community, as Hystrix is for Java, including:
 
-**Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  Inspiration from Hystrix for Java.  
+**Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
 
 ```csharp
 // Possible syntax
@@ -105,11 +105,13 @@ Policy
   
 // For example
 Policy
-  .Pipeline(fallback, retry, circuitBreaker, timeout, throttle) // where the individual policies have been configured earlier
+  .Pipeline(fallback, cache, retry, circuitBreaker, timeout, throttle) // where the individual policies have been configured earlier
   .ExecuteAsync(...) // Executes the action through the pipeline of policies, nested within each other.
 ```
 
 _Are there better syntax options for this? Is pipeline the best terminology? The idea is that the policies to the left (in the pipeline declaration) wrap those further to the right, the combined set eventually wrapping the action._
+
+**Emit statistics**  Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
 
 ### Further enhancements to existing functionality
 
