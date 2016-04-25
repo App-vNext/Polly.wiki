@@ -115,7 +115,7 @@ _Are there better syntax options for this? Is pipeline the best terminology? The
 
 ### Further enhancements to existing functionality
 
-**Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/50).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
+**Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
 
 ## Getting involved!
 
