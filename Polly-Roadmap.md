@@ -18,9 +18,10 @@ _may be under active development, may be found in an upcoming release_
 
 ```csharp
 // Feature under consideration
+int[] httpStatusCodesWorthRetrying = {408, 500, 502, 503, 504}; 
 HttpResponse result = Policy
   .Handle<HttpException>()
-  .Or<HttpResponse>(r => r.StatusCode != 200) // (crude status code filtering for illustration only...)
+  .Or<HttpResponse>(r => httpStatusCodesWorthRetrying.Contains(r.StatusCode))
   .Retry(...)
   .Execute<HttpResponse>( /* some Func<...,HttpResponse> */ )
 ```
