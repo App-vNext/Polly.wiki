@@ -111,7 +111,7 @@ Policy
 
 _Are there better syntax options for this? Is pipeline the best terminology? The idea is that the policies to the left (in the pipeline declaration) wrap those further to the right, the combined set eventually wrapping the action._
 
-**Emit statistics**  Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
+**Emit events and/or statistics**  Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
 
 ### Further enhancements to existing functionality
 
