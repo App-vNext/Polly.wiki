@@ -72,7 +72,7 @@ The following points are also worth bearing in mind:
 
 + Low values such as 0.1 (break on 10% failure or above) or 0.2 will cause your circuit to be 'trigger-happy' and break very eagerly.  This penalises a large proportion of users (90%) by pushing them to outright call rejection (circuit broken) when they might otherwise succeed.  
 
-As previously stated, however, appropriate settings will depend on your particular systems the nature of fallback or failover alternatives in place if this circuit breaks.  
+As previously stated, however, appropriate settings will depend on the characteristics of your particular systems and the nature of fallback or failover alternatives in place if this circuit breaks.  
 
 ### samplingDuration
 
