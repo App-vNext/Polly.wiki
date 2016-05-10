@@ -66,8 +66,13 @@ The following points are also worth bearing in mind:
 
 ### failureThreshold
 
-+ Middling values such as 0.5 (50% failure or above) or 0.7 (70% failure) are good starting points from which to adjust.  
++ Middling values between 0.5 (break on 50% failure or above) to 0.7 (70% failure) are good starting points from which to adjust.  
 
++ High values such as 0.9 (break on 90% failure or above) may lead to your circuit not breaking easily.  Consider also how this does not add much value: if you choose to move to 100% failure (to break) only when you have already reached a 90% failure rate, you are not offering either your consumers (in terms of providing a faster failure than typical timeout) or the underlying system (in terms of protecting it from calls when it is struggling) much advantage.  A lot of callers will be failing (and on slow timeouts) before you help them by breaking the circuit and failing faster.
+
++ Low values such as 0.1 (break on 10% failure or above) or 0.2 will cause your circuit to be 'trigger-happy' and break very eagerly.  This penalises a large proportion of users (90%) by pushing them to outright call rejection (circuit broken) when they might otherwise succeed.  
+
+As previously stated, however, appropriate settings will depend on your particular systems the nature of fallback or failover alternatives in place if this circuit breaks.  
 
 ### samplingDuration
 
