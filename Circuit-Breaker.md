@@ -2,6 +2,8 @@
 
 _For basic circuit-breaker syntax and background to the concept, read first https://github.com/App-vNext/Polly#circuit-breaker and circuit-breaker articles linked at the foot of that section.  This article describes the operation of the circuit-breaker in detail._
 
+_Note also that this page describes the original Polly CircuitBreaker.  An AdvancedCircuitBreaker is now also available, as described in the wiki [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
+
 ```csharp
 CircuitBreakerPolicy breaker = Policy
   .Handle<HttpException>()
