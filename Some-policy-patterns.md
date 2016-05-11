@@ -15,7 +15,7 @@ retryPolicy.Execute(() => Foo());
 retryPolicy.Execute(() => Bar());
 ```
 
-For example, you might define one retry policy to apply for all calls to a given subsystem, and re-use the policy:
+For example, you might define one retry policy to apply for all calls to a given subsystem:
 
 ``` csharp
 public class SubsystemGateway()
