@@ -15,7 +15,7 @@ retryPolicy.Execute(() => Foo());
 retryPolicy.Execute(() => Bar());
 ```
 
-More generalised:
+For example, you might define one retry policy to apply for all calls to a given subsystem, and re-use the policy:
 
 ``` csharp
 public class SubsystemGateway()
@@ -65,7 +65,7 @@ Choose when and when not to share circuit-breaker instances according to the pat
 
 ## Nesting policies
 
-Calls through policies may be nested:
+A powerful combination is to nest a circuit-breaker within a retry or vice versa.  Calls through policies may be easily nested:
 
 ``` csharp
 public class SubsystemGateway()
