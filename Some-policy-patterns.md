@@ -1,8 +1,6 @@
 The examples below show some common Policy patterns and address queries which have arisen through github issues.  There are however many ways of using Polly - the examples are not intended to be prescriptive!  
 
-Be sure to read https://github.com/App-vNext/Polly/blob/master/README.md first for an introduction to the basic syntax. 
-
-The information on this page applies equally to .Execute(...) and .ExecuteAsync(...) variants
+Patterns on this page apply equally to .Execute(...) and .ExecuteAsync(...) variants
 
 ## Re-using retry instances
 
