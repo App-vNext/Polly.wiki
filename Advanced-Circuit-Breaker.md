@@ -84,12 +84,6 @@ To understand this, consider how a 'long tail' of successes may affect statistic
 
 + The minimum permitted `samplingDuration` is 20 milliseconds, reflecting the minimum resolution for the circuit's timers.
 
-#### Detailed operation of failure statistics
-
-Internally, the circuit-breaker measures statistics with a rolling statistical window.  The configured `samplingDuration` _T_ is divided into ten slices, such that statistics for 10% of the period _T_ are discarded every time _T / 10_.  This smooths the calculation of failure rates to acceptable tolerances (compared to disposing 100% of the statistics every time _T_).  
-
-The `samplingDuration` is not however further subdivided into slices if `samplingDuration` is set below 200 milliseconds.  This prevents excessively frequent recalculation when there is little responsiveness gain.
-
 ### Minimum throughput
 
 Set a value to keep statistics significant, and to eliminate hard-breaking in 'slower' periods if desired.
@@ -97,3 +91,9 @@ Set a value to keep statistics significant, and to eliminate hard-breaking in 's
 + Keep in mind that the value should be considered a _minimum_, not close to the circuit's typical throughput.  If the value is in practice too close to the circuit's typical throughput, the circuit may spend a significant proportion of time waiting to meet the minimum throughput threshold, and therefore not break as often as you might want or expect.
 
 + At the lower end of the scale, bear in mind how `minimumThroughput` will translate into the minimum resolution of the breaker's failure statistics.  A low `minimumThroughput` will result in a coarse initial resolution of the statistics.  For example, a `minimumThroughput` value of 2 (the lowest permitted) will mean your circuit's minimum/initial resolution will be the value set 0%, 50%, 100%.  This may be too coarse depending on your configured `failureThreshold`.  
+
+## Detailed operation of failure statistics
+
+Internally, the circuit-breaker measures statistics with a rolling statistical window.  The configured `samplingDuration` _T_ is divided into ten slices, such that statistics for 10% of the period _T_ are discarded every time _T / 10_.  This smooths the calculation of failure rates to acceptable tolerances (compared to disposing 100% of the statistics every time _T_).  
+
+The `samplingDuration` is not however further subdivided into slices if `samplingDuration` is set below 200 milliseconds.  This prevents excessively frequent recalculation when there is little responsiveness gain.
