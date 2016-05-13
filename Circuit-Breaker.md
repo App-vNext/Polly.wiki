@@ -1,6 +1,8 @@
 # Circuit Breaker
 
-_This page describes the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
+_This page describes the operation of the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
+
+_For_ rationale - _why use a circuit breaker? - see the general discussion of [transient fault handling](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling%3A-why-Retry-and-Circuit-Breaker%3F)._
 
 ## Syntax
 
