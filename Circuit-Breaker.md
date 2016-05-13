@@ -1,42 +1,57 @@
 # Circuit Breaker
 
-_For basic circuit-breaker syntax and background to the concept, read first https://github.com/App-vNext/Polly#circuit-breaker and circuit-breaker articles linked at the foot of that section.  This article describes the operation of the circuit-breaker in detail._
+_This page describes the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
 
-_Note also that this page describes the original Polly CircuitBreaker.  An AdvancedCircuitBreaker is now also available, as described in the wiki [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
+## Syntax
 
 ```csharp
 CircuitBreakerPolicy breaker = Policy
   .Handle<HttpException>()
-  .CircuitBreaker(2, TimeSpan.FromMinutes(1));
+  .CircuitBreaker(
+    exceptionsAllowedBeforeBreaking: 2, 
+    durationOfBreak: TimeSpan.FromMinutes(1)
+  );
 ```
 
-The above example will create a circuit-breaker which would break after two exceptions of the handled type (`HttpException`) are thrown by actions executed through the policy.  The circuit would remain broken for 1 minute.  
+The above example will create a circuit-breaker which would break after two consecutive exceptions of the handled type (`HttpException`) are thrown by actions executed through the policy.  The circuit would remain broken for 1 minute.  
+
+_For full circuit-breaker syntax and overloads, see https://github.com/App-vNext/Polly#circuit-breaker._
 
 ## How the Polly CircuitBreaker works 
 
-Consider `.CircuitBreaker(int, TimeSpan)`.  
+### Circuit-breaker as state machine
 
-The circuit initially starts closed.  
+A circuit-breaker is best thought of as a state machine, with three main states.
 
-The circuit will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int` number of exceptions the policy was configured with.   (If fewer than N _consecutive_ handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on that next success.)
+![Circuit Breaker state transitions](https://cloud.githubusercontent.com/assets/9608723/15197869/c4136890-17cb-11e6-9ffb-3777dd102962.png)
 
-For the Nth (consecutive) action through the policy throwing a handled exception, the circuit will transition to open, but the original exception will still be thrown.  
+**Closed**: The circuit initially starts closed.  
 
-For the given timespan thereafter, any action executed through the policy will be blocked (not executed); instead, the call will fail fast with a `BrokenCircuitException`.  This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
+While the circuit is closed, the circuit-breaker _measures_ the rate of faults and successes through it.  
 
-At the first action executed after the timespan, the circuit will transition to the half-open state.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to open, and remains open again for the configured timespan.  If the call throws no exception, the circuit transitions back to closed.
+If the rate of faults exceeds a certain threshold, the circuit will break (open).  The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.   (If fewer than N consecutive handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on that next success.)
 
-All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are rethrown.  The circuit-breaker _measures_ handled exceptions thrown by actions, in order to determine breaking action, but (unlike retry) does not absorb them.  Consider using circuit-breaker nested within a retry policy (or vice versa), for a powerful combination.
+For the Nth consecutive action through the policy throwing a handled exception, the original exception will still be rethrown, but the circuit state will transition to:
 
-Unhandled exceptions thrown by an action governed by a circuit-breaker are rethrown, and have no effect on the metrics governing circuit state.
+**Open**: While the circuit is in an open state, any action executed through the policy will be blocked (not executed).  Instead, the call will fail fast with a `BrokenCircuitException`.  This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
+
+The circuit remains open for the configured timespan `durationOfBreak`.  Before the first action after that timespan, the circuit will transition to:
+
+**Half-Open**: When the circuit is half-open, the next action will be treated as a trial, to determine the circuit's health.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  If the call throws no exception, the circuit transitions back to **closed**.
+
+### Exception handling
+
+A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, in order to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), as described in [Policy Patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns).
+
+If an action throws an execption not configured to be handled by the policy, it is rethrown; it has no effect on the metrics governing circuit state.
 
 ### Thread-safety and locking
 
 As the circuit-breaker must track failures _across_ multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
 
-The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe!
+The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe.
 
-## Circuit state (for health reporting) (Polly v4.0)
+## Circuit state (for health reporting) (Polly v4.0+)
 
 ```csharp
 CircuitState state = breaker.CircuitState;
@@ -68,7 +83,7 @@ if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated
 
 is not recommended.  First, it is redundant: it is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide whether the action can be executed.  Second, in a multi-threaded environment, the breaker state could in any case change between evaluating the if condition and executing the action.
 
-## Manual control  (Polly v4.0)
+## Manual control  (Polly v4.0+)
 
 ```csharp
 breaker.Isolate();
@@ -84,7 +99,7 @@ The circuit remains in the isolated state until a call to:
 breaker.Reset();
 ```
 
-## Delegates on transitions of circuit state  (Polly v4.0)
+## Delegates on transitions of circuit state  (Polly v4.0+)
 
 The circuit-breaker can be configured with delegates on transition of circuit state (for example for logging, or other purposes).
 
@@ -100,3 +115,13 @@ The delegate is also executed if a manual call to `.Reset()` is made.
 
 _Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.
 Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you should avoid long-running/potentially-blocking operations within a state-transition delegate.
+
+## Putting it all together ...
+
+The detailed flow of an individual call through the circuit-breaker is:
+
+![circuitbreaker flow of individual call](https://cloud.githubusercontent.com/assets/9608723/15207536/be448f2c-181e-11e6-925f-700121d39ddc.PNG)
+
+## Further reading
+
+Further circuit-breaker articles may be found at the foot of the [circuit-breaker section in the main readme](https://github.com/App-vNext/Polly#circuit-breaker). 
