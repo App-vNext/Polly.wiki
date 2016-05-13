@@ -27,7 +27,7 @@ A circuit-breaker is best thought of as a state machine, with three main states.
 
 **Closed**: The circuit initially starts closed.  
 
-While the circuit is closed, the circuit-breaker _measures_ the rate of faults and successes through it.  
+While the circuit is closed, the circuit-breaker policy executes actions, measuring the rate of faults and successes of those actions.  
 
 If the rate of faults exceeds a certain threshold, the circuit will break (open).  The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.   (If fewer than N consecutive handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on that next success.)
 
