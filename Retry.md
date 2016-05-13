@@ -1,4 +1,6 @@
-_For an overview of retry syntax and the retry options available, first read https://github.com/App-vNext/Polly#retry.  This article describes the operation of Retry policies in more detail._
+# Retry
+
+## Syntax
 
 ```csharp
 RetryPolicy retry = Policy
@@ -6,9 +8,14 @@ RetryPolicy retry = Policy
   .Or<WebException>()
   .Retry(3);
 ```
+
 The above example will create a retry policy which will retry up to three times, an action which fails with an exception handled by the Policy.
 
+_For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see https://github.com/App-vNext/Polly#retry._
+
 ## How Polly Retry works
+
+![retry operation](https://cloud.githubusercontent.com/assets/9608723/15207530/b30f5128-181e-11e6-8780-bc9e5b17685e.PNG)
 
 The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
 
@@ -20,8 +27,9 @@ If the action throws a handled exception, the policy:
   - If not, the exception is rethrown and the policy terminates.
   - If another try is permitted, the policy:
 * Raises the onRetry delegate (if configured)
-* In the case of WaitAndRetry, calculates the duration to wait from the IEnumerable<TimeSpan>  or Func<int, TimeSpan> configured, and waits.
-* Retries executing the action.
+* In the case of WaitAndRetry, calculates the duration to wait from the `IEnumerable<TimeSpan>`  or `Func<int, TimeSpan>` configured, and waits.
+* Retries executing the action (begins the cycle again).
+
 
 ## Overall number of attempts
 
@@ -58,7 +66,7 @@ Policy
 
 Each call to `.Execute(…)` (or similar) through a retry policy maintains its own private state.  A retry policy can therefore be re-used safely in a multi-threaded environment.
 
-The internal operation of the retry policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe!
+The internal operation of the retry policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe.
 
 ## OnRetry delegate
 
