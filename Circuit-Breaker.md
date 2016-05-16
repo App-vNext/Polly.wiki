@@ -29,23 +29,37 @@ A circuit-breaker is best thought of as a state machine, with three main states.
 
 **Closed**: The circuit initially starts closed.  
 
-While the circuit is closed, the circuit-breaker policy executes actions, measuring the rate of faults and successes of those actions.  
+When the circuit is closed:
 
-If the rate of faults exceeds a certain threshold, the circuit will break (open).  The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.   (If fewer than N consecutive handled exceptions are thrown before the next success, the consecutive-failure counter returns to zero again on that next success.)
++ The circuit-breaker executes actions, measuring the rate of faults and successes of those actions.
++ If the rate or proportion of faults exceeds a certain threshold, the circuit will break (open).  
+   - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
+   - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker) for more details.
++ For the action causing the circuit to trip, the original exception is rethrown, but the circuit state transitions to:
 
-For the Nth consecutive action through the policy throwing a handled exception, the original exception will still be rethrown, but the circuit state will transition to:
+**Open**
 
-**Open**: While the circuit is in an open state, any action executed through the policy will be blocked (not executed).  Instead, the call will fail fast with a `BrokenCircuitException`.  This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
+While the circuit is in an open state:
 
-The circuit remains open for the configured timespan `durationOfBreak`.  Before the first action after that timespan, the circuit will transition to:
++ Any action placed for execution through the policy will not be executed.  
++ Instead, the call will fail fast with a `BrokenCircuitException`.  
+  - This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
++ The circuit remains open for the configured `durationOfBreak`.  After that timespan, before the next action, the circuit transitions to:
 
-**Half-Open**: When the circuit is half-open, the next action will be treated as a trial, to determine the circuit's health.  The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  If this call throws a handled exception, the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  If the call throws no exception, the circuit transitions back to **closed**.
+**Half-Open**
+
+When the circuit is half-open:
+
++ the next action will be treated as a trial, to determine the circuit's health.  
++ The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  
+  - If this call throws a handled exception, the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  
+  - If the call throws no exception, the circuit transitions back to **closed**.
 
 ### Exception handling
 
 A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, in order to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), as described in [Policy Patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns).
 
-If an action throws an execption not configured to be handled by the policy, it is rethrown; it has no effect on the metrics governing circuit state.
+Unhandled exceptions rethrown by the policy have no effect on the metrics governing circuit state.
 
 ### Thread-safety and locking
 
