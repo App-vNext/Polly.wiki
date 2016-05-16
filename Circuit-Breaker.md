@@ -57,15 +57,15 @@ When the circuit is half-open:
 
 ### Exception handling
 
-A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, in order to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), as described in [Policy Patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns).
+A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, so as to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), as described in [Policy Patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns).
 
 Unhandled exceptions rethrown by the policy have no effect on the metrics governing circuit state.
 
 ### Thread-safety and locking
 
-As the circuit-breaker must track failures _across_ multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
+As the circuit-breaker must track failures _across_ multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held for the minimum time possible: while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
 
-The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if the delegates you execute through the policy are not thread-safe, they remain not thread-safe.
+The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if delegates you execute through the policy are not thread-safe, they remain not thread-safe.
 
 ## Circuit state (for health reporting) (Polly v4.0+)
 
@@ -129,8 +129,7 @@ The delegate is also executed if `.Isolate()` is called.  In this instance, the 
 
 The delegate is also executed if a manual call to `.Reset()` is made.
 
-_Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.
-Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you may want to avoid long-running/potentially-blocking operations within a state-transition delegate - or at least be aware that a blocking state-change delegate will block other actions through the policy.
+_Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.  Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you may want to avoid long-running/potentially-blocking operations within a state-transition delegate.  If you do execute blocking operations within a state-transition delegate, be aware that the blocking will block other actions through the policy.
 
 ## Putting it all together ...
 
