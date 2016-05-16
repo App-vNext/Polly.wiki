@@ -34,7 +34,7 @@ The circuit initially starts closed.  When the circuit is closed:
 + The circuit-breaker executes actions, measuring the rate of faults and successes of those actions.
 + If the rate or proportion of faults exceeds a certain threshold, the circuit will break (open).  
    - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
-   - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker) for details.
+   - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker).
 + For the action causing the circuit to trip, the original exception is rethrown, but the circuit state transitions to:
 
 #### Open
@@ -130,7 +130,7 @@ The delegate is also executed if `.Isolate()` is called.  In this instance, the 
 The delegate is also executed if a manual call to `.Reset()` is made.
 
 _Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.
-Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you may want to avoid long-running/potentially-blocking operations within a state-transition delegate - or at least be aware that they will block all other actions through the policy.
+Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you may want to avoid long-running/potentially-blocking operations within a state-transition delegate - or at least be aware that a blocking state-change delegate will block other actions through the policy.
 
 ## Putting it all together ...
 
