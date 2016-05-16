@@ -5,7 +5,6 @@
 ```csharp
 RetryPolicy retry = Policy
   .Handle<HttpException>()
-  .Or<WebException>()
   .Retry(3);
 ```
 
@@ -17,18 +16,19 @@ _For full retry syntax and overloads (including retry-forever, wait-and-retry, a
 
 ![retry operation](https://cloud.githubusercontent.com/assets/9608723/15207530/b30f5128-181e-11e6-8780-bc9e5b17685e.PNG)
 
-The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
+When an action is executed through the policy:
 
-If the action throws an unhandled exception, this is rethrown and the policy exits: no further tries are made.
-
-If the action throws a handled exception, the policy:
-* Counts the exception
-* Checks whether another retry is permitted.  
-  - If not, the exception is rethrown and the policy terminates.
-  - If another try is permitted, the policy:
-* Raises the onRetry delegate (if configured)
-* In the case of WaitAndRetry, calculates the duration to wait from the `IEnumerable<TimeSpan>`  or `Func<int, TimeSpan>` configured, and waits.
-* Retries executing the action (begins the cycle again).
++ The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
+  - If the action executes successfully, the return value (if relevant) is returned and the policy exits.
+  - If the action throws an unhandled exception, it is rethrown and the policy exits: no further tries are made.
++ If the action throws a handled exception, the policy:
+  - Counts the exception
+  - Checks whether another retry is permitted.  
+    * If not, the exception is rethrown and the policy terminates.
+    * If another try is permitted, the policy:
+      - Raises the onRetry delegate (if configured)
+      - In the case of a wait-and-retry policy, calculates the duration to wait from the `IEnumerable<TimeSpan>`  or `Func<int, TimeSpan>` configured, and waits.
+      - Returns to the beginning of the cycle, to retry executing the action again.
 
 
 ## Overall number of attempts
