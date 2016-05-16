@@ -27,9 +27,9 @@ A circuit-breaker is best thought of as a state machine, with three main states.
 
 ![Circuit Breaker state transitions](https://cloud.githubusercontent.com/assets/9608723/15197869/c4136890-17cb-11e6-9ffb-3777dd102962.png)
 
-**Closed**: The circuit initially starts closed.  
+#### Closed
 
-When the circuit is closed:
+The circuit initially starts closed.  When the circuit is closed:
 
 + The circuit-breaker executes actions, measuring the rate of faults and successes of those actions.
 + If the rate or proportion of faults exceeds a certain threshold, the circuit will break (open).  
@@ -37,7 +37,7 @@ When the circuit is closed:
    - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker) for details.
 + For the action causing the circuit to trip, the original exception is rethrown, but the circuit state transitions to:
 
-**Open**
+#### Open
 
 While the circuit is in an open state:
 
@@ -46,7 +46,7 @@ While the circuit is in an open state:
   - This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
 + The circuit remains open for the configured `durationOfBreak`.  After that timespan, but before the next action, the circuit transitions to:
 
-**Half-Open**
+#### Half-Open
 
 When the circuit is half-open:
 
