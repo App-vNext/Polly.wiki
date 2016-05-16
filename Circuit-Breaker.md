@@ -130,7 +130,7 @@ The delegate is also executed if `.Isolate()` is called.  In this instance, the 
 The delegate is also executed if a manual call to `.Reset()` is made.
 
 _Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.
-Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you should avoid long-running/potentially-blocking operations within a state-transition delegate.
+Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, you may want to avoid long-running/potentially-blocking operations within a state-transition delegate - or at least be aware that they will block all other actions through the policy.
 
 ## Putting it all together ...
 
