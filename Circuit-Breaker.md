@@ -44,7 +44,7 @@ While the circuit is in an open state:
 + Any action placed for execution through the policy will not be executed.  
 + Instead, the call will fail fast with a `BrokenCircuitException`.  
   - This `BrokenCircuitException` contains the last exception (the one which caused the circuit to break) as the `InnerException`.
-+ The circuit remains open for the configured `durationOfBreak`.  After that timespan, before the next action, the circuit transitions to:
++ The circuit remains open for the configured `durationOfBreak`.  After that timespan, but before the next action, the circuit transitions to:
 
 **Half-Open**
 
