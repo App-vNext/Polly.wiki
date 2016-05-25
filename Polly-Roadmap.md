@@ -26,6 +26,8 @@ HttpResponse result = Policy
   .Execute<HttpResponse>( /* some Func<...,HttpResponse> */ )
 ```
 
+The intended implementation is not to throw 'fake' exceptions representing the return values (and have Polly handle those exceptions), but to handle the return values natively within Polly.
+
 ### Medium priority
 
 _awaiting/seeking development resource, or evaluating importance_
