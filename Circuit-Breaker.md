@@ -131,6 +131,8 @@ The delegate is also executed if a manual call to `.Reset()` is made.
 
 _Note_: All state-transition delegates are executed within the lock held by the circuit-breaker during transitions of state.  Without this, in a multi-threaded environment, the state-change represented by the delegate could fail to hold (it could be superseded by other events while the delegate is executing).  For this reason, it is recommended to avoid long-running/potentially-blocking operations within a state-transition delegate.  If you do execute blocking operations within a state-transition delegate, be aware that any blocking will block other actions through the policy.
 
+_Note_: The state-transition delegates `onBreak`, `onReset` and `onHalfOpen` are (as at Polly v4.2.1) expected to be synchronous `Action`s.  However, the C# compiler will let you assign async void lambdas to an `Action` without warning.  This can have unexpected runtime consequences, as described by Stephen Cleary in this [MSDN article](https://msdn.microsoft.com/en-us/magazine/jj991977.aspx).  Calling code will not wait for an async void lambda to complete, before continuing.
+
 ## Putting it all together ...
 
 The detailed flow of an individual call through the circuit-breaker is:
