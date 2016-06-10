@@ -132,6 +132,9 @@ The roadmap is published for transparency and to solicit community input, but is
 
 ### Features delivered from previous Roadmaps
 
+
+_June 2016_: Polly.Net40Async
+
 _April 2016_: Advanced Circuit Breaker
 
 _Mar 2016:_ Full ContextualPolicy support
