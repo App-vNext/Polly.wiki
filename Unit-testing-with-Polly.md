@@ -1,5 +1,3 @@
-# Unit testing with Polly
-
 People often ask how to unit-test code wrapped in Polly policies.  
 
 Say originally you had:
