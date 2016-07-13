@@ -21,7 +21,9 @@ If you had an existing unit-test that mocked out `httpClient` (for example with 
 
 ### Testing that GetAsync(url) is invoked a second time if the given exception is thrown
 
-You may want reassurance more broadly that the Polly policy will do what it says.  The best answer is: _there's no need_.  The Polly codebase has [650+ tests](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs) exercising the policies.  If you want to though, an approach could be:
+You may want reassurance more broadly that the Polly policy will do what it says.  The best answer is: _there's no need_.  The Polly codebase has [650+ tests](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs) exercising the policies so we have done this for you.  
+
+If you do want to construct a test verifying policy operation, an approach (given the above example) could be:
 
 + Mock `httpClient.GetAsync(url)` and set up mock behaviour so that it counts how many times it's invoked (`invocations++` or similar), then throws.
 + Don't mock the policy: it's the system-under-test.
@@ -31,7 +33,7 @@ You may want reassurance more broadly that the Polly policy will do what it says
 
 Quickly one can think of many further tests: 
 
-+ If it throws fewer number of times than retries I have configured, overall I should get a result not an exception.
++ If it throws fewer number of times than retries can handle, overall I should get a result not an exception.
 + If it throws greater number of times than retries can handle, overall I should get the exception.
 + If it throws an exception not handled, I should get the exception, not any retries. 
  
