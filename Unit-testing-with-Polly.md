@@ -17,7 +17,7 @@ How to test?  It depends what you're trying to test.
 
 ### Testing that GetAsync(url) is still invoked at least once
 
-If you had an existing unit-test that mocked out `httpClient` (for example with Moq) and verified `GetAsync(...)` was called at least once when the above code was traversed, _the same test should suffice_.  There's no need to mock or stub the Polly policy: it's lightweight; there's nothing to be gained by mocking or stubbing it.
+If you had an existing unit-test that mocked out `httpClient` (for example with Moq) and verified `GetAsync(...)` was called at least once when the original code was traversed, _the same test should suffice_.  There's no need to mock or stub the Polly policy: it's lightweight; there's nothing to be gained by mocking or stubbing it.
 
 ### Testing that GetAsync(url) is invoked a second time if the given exception is thrown
 
