@@ -128,7 +128,7 @@ The roadmap is published for transparency and to solicit community input, but is
 
 ### Features delivered from previous Roadmaps
 
-_July 2016_: .NET Core 1.0 RTM support 
+_July 2016_: .NET Core 1.0 RTM support; .NET Standard 1.0 support
 
 _June 2016_: Policies to handle return values
 
