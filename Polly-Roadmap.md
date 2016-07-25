@@ -23,15 +23,19 @@ A longer-term possibility to grow Polly towards a wider resilience framework for
 
 ### Bulkhead isolation pattern
 
+_In progress: Deeper discussion now under [#138](https://github.com/App-vNext/Polly/issues/138)_
+
 **Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
 
 ```csharp
 // Possible syntax
 Policy
-  .ParallelThrottle(int maxDegreeOfParallelization)
+  .Throttle(int maxDegreeOfParallelization)
 ```
 
 ### Timeout
+
+_In progress: Deeper discussion now under [#137](https://github.com/App-vNext/Polly/issues/137)_
 
 A simple timeout policy, for actions which may not have an in-built timeout.  
 
@@ -42,6 +46,8 @@ Policy
 ```
 
 ### Fallback
+
+_In progress: Deeper discussion now under [#80](https://github.com/App-vNext/Polly/issues/80)_
 
 A policy to provide a fallback result, if a handled exception is thrown.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
 
@@ -54,6 +60,8 @@ Policy
 ```
 
 ### Caching
+
+_Deeper discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
 A non-exception-handling policy, to provide results from cache, where available.  Drawing on `ICacheProvider` to allow any existing .NET cache implementation.  Where the cache held a result under the corresponding key, this would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
 
@@ -70,6 +78,8 @@ cachingPolicy.ExecuteOrGetExisting<TResult>(Func<TResult> func, string cacheKey)
 Other `.ExecuteOrGetExisting(...)` overloads could also be provided, mimicking `ICacheProvider` `.AddOrGetExisting(...)` overloads for simple comprehension.
 
 ### Pipeline / wrap
+
+_Revised proposal now under [#140](https://github.com/App-vNext/Polly/issues/140)_
 
 If a number of new resilience strategies (as above) were added, an easy syntax to compose them (combine them in a pipeline) could be valuable.
 
@@ -91,7 +101,7 @@ _Are there better syntax options for this? Is pipeline the best terminology? The
 
 Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
 
-# Low priority
+# Lower priority at present
 
 _awaiting/seeking development resource, or evaluating importance_
 
