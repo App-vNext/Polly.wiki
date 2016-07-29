@@ -21,7 +21,7 @@ If you had an existing unit-test that mocked out `httpClient` (for example with 
 
 ### Testing that GetAsync(url) is invoked a second time if the given exception is thrown
 
-You may want reassurance more broadly that the Polly policy will do what it says.  The best answer is: _there's no need_.  The Polly codebase has [650+ tests](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs) exercising the policies so we have done this for you.  
+You may want reassurance more broadly that the Polly policy will do what it says.  The best answer is: _there's no need for your own units tests for this_.  The Polly codebase has [650+ tests](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs) exercising the policies so we have done this for you.  
 
 If you do want to construct a test verifying policy operation, an approach (given the above example) could be:
 
