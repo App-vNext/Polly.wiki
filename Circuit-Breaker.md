@@ -88,7 +88,7 @@ CircuitState.Isolated
 
 **Isolated**: The circuit has been manually broken (see below).
 
-_Note_: It is _not_ suggested to the query the circuit state as a basis for deciding whether to place an action.  Code such as this:
+_Note_: Code such as this is not necessary:
 
 ```csharp
 if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated)
@@ -97,7 +97,7 @@ if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated
 }
 ```
 
-is not recommended.  First, it is redundant: it is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide whether the action can be executed.  Second, in a multi-threaded environment, the breaker state could in any case change between evaluating the if condition and executing the action.
+It is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide for itself whether the action can be executed.  Additionally, users should be clear that the above code does not guarantee the breaker will not block the call: in a highly concurrent environment, the breaker state could in any case change between evaluating the if condition and executing the action.  However, a code pattern such as above _can_ be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if this is a performance concern.
 
 ## Manual control  (Polly v4.0+)
 
