@@ -11,7 +11,7 @@ _may be under active development, may be found in an upcoming release_
 
 **Align Polly to [.Net Core](https://dotnet.github.io/) / [.Net Standard](https://github.com/dotnet/corefx/blob/master/Documentation/architecture/net-platform-standard.md)** ([#51](https://github.com/App-vNext/Polly/pull/51)) ([#132](https://github.com/App-vNext/Polly/pull/132)) ([#133](https://github.com/App-vNext/Polly/pull/133)).  
 
-A Polly package targeting .NET Standard 1.0 is now in beta as a [pre-release package on nuget](https://www.nuget.org/packages/Polly/4.5.0-beta-netstandar-0001).  As this targets .NET Standard 1.0, it also supports higher versions such as .NET Standard 1.6, for targeting ASP.NET CORE 1.0.  
+A Polly package targeting .NET Standard 1.0 is now in beta as a [pre-release package on nuget](https://www.nuget.org/packages/Polly/4.5.0-beta-netstandar-0001).  As this targets .NET Standard 1.0, it also supports higher versions such as .NET Standard 1.6, for targeting ASP.NET CORE 1.0.  The package matches the features of Polly v4.3.0.
 
 Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), we are keeping these packages in beta until the tooling stabilises.
 
