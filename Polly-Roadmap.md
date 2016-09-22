@@ -1,11 +1,10 @@
 The roadmap indicates currently envisaged or candidate development directions for Polly.
 
+_Community feedback on features you would like, or priorities, is welcome._
+
 To comment on the roadmap - overall direction, new features, prioritisation requests - comment under the [roadmap placeholder issue](https://github.com/App-vNext/Polly/issues/90).  
 
 And if you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for easier real-time discussion of ideas and the direction of Polly as a whole. 
-
-_Community feedback on features you would like, or priorities, is welcome._
-
 
 # High Priority
 
