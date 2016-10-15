@@ -4,7 +4,7 @@
 
 To limit the resources consumable by the governed actions, such that a fault 'storm' cannot cause a _cascading_ failure also bringing down other operations.
 
-## Scenario: 'One fault shouldn't bring down the whole ship!'
+## Premise: 'One fault shouldn't bring down the whole ship!'
 
 When a process begins to fault, it can build up a large number of requests, all potentially failing slowly in parallel. If unconstrained, these can chew up ever greater resource (CPU/threads) in the host, degrading capability or eventually causing outright failure.
 
