@@ -112,11 +112,11 @@ Finally, remember also that partitioning at a software level within the applicat
 
 ### Configuring maxParallelization - a technical and software perspective 
 
-For **CPU-bound **work (such as, say, resizing uploaded customer images), it makes sense to configure a bulkhead capacity (considering a call in isolation) in close proportion to the number of processors in the host system, just as you would for a `Parallel.For`.  Limiting parallelism close to the number of processors prevents undue context-switching: there is usually a sweet spot for performance at or just above the number of processors in the host.
+For **CPU-bound** work (such as, say, resizing uploaded customer images), it makes sense to configure a bulkhead capacity (considering a call in isolation) in close proportion to the number of processors in the host system, just as you would for a `Parallel.For`.  Limiting parallelism close to the number of processors prevents undue context-switching: there is usually a sweet spot for performance at or just above the number of processors in the host.
 
 For **async** operations governing **I/O bound work**, the picture is more nuanced.  A number of calls at any one time may be in the (non-thread/CPU-consuming) `await` phase of an `async`/`await`, and thus it is recommended to set bulkhead capacity (considering a call in isolation) at a significantly higher level than pure thread capacity.  This allows .NET to optimise the use of threads between calls engaged and not engaged in actual activity.  Optimum configuration will depend on the responsiveness of the governed calls (the amount of time any call spends in `await`); there is no real short-cut to performance-tuning for the characteristics of your individual system.
 
-This is a feature where we expect users' individual configurations to vary according to the actions they are governing: to help other users, we would be interested to hear your stories! 
+This is a feature where we expect users' individual configurations to vary according to the actions they are governing - to help other users, we would be interested to hear your stories.
 
 ### Configuring maxQueuingActions
   
