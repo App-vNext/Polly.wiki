@@ -108,7 +108,7 @@ Alternatively, you may have an orientation seeking to trade or contain the cost 
 
 Equally, you can assign **_relative_ priority** to different actions by assigning relatively-sized bulkheads to different customer operations.  For example, you might define greater bulkhead capacity for critical customer operations such as checking out and paying, than for (say) retrieving and showing other customers' recommendations - if these were all in the same app.  
 
-Finally, remember also that partitioning at a software level within the application (as a `BulkheadPolicy`) is only one level at which isolation for stability may be provided.  For instance, you might partition your systems also at the server level, reserving some servers purely for administrative functions, so that there vital administrative functions are always available even if consumer load crashes.  See [Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it) for further information. 
+Finally, remember also that partitioning at a software level within the application (as a `BulkheadPolicy`) is only one level at which isolation for stability may be provided.  For instance, you might partition your systems also at the server level, reserving some servers purely for administrative functions, so that there vital administrative functions are always available even if consumer load crashes.  See [Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it) for further isolation patterns. 
 
 ### Configuring maxParallelization - a technical and software perspective 
 
