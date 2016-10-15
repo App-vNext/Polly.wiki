@@ -11,6 +11,7 @@
 1. [[Timeout]]
 1. [[Bulkhead]]
 1. [[Fallback]]
+1. [[Cache]]
 1. [[PolicyWrap]]
 1. [[Asynchronous action execution]]
 1. [[Some policy patterns]]
