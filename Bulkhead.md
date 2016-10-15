@@ -18,10 +18,14 @@ Similarly, a **bulkhead isolation policy** assigns operations to constrained res
 
 ```csharp
 BulkheadPolicy bulkhead = Policy
-  .Bulkhead(int maxParallelization[, int maxQueuingActions][, Action<Context> onBulkheadRejected]);
+  .Bulkhead(int maxParallelization
+           [, int maxQueuingActions]
+           [, Action<Context> onBulkheadRejected]);
 
 BulkheadPolicy bulkhead = Policy
-  .BulkheadAsync(int maxParallelization[, int maxQueuingActions][, Func<Context, Task> onBulkheadRejectedAsync]);
+  .BulkheadAsync(int maxParallelization
+                [, int maxQueuingActions]
+                [, Func<Context, Task> onBulkheadRejectedAsync]);
 
 ```
 
