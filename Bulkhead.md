@@ -43,12 +43,14 @@ Throws:
 
 A useful way to envisage the policy is that separate bulkheads place calls into separate thread pools of the defined size.  
 
-This is not the implementation (we take the view we cannot better the thread-pool algorithms of the Base Class Library).  Instead, as latest Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead (leaving .NET's own algorithms to manage the allocation of executions to threads).  
+This is not however the current implementation.  Instead, as latest Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  
 
 When a call is placed, the bulkhead policy:
 
-+ determines if there is an execution slot within the bulkhead, and executes immediately if so
-+ if not, determines if there is still space in the _queue_; when not, a `BulkheadRejectedException` is thrown.
++ determines if an execution slot is available in the bulkhead, and executes immediately if so
++ if not, determines if there is still space in the _queue_; 
+  - when no space remains in the queue, a `BulkheadRejectedException` is thrown.
+  - when space remains in the queue, the execution enters the queue, and blocks (synchonously or asynchronously according to whether the policy is sync/async) until an execution slot can be obtained in the bulkhead.
 
 The policy itself does not place calls onto threads; it assumes upstream systems have already placed calls into threads, but limits their parallelization of execution.
 
