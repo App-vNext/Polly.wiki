@@ -6,15 +6,15 @@ To provide a simple way to combine resilience strategies.
 
 ## Concept
 
-`PolicyWrap` provides a flexible way to encapsulate applying two or more policies to delegates in a nested fashion (sometimes known as the 'Russian-Doll' or 'onion-skin-layers' model).  
+`PolicyWrap` provides a flexible way to encapsulate applying multiple resilience policies to delegates in a nested fashion (sometimes known as the 'Russian-Doll' or 'onion-skin-layers' model).  
 
-Consider:
+Rather than the longhand:
 
 ```csharp
 fallback.Execute(() => breaker.Execute(() => retry.Execute(action)));
 ``` 
 
-A `PolicyWrap` expresses this:
+A `PolicyWrap` can express this:
 
 ```csharp
 Policy.Wrap(fallback, breaker, retry).Execute(action);
@@ -39,7 +39,7 @@ A `PolicyWrap` is just another `Policy`, and has the same qualities:
 Also:
 
 + a `PolicyWrap` can be onward-wrapped into further wraps, to build more powerful combinations.
-+ the same `Policy` instance can thread-safely be used in more than one `PolicyWrap`. (Each `PolicyWrap` can weave a different thread through available policies; policies do _not_ have only one possible antecedent or subsequent, in wraps.)  
++ the same `Policy` instance can thread-safely be used in more than one `PolicyWrap`. (Each `PolicyWrap` can weave a different thread through available policy instances; policy instances do _not_ have only one possible antecedent or subsequent, in wraps.)  
   
 
 From a functional-programming or mathematical perspective, this is **functional composition**, and the resulting `PolicyWrap` is a **monad** (as in Linq or Rx).   
