@@ -105,7 +105,7 @@ fallback<int>.Execute(() => breaker<string>.Execute(() => retry<Foo>.Execute<Bar
 
 ### Ordering the available policy-types in a wrap
 
-Policies can be combined flexibly in any order.  It is worth however considering the following points:
+Policies can be combined flexibly in any order. It is worth however considering the following points
 
 | Policy type | Common positions in a `PolicyWrap` | Explanation|
 |---|---|---|
@@ -117,13 +117,11 @@ Policies can be combined flexibly in any order.  It is worth however considering
 |`BulkheadPolicy`| Usually innermost unless wraps a final `TimeoutPolicy`; certainly inside any `WaitAndRetry` | Bulkhead intentionally limits parallelization.  You want that parallelization devoted to running the delegate, not eg occupied by waits for a retry. |
 |`TimeoutPolicy`| Inside any `RetryPolicy`, `CircuitBreaker` or `BulkheadPolicy`, closest to the delegate.| ... to apply a timeout to an individual try.   |  
 
-
-
 ### Using the same type of policy more than once in a wrap
 
-You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap.  This allows you to define different strategies for different exceptions, in one overall resilience strategy.  For example:
+You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap, to set different handling strategies for different exceptions/faults as part of the same overall resilience strategy.  For example:
 
-+ You can retry more times or with shorter delay for one kind of exception, than another. 
++ You might retry more times or with shorter delay for one kind of exception, than another. 
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
 + You can provide different fallback values/messages for different handled faults.
 
