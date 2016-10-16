@@ -65,7 +65,7 @@ For synchronous executions this comes at a cost: the policy will execute the use
 
 A key question with any timeout policy is what to do with the abandoned (timed-out) task.  
 
-#### under Pessimistic timeout
+#### Pessimistic timeout
 
 Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.  
 
@@ -82,9 +82,9 @@ Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
     });
 ```
 
-#### under Optimistic timeout
+#### Optimistic timeout
 
-For _optimistic_ executions, it is assumed the `CancellationToken` will cause clean-up of the abandoned task (so the `Task` parameter of `onTimeout/onTimeoutAsync` is always `null`)
+For _optimistic_ executions, it is assumed the `CancellationToken` will cause clean-up of the abandoned task (so the `Task` parameter passed to `onTimeout/onTimeoutAsync` is always `null`)
 
 ## Configuration recommendations
 
