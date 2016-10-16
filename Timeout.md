@@ -48,9 +48,7 @@ Throws:
 
 The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses its trust in the executed delegate to honor cancellation, to achieve the timeout.
 
- 
-
-You _must_ use `Execute(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work. 
+You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work. 
 
 We recommend using optimistic timeout wherever possible, as it consumes less resource.  Optimistic timeout is the default.  
 
