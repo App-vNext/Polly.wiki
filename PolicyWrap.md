@@ -119,7 +119,7 @@ Policies can be combined flexibly in any order. It is worth however considering 
 
 ### Using the same type of policy more than once in a wrap
 
-You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap, to set different handling strategies for different exceptions/faults as part of the same overall resilience strategy.  For example:
+You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap, to set different handling strategies for different exceptions/faults as part of one overall resilience strategy.  For example:
 
 + You might retry more times or with shorter delay for one kind of exception, than another. 
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
