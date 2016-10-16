@@ -30,7 +30,7 @@ Policy
 
 ### `void`-returning calls
 
-A `FallbackPolicy` may also be used on void-returning calls.  In this case, it specifies an alternate `Action` to be run (rather than substitute return value), if the policy handles a fault. 
+A `FallbackPolicy` may also be used on void-returning calls.  In this case, it specifies an alternate `Action` to be run if the policy handles a fault (rather than substitute return value). 
 
 ```csharp
 Policy
