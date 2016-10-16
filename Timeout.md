@@ -29,7 +29,7 @@ TimeoutPolicy timeoutPolicy = Policy
 
 Parameters:
 
-+ **timeout**: the time after which the execute delegate or func should be abandoned
++ **timeout**: the time after which the execute delegate or func should be abandoned.  Can be specified as an `int` (number of seconds), `TimeSpan`, or func returning a `TimeSpan`
 + **timeoutStrategy** (optional): whether to time out optimistically or pessimistically (see below)
 + **onTimeout/Async** (optional): an action to run when the policy times-out an executed delegate or func.
 
