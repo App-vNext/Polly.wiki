@@ -63,29 +63,6 @@ public class SubsystemGateway()
 
 Choose when and when not to share circuit-breaker instances according to the pattern of failure you expect.
 
-## Nesting policies
-
-A powerful combination is to nest a circuit-breaker within a retry or vice versa.  Calls through policies may be easily nested:
-
-``` csharp
-public class SubsystemGateway()
-{
-    var retryPolicy = Policy.Handle<HttpException>().Retry(3);
-    var breaker = Policy.Handle<HttpException>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
-
-    public SomeResult PlaceCallA()
-    {
-        return retryPolicy.Execute(() => breaker.Execute(() => PlaceCallAInternal()));
-    }
-
-    public SomeResult PlaceCallB()
-    {
-        return retryPolicy.Execute(() => breaker.Execute(() => PlaceCallBInternal()));
-    }
-
-    // ...
-}
-```
 
 ## Reusing policies and thread-safety
 
