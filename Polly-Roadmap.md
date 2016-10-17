@@ -32,7 +32,7 @@ _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 **Launching shortly in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Timeout](https://github.com/App-vNext/Polly/wiki/Timeout)
-_discussion under under [#137](https://github.com/App-vNext/Polly/issues/137)_
+_discussion under [#137](https://github.com/App-vNext/Polly/issues/137)_
 
 A simple timeout policy, for actions which may not have an in-built timeout.  
 
@@ -47,7 +47,7 @@ Policy
 **Launching shortly in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Fallback](https://github.com/App-vNext/Polly/wiki/Fallback)
-_discussion under now under [#80](https://github.com/App-vNext/Polly/issues/80)_
+_discussion under [#80](https://github.com/App-vNext/Polly/issues/80)_
 
 A policy to provide a fallback result, if a handled exception is thrown.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
 
