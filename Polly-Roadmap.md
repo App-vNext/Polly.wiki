@@ -16,29 +16,19 @@ A Polly package targeting .NET Standard 1.0 is now in beta as a [pre-release pac
 
 Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), we are keeping these packages in beta until the tooling stabilises.
 
-# Next priority
+## Bulkhead isolation pattern
 
-_next up for development, actively seeking community feedback ('how would you like to see this implemented?', 'what would you change?')_
-
-## A wider resilience framework
-
-A longer-term possibility to grow Polly towards a wider resilience framework for the .NET community, as Hystrix is for Java, including:
-
-### Bulkhead isolation pattern
-
-_In progress: Deeper discussion now under [#138](https://github.com/App-vNext/Polly/issues/138)_
+**Launching shortly in v5.0** 
+Doco at: [https://github.com/App-vNext/Polly/wiki/Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead)
+_discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 
 **Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
 
-```csharp
-// Possible syntax
-Policy
-  .Throttle(int maxDegreeOfParallelization)
-```
+## Timeout
 
-### Timeout
-
-_In progress: Deeper discussion now under [#137](https://github.com/App-vNext/Polly/issues/137)_
+**Launching shortly in v5.0** 
+Doco at: [https://github.com/App-vNext/Polly/wiki/Timeout](https://github.com/App-vNext/Polly/wiki/Timeout)
+_discussion under under [#137](https://github.com/App-vNext/Polly/issues/137)_
 
 A simple timeout policy, for actions which may not have an in-built timeout.  
 
@@ -50,7 +40,9 @@ Policy
 
 ### Fallback
 
-_In progress: Deeper discussion now under [#80](https://github.com/App-vNext/Polly/issues/80)_
+**Launching shortly in v5.0** 
+Doco at: [https://github.com/App-vNext/Polly/wiki/Fallback](https://github.com/App-vNext/Polly/wiki/Fallback)
+_discussion under now under [#80](https://github.com/App-vNext/Polly/issues/80)_
 
 A policy to provide a fallback result, if a handled exception is thrown.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
 
@@ -64,45 +56,43 @@ Policy
 
 ### Caching
 
-_Deeper discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
+**In dev now for v5.1**
+_discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
-A non-exception-handling policy, to provide results from cache, where available.  Drawing on `ICacheProvider` to allow any existing .NET cache implementation.  Where the cache held a result under the corresponding key, this would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
+A non-exception-handling policy, to provide results from cache, where available.  With a pluggable `ICacheProvider` interface, to allow any .NET-compatible cache to be plugged in.  A read-through cache: where the cache holds a result under the corresponding key, this would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
 
 ```csharp
 // Possible configuration syntax
 var cachingPolicy = Policy
   .CacheProvider(ICacheProvider provider);
 
-// Execution syntax for Funcs might different slightly from the normal policy .Execute() syntax, eg:
-// Possible syntax:
-cachingPolicy.ExecuteOrGetExisting<TResult>(Func<TResult> func, string cacheKey);
-```
+### Wrap
 
-Other `.ExecuteOrGetExisting(...)` overloads could also be provided, mimicking `ICacheProvider` `.AddOrGetExisting(...)` overloads for simple comprehension.
+**Launching shortly in v5.0** 
+Doco at: [https://github.com/App-vNext/Polly/wiki/PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
+_discussion under [#140](https://github.com/App-vNext/Polly/issues/140)_
 
-### Pipeline / wrap
-
-_Revised proposal now under [#140](https://github.com/App-vNext/Polly/issues/140)_
-
-If a number of new resilience strategies (as above) were added, an easy syntax to compose them (combine them in a pipeline) could be valuable.
+An easy syntax to compose multiple resilience policies
 
 ```csharp
 // Possible syntax
 Policy
-  .Pipeline(params IEnumerable[] policies)
+  .Wrap(params IEnumerable[] policies)
   .Execute(...) // Executes the action through the pipeline of policies, each policy wrapping the next.  
   
 // For example
 Policy
-  .Pipeline(fallback, cache, retry, circuitBreaker, timeout, throttle) // where the individual policies have been configured earlier
+  .Wrap(fallback, cache, retry, circuitBreaker, timeout, throttle) // where the individual policies have been configured earlier
   .ExecuteAsync(...) // Executes the action through the pipeline of policies, nested within each other.
 ```
 
-_Are there better syntax options for this? Is pipeline the best terminology? The idea is that the policies to the left (in the pipeline declaration) wrap those further to the right, the combined set eventually wrapping the action._
+# Longer-term roadmap
 
 ### Emit events and/or statistics 
 
 Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
+
+_active prototyping started_
 
 # Lower priority at present
 
@@ -140,6 +130,8 @@ Expressions of interest in developing any of the above functionality welcome! (i
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 ### Features delivered from previous Roadmaps
+
+_October 2016_: Polly v5.0, with four new policies: Bulkhead, Timeout, Fallback, and PolicyWrap
 
 _July 2016_: .NET Core 1.0 RTM support; .NET Standard 1.0 support
 
