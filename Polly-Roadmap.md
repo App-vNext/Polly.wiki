@@ -86,19 +86,19 @@ An easy syntax to compose multiple resilience policies
 // Possible syntax
 Policy
   .Wrap(params IEnumerable[] policies)
-  .Execute(...) // Executes the action through the pipeline of policies, each policy wrapping the next.  
+  .Execute(...) // Executes the action through the wrap of policies, each policy wrapping the next.  
   
 // For example
 Policy
-  .Wrap(fallback, cache, retry, circuitBreaker, timeout, throttle) // where the individual policies have been configured earlier
-  .ExecuteAsync(...) // Executes the action through the pipeline of policies, nested within each other.
+  .Wrap(fallback, cache, retry, circuitBreaker, timeout, bulkhead) // where the individual policies have been configured earlier
+  .ExecuteAsync(...) // Executes the action through the wrap of policies, nested within each other.
 ```
 
 # Longer-term roadmap
 
 ### Emit events and/or statistics 
 
-Once a greater number of resilience strategies are available, as in the Polly Pipeline discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
+Once a greater number of resilience strategies are available, as in the PolicyWrap discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
 
 _active prototyping started_
 
