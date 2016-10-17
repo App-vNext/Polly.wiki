@@ -71,6 +71,7 @@ A non-exception-handling policy, to provide results from cache, where available.
 // Possible configuration syntax
 var cachingPolicy = Policy
   .CacheProvider(ICacheProvider provider);
+```
 
 ### Wrap
 
