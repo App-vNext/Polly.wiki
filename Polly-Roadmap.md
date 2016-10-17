@@ -21,6 +21,7 @@ Following the announcement of the [upcoming changes to the .csproj/project.json 
 ## Bulkhead isolation pattern
 
 **Launching shortly in v5.0** 
+
 Doco at: [https://github.com/App-vNext/Polly/wiki/Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead)
 _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 
@@ -29,6 +30,7 @@ _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 ## Timeout
 
 **Launching shortly in v5.0** 
+
 Doco at: [https://github.com/App-vNext/Polly/wiki/Timeout](https://github.com/App-vNext/Polly/wiki/Timeout)
 _discussion under under [#137](https://github.com/App-vNext/Polly/issues/137)_
 
@@ -43,6 +45,7 @@ Policy
 ### Fallback
 
 **Launching shortly in v5.0** 
+
 Doco at: [https://github.com/App-vNext/Polly/wiki/Fallback](https://github.com/App-vNext/Polly/wiki/Fallback)
 _discussion under now under [#80](https://github.com/App-vNext/Polly/issues/80)_
 
@@ -59,6 +62,7 @@ Policy
 ### Caching
 
 **In dev now for v5.1**
+
 _discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
 A non-exception-handling policy, to provide results from cache, where available.  With a pluggable `ICacheProvider` interface, to allow any .NET-compatible cache to be plugged in.  A read-through cache: where the cache holds a result under the corresponding key, this would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
@@ -71,6 +75,7 @@ var cachingPolicy = Policy
 ### Wrap
 
 **Launching shortly in v5.0** 
+
 Doco at: [https://github.com/App-vNext/Polly/wiki/PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
 _discussion under [#140](https://github.com/App-vNext/Polly/issues/140)_
 
