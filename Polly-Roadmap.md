@@ -12,15 +12,19 @@ _may be under active development, may be found in an upcoming release_
 
 **Align Polly to [.Net Core](https://dotnet.github.io/) / [.Net Standard](https://github.com/dotnet/corefx/blob/master/Documentation/architecture/net-platform-standard.md)** .  
 
-A Polly package targeting .NET Standard 1.0 is now in beta as a [pre-release package on nuget](https://www.nuget.org/packages/Polly/4.5.0-beta-netstandar-0001).  As this targets .NET Standard 1.0, it also supports higher versions such as .NET Standard 1.6, for targeting ASP.NET CORE 1.0.  The package matches the features of Polly v4.3.0.
+Polly v5.0 is now [in alpha on nuget](https://www.nuget.org/packages/Polly/5.0.1-v5-0-alpha0001), targeting .NET Standard 1.0.
 
-Polly v5.0 is also expected to be released in a package targeting .NET Standard.
+The previous stable version Polly v4.3.0 is also available targeting .NET Standard 1.0 as a [pre-release package on nuget](https://www.nuget.org/packages/Polly/4.5.0-beta-netstandar-0001).  
+
+As both these packages target .NET Standard 1.0, they also supports higher versions such as .NET Standard 1.6, for targeting ASP.NET CORE 1.0.  
+
+
 
 Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), we expect some revision to these packages when the tooling stabilises.
 
 ## Bulkhead isolation pattern
 
-**Launching shortly in v5.0** 
+**On nuget in alpha, in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead)
 _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
@@ -29,7 +33,7 @@ _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 
 ## Timeout
 
-**Launching shortly in v5.0** 
+**On nuget in alpha, in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Timeout](https://github.com/App-vNext/Polly/wiki/Timeout)
 _discussion under [#137](https://github.com/App-vNext/Polly/issues/137)_
@@ -44,7 +48,7 @@ Policy
 
 ### Fallback
 
-**Launching shortly in v5.0** 
+**On nuget in alpha, in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Fallback](https://github.com/App-vNext/Polly/wiki/Fallback)
 _discussion under [#80](https://github.com/App-vNext/Polly/issues/80)_
@@ -75,7 +79,7 @@ var cachingPolicy = Policy
 
 ### Wrap
 
-**Launching shortly in v5.0** 
+**On nuget in alpha, in v5.0** 
 
 Doco at: [https://github.com/App-vNext/Polly/wiki/PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
 _discussion under [#140](https://github.com/App-vNext/Polly/issues/140)_
