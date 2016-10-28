@@ -92,7 +92,7 @@ It is sufficient to place the call `bulkhead.Execute(...)`, and the bulkhead wil
 
 A bulkhead policy acts both as an **isolation unit**, and (intentionally) as a **load-shedder**. To preserve the health of the underlying machine, the bulkhead intentionally sheds load when its capacity and queue are exhausted.
 
-Bulkheads work best when used in combination with some kind of **automated horizontal scaling**.  You need either to be able to be tolerant of bulkhead rejections (of asking users or processes to 'come back later'); or to use the bulkhead rejections (or pattern of same) as a trigger for automated horizontal scaling.  
+Bulkheads can work particularly well when used in combination with some kind of **automated horizontal scaling**.  Ideally you want either to be tolerant of bulkhead rejections (of asking users or processes to 'come back later'); or to use the bulkhead rejections (or pattern of same) as a trigger for automated horizontal scaling.  
 
 The capacity to set for a bulkhead will depend critically on:
 
@@ -118,7 +118,7 @@ For **CPU-bound** work (such as, say, resizing uploaded customer images), it mak
 
 For **async** operations governing **I/O bound work**, the picture is more nuanced.  A number of calls at any one time may be in the (non-thread/CPU-consuming) `await` phase of an `async`/`await`, and thus it is recommended to set bulkhead capacity (considering a call in isolation) at a significantly higher level than pure thread capacity.  This allows .NET to optimise the use of threads between calls engaged and not engaged in actual activity.  Optimum configuration will depend on the responsiveness of the governed calls (the amount of time any call spends in `await`); there is no real short-cut to performance-tuning for the characteristics of your individual system.
 
-This is a feature where we expect users' individual configurations to vary according to the actions they are governing - to help other users, we would be interested to hear your stories.
+This is a feature where we expect users' individual configurations to vary according to the actions they are governing: to help other users, we would be interested to hear your stories.
 
 ### Configuring maxQueuingActions
   
