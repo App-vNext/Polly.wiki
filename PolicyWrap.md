@@ -124,6 +124,7 @@ You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `Fal
 + You might retry more times or with shorter delay for one kind of exception, than another. 
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
 + You can provide different fallback values/messages for different handled faults.
++ You might nest multiple cache policies with different kinds of cache: eg memory-cache, backed up by disk or cloud cache.
 
 ## Interacting with policy operation
 
