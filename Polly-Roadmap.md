@@ -10,6 +10,8 @@ And if you're interested in following and contributing to the development direct
 
 _may be under active development, may be found in an upcoming release_
 
+## .NET Standard
+
 **Align Polly to [.Net Core](https://dotnet.github.io/) / [.Net Standard](https://github.com/dotnet/corefx/blob/master/Documentation/architecture/net-platform-standard.md)** .  
 
 Polly v5.0 is now [in alpha on nuget](https://www.nuget.org/packages/Polly/5.0.1-v5-0-alpha0001), targeting .NET Standard 1.0.
@@ -20,7 +22,7 @@ As both these packages target .NET Standard 1.0, they also supports higher versi
 
 
 
-Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), we expect some revision to these packages when the tooling stabilises.
+Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), some revision to these packages is possible when the tooling stabilises, but this should not affect core functionality.
 
 ## Bulkhead isolation pattern
 
@@ -29,7 +31,9 @@ Following the announcement of the [upcoming changes to the .csproj/project.json 
 Doco at: [https://github.com/App-vNext/Polly/wiki/Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead)
 _discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
 
-**Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
+**Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  
+
+A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
 
 ## Timeout
 
@@ -46,7 +50,7 @@ Policy
   .Timeout(TimeSpan timeout)
 ```
 
-### Fallback
+## Fallback
 
 **On nuget in alpha, in v5.0** 
 
@@ -63,7 +67,7 @@ Policy
   .Execute(Func<..., TResult> myFunc) // Provides the result of the myFunc; but if a handled exception is thrown, provides the result of the fallback delegate.
 ```
 
-### Caching
+## Caching
 
 **In dev now for v5.1**
 
@@ -77,7 +81,7 @@ var cachingPolicy = Policy
   .CacheProvider(ICacheProvider provider);
 ```
 
-### Wrap
+## Wrap
 
 **On nuget in alpha, in v5.0** 
 
@@ -98,23 +102,36 @@ Policy
   .ExecuteAsync(...) // Executes the action through the wrap of policies, nested within each other.
 ```
 
-# Longer-term roadmap
+# Medium priority
 
-### Emit events and/or statistics 
+_next after high-priority items are released_
 
-Once a greater number of resilience strategies are available, as in the PolicyWrap discussed above, emitting Policy events, or statistics about the outcomes (and timings to completion/failure) of Policy executions, could be valuable.
+## Emit events and/or statistics
+
+With the greater number of resilience strategies available in v5+, emitting Policy events/statistics, and timings to completion/failure of Policy executions, could be valuable.
+
+The planned architecture envisages three layers:
+
++ emit raw events from polices
++ aggregate those events with **Rx**, to form relevant metrics/stats
++ transform those metrics to the format required by any particular dashboard.
+
+The layered architecture is intended to allow users to push metrics to any dashboard (eg Hystrix Dashboard; AppInsights), including users writing their own plugins for custom dashboards if desired.
 
 _active prototyping started_
+
+## Configuration enhancements
+
+**Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
+
+**Dynamic reconfiguration during running**: Allow dynamic reconfiguration during running, eg of circuit-breaker thresholds, timeouts etc.  This would make for easier in-production tweaking of systems for stability.
 
 # Lower priority at present
 
 _awaiting/seeking development resource, or evaluating importance_
 
-### Configuration enhancements
+## Mitigate the number of overloads 
 
-**Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
-
-### Mitigate the number of overloads 
 Github issues raised suggest that the number of overloads available to configure policies and execute actions can cause confusion.  As more features are added to Polly, overloads may only proliferate.
 Possible mitigations include extending the fluent syntax to step 2, policy configuration, eg:
 
@@ -131,17 +148,17 @@ Policy
 
 _Is this an improvement? Is the existing number of overloads an issue?_  We would welcome community feedback (particularly as this represents development time for no new functionality). Existing syntax would be maintained for backward compatibility, but documentation could prefer, and new features could be added only in, a new syntax.
 
-## Getting involved!
+# Getting involved!
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
 
 Expressions of interest in developing any of the above functionality welcome! (if a major feature, contact the Polly team first, to avoid duplication of effort on either side).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!  
 
-## Status
+# Status
 
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
-### Features delivered from previous Roadmaps
+# Features delivered from previous Roadmaps
 
 _October 2016_: Polly v5.0, with four new policies: Bulkhead, Timeout, Fallback, and PolicyWrap
 
