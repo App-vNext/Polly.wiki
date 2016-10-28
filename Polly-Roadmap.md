@@ -24,7 +24,7 @@ As both these packages target .NET Standard 1.0, they also supports higher versi
 
 Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), some revision to these packages is possible when the tooling stabilises, but this should not affect core functionality.
 
-## Bulkhead isolation pattern
+## Bulkhead isolation
 
 **On nuget in alpha, in v5.0** 
 
@@ -125,6 +125,14 @@ _active prototyping started_
 **Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry** .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.
 
 **Dynamic reconfiguration during running**: Allow dynamic reconfiguration during running, eg of circuit-breaker thresholds, timeouts etc.  This would make for easier in-production tweaking of systems for stability.
+
+## (possibility) IPolicy interface
+
+Consider adding an `IPolicy` interface.  Adding an `IPolicy` interface could allows users to write their own policies, enhancing the possibility to use Polly as middleware in a pipeline.  
+
+For example, users could insert a custom authentication `IPolicy` into a `PolicyWrap` supporting WebAPI, microservice, RESTful calls etc.
+
+Careful consideration is needed on whether the signature of `Execute` etc methods on policies is now stable.  Publishing an `IPolicy` interface and then breaking it later could represent considerable disruption.
 
 # Lower priority at present
 
