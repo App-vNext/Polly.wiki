@@ -92,7 +92,7 @@ It is sufficient to place the call `bulkhead.Execute(...)`, and the bulkhead wil
 
 A bulkhead policy acts both as an **isolation unit**, and (intentionally) as a **load-shedder**. To preserve the health of the underlying machine, the bulkhead intentionally sheds load when its capacity and queue are exhausted.
 
-Bulkheads can work particularly well when used in combination with some kind of **automated horizontal scaling**.  Ideally you want either to be tolerant of bulkhead rejections (of asking users or processes to 'come back later'); or to use the bulkhead rejections (or pattern of same) as a trigger for automated horizontal scaling.  
+Bulkheads can work particularly well when used in combination with some kind of **automated horizontal scaling**.  Ideally you want either to be tolerant of bulkhead rejections (of asking users or processes to 'come back later'); or to use the bulkhead rejections (or pattern of same) as a trigger (if a custom trigger can be wired for your provider) for automated horizontal scaling.  
 
 The capacity to set for a bulkhead will depend critically on:
 
