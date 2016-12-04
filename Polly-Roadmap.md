@@ -118,9 +118,9 @@ The planned architecture envisages three layers:
 
 The layered architecture is intended to allow users to push metrics to any dashboard (eg Hystrix Dashboard; AppInsights), including users writing their own plugins for custom dashboards if desired.
 
-Also discussion about at what point to ship those events/metrics 'off box' (off the original host of the app); ie whether the Polly metrics infrastructure should take a view about whether aggregation of raw events into metrics should take place on the original box or not.  
+An open question is at what point to ship those events/metrics 'off box'? (off the original host of the app).  Should the Polly metrics infrastructure take/enforce a view about whether aggregation of raw events into metrics should take place on the original box or not?
 
-Relatedly there is a choice of format for shipping metrics/events off-box - various event data formats exist, including [Reactive Streams](http://www.reactive-streams.org/); a cross-platform standard could facilitate interop to non .NET dashboards.
+Relatedly, there is a choice of format for shipping metrics/events off-box. Various event data formats exist, including [Reactive Streams](http://www.reactive-streams.org/); a cross-platform standard could facilitate interop to non .NET dashboards.
 
 _some prototyping started_
 
