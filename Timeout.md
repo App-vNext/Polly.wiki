@@ -69,7 +69,7 @@ A key question with any timeout policy is what to do with the abandoned (timed-o
 
 Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.  
 
-This prevents these tasks disappearing into the ether (remember, with _pessimistic_ executions, we are talking _by definition_ about delegates over which we have not control by cancellation tokens: they will continue their happy way until they either belatedly complete or fault).
+This prevents these tasks disappearing into the ether (remember, with _pessimistic_ executions, we are talking _by definition_ about delegates over which we have no control by cancellation token: they will continue their happy way until they either belatedly complete or fault).
 
 The `task` property of `onTimeout/Async` allows you to clean up gracefully even after these otherwise ungovernable calls.  You can capture any exception the timed-out task may eventually raise (and prevent these manifesting as [`UnobservedTaskException`](https://blogs.msdn.microsoft.com/pfxteam/2011/09/28/task-exception-handling-in-net-4-5/)s):
 
@@ -78,6 +78,14 @@ Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
     {
         task.ContinueWith(t => { // ContinueWith important!: the task may very well still be executing, when first passed! 
             if (t.IsFaulted) logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, with: {t.Exception}.");
+            else if (t.IsCancelled)
+            {
+               // extra logic (if any) for cancellation after timeout
+            }
+            else
+            {
+               // extra logic (if any) for tasks which complete, despite the caller having 'walked away' due to timeout
+            }
         });
     });
 ```
