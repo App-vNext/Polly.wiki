@@ -77,14 +77,18 @@ The `task` property of `onTimeout/Async` allows you to clean up gracefully even 
 Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) => 
     {
         task.ContinueWith(t => { // ContinueWith important!: the task may very well still be executing, when first passed! 
-            if (t.IsFaulted) logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, with: {t.Exception}.");
+            if (t.IsFaulted) 
+            {
+                logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
+            }
             else if (t.IsCancelled)
             {
-               // extra logic (if any) for cancellation after timeout
+               // extra logic (if desired) for cancellation after timeout, eg
+               logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually cancelled.");
             }
             else
             {
-               // extra logic (if any) for tasks which complete, despite the caller having 'walked away' due to timeout
+               // extra logic (if desired) for tasks which complete, despite the caller having 'walked away' earlier due to timeout
             }
         });
     });
