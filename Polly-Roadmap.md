@@ -10,62 +10,6 @@ And if you're interested in following and contributing to the development direct
 
 _may be under active development, may be found in an upcoming release_
 
-## .NET Standard
-
-**Align Polly to [.Net Core](https://dotnet.github.io/) / [.Net Standard](https://github.com/dotnet/corefx/blob/master/Documentation/architecture/net-platform-standard.md)** .  
-
-Polly v5.0 is now [in alpha on nuget](https://www.nuget.org/packages/Polly/5.0.1-v5-0-alpha0001), targeting .NET Standard 1.0.
-
-The previous stable version Polly v4.3.0 is also available targeting .NET Standard 1.0 as a [pre-release package on nuget](https://www.nuget.org/packages/Polly/4.5.0-beta-netstandar-0001).  
-
-As both these packages target .NET Standard 1.0, they also supports higher versions such as .NET Standard 1.6, for targeting ASP.NET CORE 1.0.  
-
-
-
-Following the announcement of the [upcoming changes to the .csproj/project.json format](https://blogs.msdn.microsoft.com/dotnet/2016/05/06/net-core-rc2-improvements-schedule-and-roadmap/), some revision to these packages is possible when the tooling stabilises, but this should not affect core functionality.
-
-## Bulkhead isolation
-
-**On nuget in alpha, in v5.0** 
-
-Doco at: [https://github.com/App-vNext/Polly/wiki/Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead)
-_discussion under [#138](https://github.com/App-vNext/Polly/issues/138)_
-
-**Bulkhead isolation pattern** (see Nygard/Release It) by **parallelism throttling**.  A non-exception-handling policy, simply to throttle actions to a maximum parallelization, perhaps (for synchronous actions) on a defined-size thread pool.  
-
-A bulkhead is a portion of a ship isolated from others, such that if it fails (holes), the whole ship does not sink.  Similarly, assigning certain types of request-handling to max parallelism or max-sized thread pools can ensure that one downstream system faulting or timing-out does not swamp or gobble all threads/CPU in the host of your application.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.  
-
-## Timeout
-
-**On nuget in alpha, in v5.0** 
-
-Doco at: [https://github.com/App-vNext/Polly/wiki/Timeout](https://github.com/App-vNext/Polly/wiki/Timeout)
-_discussion under [#137](https://github.com/App-vNext/Polly/issues/137)_
-
-A simple timeout policy, for actions which may not have an in-built timeout.  
-
-```csharp
-// Possible syntax
-Policy
-  .Timeout(TimeSpan timeout)
-```
-
-## Fallback
-
-**On nuget in alpha, in v5.0** 
-
-Doco at: [https://github.com/App-vNext/Polly/wiki/Fallback](https://github.com/App-vNext/Polly/wiki/Fallback)
-_discussion under [#80](https://github.com/App-vNext/Polly/issues/80)_
-
-A policy to provide a fallback result, if a handled exception is thrown.  Encourages developers to think what the fallback strategy should be, for a potentially failing operation, at the point of initial coding.  
-
-```csharp
-// Possible syntax
-Policy
-  .Handle<Whatever>(...)
-  .Fallback<TResult>(() => // some Func<TResult> )
-  .Execute(Func<..., TResult> myFunc) // Provides the result of the myFunc; but if a handled exception is thrown, provides the result of the fallback delegate.
-```
 
 ## Caching
 
@@ -81,26 +25,7 @@ var cachingPolicy = Policy
   .CacheProvider(ICacheProvider provider);
 ```
 
-## Wrap
-
-**On nuget in alpha, in v5.0** 
-
-Doco at: [https://github.com/App-vNext/Polly/wiki/PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
-_discussion under [#140](https://github.com/App-vNext/Polly/issues/140)_
-
-An easy syntax to compose multiple resilience policies
-
-```csharp
-// Possible syntax
-Policy
-  .Wrap(params IEnumerable[] policies)
-  .Execute(...) // Executes the action through the wrap of policies, each policy wrapping the next.  
-  
-// For example
-Policy
-  .Wrap(fallback, cache, retry, circuitBreaker, timeout, bulkhead) // where the individual policies have been configured earlier
-  .ExecuteAsync(...) // Executes the action through the wrap of policies, nested within each other.
-```
+_in active development_
 
 # Medium priority
 
@@ -172,7 +97,16 @@ The roadmap is published for transparency and to solicit community input, but is
 
 # Features delivered from previous Roadmaps
 
-_October 2016_: Polly v5.0, with four new policies: Bulkhead, Timeout, Fallback, and PolicyWrap
+_December 2016_:  Polly v5.0.3 RTM:
++ Full .NET Standard 1.0 compatibility 
++ Bulkhead policy
++ Timeout policy (including walking away from executions with no in-built timeout)
++ Fallback policy
++ PolicyWrap, 
++ PolicyKeys and ContextData
++ Rationalised .NET40 async support
+
+_October 2016_: Polly v5.0-alpha, with four new policies: Bulkhead, Timeout, Fallback, and PolicyWrap
 
 _July 2016_: .NET Core 1.0 RTM support; .NET Standard 1.0 support
 
