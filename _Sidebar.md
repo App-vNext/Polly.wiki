@@ -13,6 +13,7 @@
 1. [[Fallback]]
 1. [[Cache]]
 1. [[PolicyWrap]]
+1. [[Keys and Context Data]]
 1. [[Asynchronous action execution]]
 1. [[Some policy patterns]]
 1. [[Unit-testing with Polly]]
