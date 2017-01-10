@@ -37,7 +37,7 @@ With the greater number of resilience strategies available in v5+, emitting Poli
 
 The planned architecture envisages three layers:
 
-+ emit raw events from polices
++ emit raw events from policies
 + aggregate those events with **Rx**, to form relevant metrics/stats
 + transform those metrics to the format required by any particular dashboard.
 
