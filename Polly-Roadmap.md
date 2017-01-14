@@ -19,7 +19,7 @@ _discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
 A non-exception-handling policy, to provide results from cache, where available.  With a pluggable `ICacheProvider` interface, to allow any .NET cache implementation to be plugged in.  
 
-A read-through cache: where the cache holds a result under the corresponding key, the cached value would be provided rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
+Where the cache holds a result under the corresponding key, the cached value would be provided ('read-through cache') rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
 
 ```csharp
 // Possible configuration syntax
