@@ -73,7 +73,7 @@ FailoverPolicy failoverPolicy = Policy
  
 // usage
 TResult result = failoverPolicy.Execute<Provider, TResult>(Func<Provider, TResult> func);
-TResult result = failoverPolicy.Execute<Provider>(Action<Provider> action);
+failoverPolicy.Execute<Provider>(Action<Provider> action);
 ```
 
 Athough one configuration overload specifies `IEnumerable<Provider> providers`, this need not be a fixed collection.  It is easily possible to code an `IEnumerable` implementation iterating over a dynamic collection - supporting for example a set of providers that might be dynamically scaling out and in, horizontally. 
