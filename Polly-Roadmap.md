@@ -76,15 +76,17 @@ TResult result = failoverPolicy.Execute<Provider, TResult>(Func<Provider, TResul
 failoverPolicy.Execute<Provider>(Action<Provider> action);
 ```
 
-Athough one configuration overload specifies `IEnumerable<Provider> providers`, this need not be a fixed collection.  It is easily possible to code an `IEnumerable` implementation iterating over a dynamic collection - supporting for example a set of providers that might be dynamically scaling out and in, horizontally. 
+Athough one configuration overload specifies `IEnumerable<Provider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally. 
 
-`FailoverPolicy` would also support a method for manually failing over, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold the trigger for failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
+`FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
 _Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other policies in a `PolicyWrap`.
 
 ## NoOp Policy
 
-A `NoOpPolicy`, which executes the passed delegate without intervention, could sometimes be valuable.  It could be used in live-running to feature-toggle-off a particular resilience strategy.  It could be useful in unit-testing to exclude policy operation (eg retries) from a system-under-test. 
+A `NoOpPolicy`, which executes the passed delegate without intervention, could sometimes be valuable.  
+
+It could be used in live-running to feature-toggle-off a particular resilience strategy.  It could be useful in unit-testing to exclude policy operation (eg retries) from a system-under-test. 
 
 ## Dynamic reconfiguration during running
 
@@ -102,7 +104,7 @@ _Implementation consideration_: Configuration from config file could re-use the 
 
 Some feature-requests seek to share more information between execution, control delegates and policy result, eg [#177](https://github.com/App-vNext/Polly/issues/177), [#73](https://github.com/App-vNext/Polly/issues/73), [#38](https://github.com/App-vNext/Polly/issues/38).  However, Polly already has over 100 configuration overloads for retry policies alone; we need to limit further growth or grow in a managed way rather than new-overload-per-feature-request.
  
-The unique `Context` instance travelling with each policy execution can provide a more extensible mechanism for exchanging information between different aspects of policy operation (execution; control delegates; result).  Giving each aspect access to the `Context` instance would add only one(?) more overload per policy type; but open future extensibility, by adding subsequently to what `Context` carries.     
+The unique `Context` instance now travelling with each policy execution can provide a more extensible mechanism for exchanging information between different aspects of policy operation (execution; control delegates; result).  Giving each aspect of policy operation access to the `Context` instance would add only one(?) more overload per policy type; but open future extensibility, by adding subsequently to what `Context` carries.     
 
 ## IPolicy interface
 
