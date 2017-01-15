@@ -108,11 +108,11 @@ The unique `Context` instance now travelling with each policy execution can prov
 
 ## IPolicy interface
 
-Adding an `IPolicy` interface could allows users to write their own policies, enhancing the possibility to use Polly as middleware in a pipeline.  For example, users could insert a custom authentication `IPolicy` into a `PolicyWrap` supporting WebAPI, microservice, RESTful calls etc.
+Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with dependency injection, mocking, and coding against interfaces.  
 
-Careful consideration is needed on whether the signature of `Execute` etc methods on policies is now stable.  Publishing an `IPolicy` interface and then breaking it later could represent considerable disruption.
+Before adding interfaces, careful consideration is needed whether the signatures of `Execute` etc methods on `Policy` are now stable/complete - publishing an interface and breaking/extending it later would be disruptive.
   
-The Polly team was reluctant to add `IPolicy` prior v5.0, while Polly was undergoing rapid growth.  The desire to exchange more information among different parts of policy operation (see above) is likely to lead to further changes in the signature of `Execute`, so the time for `IPolicy` is not quite yet.
+The Polly team was reluctant to add `IPolicy` prior v5.0 while Polly was undergoing rapid growth.  The desire to exchange more information among different parts of policy operation (see above) may to lead to further changes, which must be evaluated before adding `IPolicy`.
 
 # Lower priority at present
 
