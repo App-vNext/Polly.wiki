@@ -112,7 +112,7 @@ Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with dependency 
 
 Before adding interfaces, careful consideration is needed whether the signatures of `Execute` etc methods on `Policy` are now stable/complete - publishing an interface and breaking/extending it later would be disruptive.
   
-The Polly team was reluctant to add `IPolicy` prior v5.0 while Polly was undergoing rapid growth.  The desire to exchange more information among different parts of policy operation (see above) may to lead to further changes, which must be evaluated before adding `IPolicy`.
+We held off adding `IPolicy` prior v5.0 while Polly was undergoing rapid growth (and hindsight proved this correct).  The feature set is now stabilising, but the desire to exchange more information among different parts of policy operation (see above) may to lead to further changes, which should be evaluated before adding `IPolicy`.
 
 # Lower priority at present
 
@@ -120,7 +120,7 @@ _awaiting/seeking development resource, or evaluating importance_
 
 ## Default resilience strategy
 
-Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional outcomes; users can configure just the components they need, without having to learn a whole large-scale feature set. 
+Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
 
 Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this. 
 
