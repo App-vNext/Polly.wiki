@@ -1,6 +1,6 @@
 # Asynchronous action execution
 
-_For an overview of syntax and policies available, read first the readme: https://github.com/App-vNext/Polly#asynchronous-support-net-45-and-pcl-only.  This article describes the asynchronous operation of policies in detail._
+_For an overview of syntax and policies available, read first the readme: https://github.com/App-vNext/Polly#asynchronous-support.  This article describes the asynchronous operation of policies in detail._
 
 _Asynchronous action execution is available for all platform targets._
 
