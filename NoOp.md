@@ -6,7 +6,7 @@ Provides a policy which executes passed delegates without intervention.
 
 Sometimes you have code which expects a policy, but you want to run the execution without intervention.
 
-A common use is to stub out Polly in unit tests (to test a system-under-test without the effects of policies you might use in production intervening).  
+A common use is to stub out Polly in unit tests (to test a system-under-test without the effects of policies you might use in production intervening in the test).  
 
 `NoOpPolicy` can also be used in code architectures where you expect callers to pass in a policy to govern an executed action, but you have some actions where you have no policy to apply.
 
