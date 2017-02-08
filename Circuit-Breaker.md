@@ -19,6 +19,8 @@ The above example will create a circuit-breaker which would break after two cons
 
 _For full circuit-breaker syntax and overloads, see https://github.com/App-vNext/Polly#circuit-breaker._
 
+_Syntax examples givenare sync; comparable async overloads exist for asynchronous operation - see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution)._
+
 ## How the Polly CircuitBreaker works 
 
 ### Circuit-breaker as state machine
