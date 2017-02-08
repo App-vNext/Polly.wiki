@@ -48,6 +48,8 @@ If applying a policy to a delegate is `f(x)` (where `f` is the Polly policy and 
 
 ## Syntax and examples
 
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution) for more details._
+
 ### Static syntax
 
 ```csharp
