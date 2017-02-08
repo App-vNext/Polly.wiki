@@ -38,6 +38,8 @@ Policy
    .Fallback(() => DoFallbackAction()) 
 ```
 
+_Syntax examples above are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution) for more details._
+
 ## Operation
 
 + executes the supplied delegate
