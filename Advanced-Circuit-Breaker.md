@@ -24,6 +24,8 @@ Policy
         TimeSpan durationOfBreak)
 ```
 
+_Syntax example above is sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution) for more details._
+
 ## Definition
 
 The circuit will break if, within any timespan of duration `samplingDuration`, the proportion of actions resulting in a handled exception exceeds `failureThreshold`, provided also that the number of actions through the circuit in the timespan is at least `minimumThroughput`.
