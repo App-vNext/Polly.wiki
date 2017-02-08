@@ -12,6 +12,8 @@ The above example will create a retry policy which will retry up to three times,
 
 _For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see https://github.com/App-vNext/Polly#retry._
 
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution)._
+
 ## How Polly Retry works
 
 ![retry operation](https://cloud.githubusercontent.com/assets/9608723/15207530/b30f5128-181e-11e6-8780-bc9e5b17685e.PNG)
