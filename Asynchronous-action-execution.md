@@ -14,9 +14,7 @@ In asynchronous execution, all delegates are `async` and run with `await`.
 
 ### Async synchronization context
 
-As recommended for libraries offering an async API, by default, async continuations (when a method resumes from `await`) are not run on a captured synchronization context.  However, if you require the whole `.ExecuteAsync(…)` call to continue on the captured synchronization context, use the overloads taking a `bool continueOnCapturedContext`, setting this to `true`.
-
-The usual reason for requiring this is with retry policies: if you require the retries to run on the same synchonization context as the first try, pass `true` for `continueOnCapturedContext`.
+As recommended for libraries offering an async API, by default, async continuations (when a method resumes from an `await`) are not run on a captured synchronization context.  However, if you require the whole `.ExecuteAsync(…)` call to continue on the captured synchronization context, use the overloads taking a `bool continueOnCapturedContext`, and set this to `true`.
 
 ### Cancellation support
 
