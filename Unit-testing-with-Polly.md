@@ -1,45 +1,34 @@
-People often ask how to unit-test code wrapped in Polly policies.  
+How to approach unit-testing code wrapped in Polly policies depends what you are aiming to test  
 
-Say originally you had:
+## [1] I want to unit-test what my code does, independent of Polly policies I apply 
 
-```csharp
-HttpResponse result = await httpClient.GetAsync(url);
-```
+**TL:DR; Polly's [`NoOpPolicy`](https://github.com/App-vNext/Polly/wiki/NoOp) allows you to stub out Polly, to test your code as if Polly were not in the mix**.
 
-To give a simple example, say you update to:
+A common situation may be that you have code modules for which you already have unit tests, including success and failure test cases.  You then retro-fit Polly for more robust operation.  How does having the Polly policy in play here affect your existing unit tests?  Do all the tests need adjusting?  How do I test what my code does without Polly 'interfering'?
 
-```csharp
-RetryPolicyAsync retryPolicy = Policy.Handle<HttpException>().RetryAsync(1);
-HttpResponse result = await retryPolicy.ExecuteAsync(() => httpClient.GetAsync(url));
-```
-
-How to test?  It depends what you're trying to test.
-
-### Testing that GetAsync(url) is still invoked at least once
-
-If you had an existing unit-test that mocked out `httpClient` (for example with Moq) and verified `GetAsync(...)` was called at least once when the original code was traversed, _the same test should suffice_.  There's no need to mock or stub the Polly policy: it's lightweight; there's nothing to be gained by mocking or stubbing it.
-
-### Testing that GetAsync(url) is invoked a second time if the given exception is thrown
-
-You may want reassurance more broadly that the Polly policy will do what it says.  The best answer is: _there's no need for your own units tests for this_.  The Polly codebase has [(as at v5.0) 1000+ tests](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs) exercising the policies so we have done this for you.  
-
-If you do want to construct a test verifying policy operation, an approach (given the above example) could be:
-
-+ Mock `httpClient.GetAsync(url)` and set up mock behaviour so that it counts each time it's invoked (`invocations++` or similar), then throws.
-+ Don't mock the policy: it's the system-under-test.
-+ Assert on the eventual count of `invocations` to prove that `httpClient.GetAsync(url)` is called the multiple times you expect.
-
-### Further tests
-
-Quickly one can think of many further tests: 
-
-+ If it throws fewer number of times than retries can handle, overall I should get a result not an exception.
-+ If it throws greater number of times than retries can handle, overall I should get the exception.
-+ If it throws an exception not handled, I should get the exception, not any retries. 
-+ (etc)
+The suggested strategy here is: stub out Polly for the purposes of those tests.  This can be facilitated by using dependency injection to pass policies into code.  That could be with a full DI container, or just simple constructor injection or property injection, depending on preference.  
  
-The technique outlined in the previous section can be extended to cover all these scenarios, but again: Polly has all these scenarios and more [already extensively tested](https://github.com/App-vNext/Polly/blob/master/src/Polly.SharedSpecs/RetryAsyncSpecs.cs).
+Polly now defines a [`NoOpPolicy`](https://github.com/App-vNext/Polly/wiki/NoOp) specifically for this scenario.  `NoOpPolicy` does nothing but execute the governed delegate as if Polly was not involved.  In your unit tests, simply inject `NoOpPolicy` rather than whatever policies you apply in production, and Polly is stubbed out of those tests.
+
+
+## [2] I want to unit-test that the Polly policies I'm applying actually do what they say on the tin
+
+**TL:DR; Bear in mind the Polly codebase already tests this for you extensively.**
+
+An understandable desire after introducing Polly to a project, is to want to check the Polly policy does what it says on the tin.  If I configure `.Retry(3)` (maybe even with a nice exponential backoff), it would be nice to have an integration test checking it really works, right?
+
+No-one's going to stop you, and it's a good exercise to satisfy yourself you understand how Polly works.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v5.0, the Polly codebase has [over 1000 tests per nuget target](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
+ 
+## [3] I want to unit-test that the Polly policies I'm applying do what I've configured
+
+**TL;DR: Useful as a specification for, and regression check on, the kinds of failure you intend Polly to handle.**
+
+Slightly different from [2] above, this angle on testing aims to check you've _configured_ policies to match your desired behaviour, not that Polly policies actually operate as specified.  If somebody changes the configuration, the test provides regression value by failing.  The test can be read as a _specification_ of the resilience behaviour for that piece of code.
+
+In this testing approach, you typically stub or mock out the underlying systems called (for instance you might stub out a call to some endpoint to return `TimeoutException`), then check your configured policy actually handles that.
+
+If taking this approach, a test-helper approach such as that in Polly's [`PolicyExtensions`](https://github.com/App-vNext/Polly/blob/master/src/Polly.SharedSpecs/Helpers/PolicyExtensions.cs) (and similar classes) can be useful, to provide convenient ways of stubbing raising specified exceptions from the underlying call.  
 
 ### Questions?
 
-Other questions about unit-testing?  Post an issue on the issues board.
+Thoughts/questions about unit-testing?  Post an issue on the issues board.
