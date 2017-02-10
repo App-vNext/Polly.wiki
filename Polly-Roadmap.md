@@ -91,7 +91,9 @@ _Possible implementation_: Group the numeric aspects of policy configuration for
 
 ## Other ways to configure, bank and apply policies
 
-Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  Perhaps more likely to form a separate project (eg Polly.config; Polly.Registry) than in the core Polly project.  
+_PolicyRegistry now out as formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226)_
+
+Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
 _Implementation consideration_: Configuration from config file could re-use the parameter-object idea (see above) grouping all numeric aspects of configuration for a particular policy type.
 
