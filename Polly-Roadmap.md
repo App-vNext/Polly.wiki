@@ -82,11 +82,6 @@ Athough one configuration overload specifies `IEnumerable<Provider> providers`, 
 
 _Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other policies in a `PolicyWrap`.
 
-## NoOp Policy
-
-A `NoOpPolicy`, which executes the passed delegate without intervention, could sometimes be valuable.  
-
-It could be used in live-running to feature-toggle-off a particular resilience strategy.  It could be useful in unit-testing to exclude policy operation (eg retries) from a system-under-test. 
 
 ## Dynamic reconfiguration during running
 
@@ -156,6 +151,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_February 2017_: NoOp Policy (thanks to @lakario)
 
 _December 2016_:  Polly v5.0.3 RTM:
 + Full .NET Standard 1.0 compatibility 
