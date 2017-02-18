@@ -64,6 +64,20 @@ Policy
   );
 ```
 
+## Other users for Retry 
+
+While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  Another common pattern is to maintain authorisation against a third-party system, where that authorisation periodically lapses.  
+
+```csharp
+var authorisationEnsuringPolicy = Policy
+  .Handle<SomeAuthorizationException>()
+  .Retry(1, onRetry: (e, i) => RefreshAuthorization());
+
+authorisationEnsuringPolicy.Execute(() => DoSomethingThatRequiresAuthorization());
+```
+
+[`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap) allows you to use the same family of policy (retry in this case) twice in the same `PolicyWrap`, so it is possible to wrap a single call site in an authentication-ensuring retry such as above, as well as in a separate transient-fault handling retry policy.
+
 ## Thread-safety
 
 Each call to `.Execute(…)` (or similar) through a retry policy maintains its own private state.  A retry policy can therefore be re-used safely in a multi-threaded environment.
