@@ -76,7 +76,7 @@ var authorisationEnsuringPolicy = Policy
 authorisationEnsuringPolicy.Execute(() => DoSomethingThatRequiresAuthorization());
 ```
 
-[`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap) allows you to use the same family of policy (retry in this case) twice in the same `PolicyWrap`, so it is possible to wrap a single call site in an authentication-ensuring retry such as above, as well as in a separate transient-fault handling retry policy.
+If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
 ## Thread-safety
 
