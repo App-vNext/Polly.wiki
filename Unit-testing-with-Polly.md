@@ -19,7 +19,7 @@ An understandable desire after introducing Polly to a project, is to want to che
 
 No-one's going to stop you coding these tests, and it's a good exercise to satisfy yourself you understand how Polly works.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v5.0, the Polly codebase has [over 1000 tests per nuget target](https://github.com/reisenberger/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
  
-## [3] I want to unit-test that the Polly policies I'm applying do what I've configured
+## [3] I want to unit-test that I've configured Polly policies to achieve my purpose
 
 **TL;DR: Useful as a specification for, and regression check on, the kinds of scenario you intend Polly to handle.**
 
