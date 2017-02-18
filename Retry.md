@@ -64,7 +64,7 @@ Policy
   );
 ```
 
-## Other users for Retry 
+## Other uses for Retry 
 
 While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  Another common pattern is to maintain authorisation against a third-party system, where that authorisation periodically lapses.  
 
