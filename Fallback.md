@@ -15,7 +15,7 @@ Outright failures will still occur: plan for what you will do when that happens.
 Return a specific fallback result:
 
 ```csharp
-Policy
+Policy<UserAvatar>
    .Handle<Whatever>()
    .Fallback<UserAvatar>(UserAvatar.Blank)
 ```
@@ -23,7 +23,7 @@ Policy
 Run a function to provide a fallback result:
 
 ```csharp
-Policy
+Policy<UserAvatar>
    .Handle<Whatever>()
    .Fallback<UserAvatar>(() => UserAvatar.GetRandomAvatar()) 
 ```
@@ -56,7 +56,7 @@ An optional `onFallback` / `onFallbackAsync` delegate allows specific code to be
  
 ```
 // Specify a substitute value or func, calling an action (eg for logging) if the fallback is invoked.
-Policy
+Policy<UserAvatar>
    .Handle<Whatever>()
    .Fallback<UserAvatar>(UserAvatar.Blank, onFallback: (exception, context) => 
     {
