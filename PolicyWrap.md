@@ -128,6 +128,10 @@ You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `Fal
 + You can provide different fallback values/messages for different handled faults.
 + You might nest multiple cache policies with different kinds of cache: eg memory-cache, backed up by disk or cloud cache.
 
+### ExecuteAndCapture
+
+We do not recommend the use of `.ExecuteAndCapture(...)` with `PolicyWrap`.  A `PolicyWrap` instance may contain multiple policies each specifying `.Handle<>()`,  `.HandleResult<>()`, `.Or<>()` and `.OrResult<>()`   clauses; and these clauses may differ for different policies in the wrap.  `.ExecuteAndCapture(...)` on a `PolicyWrap` instance cannot therefore (at v5.0), in a simple and clear way, identify whether a given result should be considered `FaultType.ResultHandledByThisPolicy` or `FaultType.ExceptionHandledByThisPolicy`. 
+
 ## Interacting with policy operation
 
 A `PolicyKey` can be attached to a `PolicyWrap`, as with any other policy:
