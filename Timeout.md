@@ -76,7 +76,7 @@ The `task` property of `onTimeout/Async` allows you to clean up gracefully even 
 ```csharp
 Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) => 
     {
-        task.ContinueWith(t => { // ContinueWith important!: the abandoned task may very well still be executing, when the caller times out on waiting for it! 
+        return task.ContinueWith(t => { // ContinueWith important!: the abandoned task may very well still be executing, when the caller times out on waiting for it! 
             if (t.IsFaulted) 
             {
                 logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
