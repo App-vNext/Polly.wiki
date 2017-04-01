@@ -56,9 +56,11 @@ We recommend using optimistic timeout wherever possible, as it consumes less res
 
 `TimeoutStrategy.Pessimistic` recognises that there are cases where you need to execute delegates which have no in-built timeout, and do not honor cancellation.   
 
- `TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
+`TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
 
 For synchronous executions this comes at a cost: the policy will execute the user delegate as a `Task` on a `ThreadPool` thread.  (For asynchronous executions, the extra resource cost is marginal: no extra threads or executing `Task`s involved.)
+
+What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  The underlying delegate is not 'magically' cancelled - see discussion below.  
 
 
 ### What happens to the timed-out delegate? 
@@ -69,34 +71,42 @@ A key question with any timeout policy is what to do with the abandoned (timed-o
 
 Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.  
 
-This prevents these tasks disappearing into the ether (remember, with _pessimistic_ executions, we are talking _by definition_ about delegates over which we have no control by cancellation token: they will continue their happy way until they either belatedly complete or fault).
+This prevents these tasks disappearing into the ether (remember, with _pessimistic_ executions, we are talking _by definition_ about delegates over which we expect to have no control by cancellation token: they will continue their happy way until they either belatedly complete or fault).
 
-The `task` property of `onTimeout/Async` allows you to clean up gracefully even after these otherwise ungovernable calls.  You can capture any exception the timed-out task may eventually raise (and prevent these manifesting as [`UnobservedTaskException`](https://blogs.msdn.microsoft.com/pfxteam/2011/09/28/task-exception-handling-in-net-4-5/)s):
+The `task` property of `onTimeout/Async` allows you to clean up gracefully even after these otherwise ungovernable calls.  You can dispose resources, carry out other clean-up, and capture any exception the timed-out task may eventually raise (important, to prevent these manifesting as [`UnobservedTaskException`](https://blogs.msdn.microsoft.com/pfxteam/2011/09/28/task-exception-handling-in-net-4-5/)s):
 
 ```csharp
 Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) => 
     {
         task.ContinueWith(t => { // ContinueWith important!: the abandoned task may very well still be executing, when the caller times out on waiting for it! 
+
             if (t.IsFaulted) 
             {
                 logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
             }
             else if (t.IsCancelled)
             {
-               // extra logic (if desired) for cancellation after timeout, eg
+               // (If the executed delegates do not honour cancellation, this IsCancelled branch may never be hit.  It can be good practice however to include, in case a Policy configured with TimeoutStrategy.Pessimistic is used to execute a delegate honouring cancellation.)  
                logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, task cancelled.");
             }
             else
             {
                // extra logic (if desired) for tasks which complete, despite the caller having 'walked away' earlier due to timeout.
             }
+
+            // Additionally, clean up any resources ...
+
         });
     });
 ```
 
 #### Optimistic timeout
 
-For _optimistic_ executions, it is assumed the `CancellationToken` will cause clean-up of the abandoned task (so the `Task` parameter passed to `onTimeout/onTimeoutAsync` is always `null`)
+For optimistic executions, it is assumed the `CancellationToken` will cause clean-up of the abandoned task (so the `Task` parameter passed to `onTimeout/onTimeoutAsync` is always `null`)
+
+### Further reading
+
+For a good discussion on walking away from executions you cannot cancel (pessimistic timeout), see Stephen Toub on [How do I cancel non-cancelable async operations?](https://blogs.msdn.microsoft.com/pfxteam/2012/10/05/how-do-i-cancel-non-cancelable-async-operations/).
 
 ## Configuration recommendations
 
