@@ -100,7 +100,7 @@ if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated
 }
 ```
 
-It is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide for itself whether the action can be executed.  Additionally, users should be clear that the above code does not guarantee the breaker will not block the call: in a highly concurrent environment, the breaker state could change between evaluating the if condition and executing the action.  However, a code pattern such as above _can_ be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if this is a performance concern.
+It is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide for itself whether the action can be executed.  Additionally, users should be clear that the above code does not guarantee the breaker will not block the call. In a highly concurrent environment, the breaker state could change between evaluating the if condition and executing the action.  Additionally, in the half-open state, only one execution will be permitted per break duration.  However, a code pattern such as above _can_ be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if this is a performance concern.
 
 ## Manual control  (Polly v4.0+)
 
