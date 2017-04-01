@@ -60,7 +60,7 @@ When the circuit is half-open:
 
 ### Exception handling
 
-A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, so as to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), as described in [Policy Patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns).
+A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, so as to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
 Unhandled exceptions rethrown by the policy have no effect on the metrics governing circuit state.
 
