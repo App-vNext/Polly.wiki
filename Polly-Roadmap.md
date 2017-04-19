@@ -91,7 +91,7 @@ _Possible implementation_: Group the numeric aspects of policy configuration for
 
 ## Other ways to configure, bank and apply policies
 
-_PolicyRegistry now out as formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226)_
+_PolicyRegistry now in development.  Formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226)_
 
 Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
@@ -99,11 +99,15 @@ _Implementation consideration_: Configuration from config file could re-use the 
 
 ## Share rich information between execution and control-delegates
 
+_In progress_
+
 Some feature-requests seek to share more information between execution, control delegates and policy result, eg [#177](https://github.com/App-vNext/Polly/issues/177), [#73](https://github.com/App-vNext/Polly/issues/73), [#38](https://github.com/App-vNext/Polly/issues/38).  However, Polly already has over 100 configuration overloads for retry policies alone; we need to limit further growth or grow in a managed way rather than new-overload-per-feature-request.
  
 The unique `Context` instance now travelling with each policy execution can provide a more extensible mechanism for exchanging information between different aspects of policy operation (execution; control delegates; result).  Giving each aspect of policy operation access to the `Context` instance would add only one(?) more overload per policy type; but open future extensibility, by adding subsequently to what `Context` carries.     
 
 ## IPolicy interface
+
+_Under consideration again in conjunction with PolicyRegistry_
 
 Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with dependency injection, mocking, and coding against interfaces.  
 
