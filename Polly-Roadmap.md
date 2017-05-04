@@ -97,14 +97,6 @@ Other ways to configure and apply policies: for example configuration from a con
 
 _Implementation consideration_: Configuration from config file could re-use the parameter-object idea (see above) grouping all numeric aspects of configuration for a particular policy type.
 
-## Share rich information between execution and control-delegates
-
-_In progress_
-
-Some feature-requests seek to share more information between execution, control delegates and policy result, eg [#177](https://github.com/App-vNext/Polly/issues/177), [#73](https://github.com/App-vNext/Polly/issues/73), [#38](https://github.com/App-vNext/Polly/issues/38).  However, Polly already has over 100 configuration overloads for retry policies alone; we need to limit further growth or grow in a managed way rather than new-overload-per-feature-request.
- 
-The unique `Context` instance now travelling with each policy execution can provide a more extensible mechanism for exchanging information between different aspects of policy operation (execution; control delegates; result).  Giving each aspect of policy operation access to the `Context` instance would add only one(?) more overload per policy type; but open future extensibility, by adding subsequently to what `Context` carries.     
-
 ## IPolicy interface
 
 _Under consideration again in conjunction with PolicyRegistry_
@@ -157,6 +149,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_May 2017_: Share rich information between execution and control delegates ([blog](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/))
 
 _February 2017_: NoOp Policy (thanks to @lakario)
 
