@@ -28,8 +28,9 @@ When an action is executed through the policy:
   - Checks whether another retry is permitted.  
     * If not, the exception is rethrown and the policy terminates.
     * If another try is permitted, the policy:
-      - Raises the onRetry delegate (if configured)
-      - In the case of a wait-and-retry policy, calculates the duration to wait from the `IEnumerable<TimeSpan>`  or `Func<int, TimeSpan>` configured, and waits.
+      - for wait-and-retry policies, calculates the duration to wait from the supplied sleep duration configuration
+      - raises the onRetry delegate (if configured)
+      - for wait-and-retry policies, waits for the calculated duration.
       - Returns to the beginning of the cycle, to retry executing the action again.
 
 
