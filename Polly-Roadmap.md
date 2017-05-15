@@ -13,7 +13,7 @@ _may be under active development, may be found in an upcoming release_
 
 ## Caching
 
-**In dev now for v5.1**
+**In dev now for v5.x**
 
 _discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
