@@ -86,16 +86,16 @@ Reputation reps = Policy
    .Execute(() => { /* get reputation */ });    
 ```
 
-### Non-generic versus strongly-typed
+### Non-generic versus generic
 
-When you wrap non-generic (non-strongly-typed) `Policy`s together, the `PolicyWrap` remains non-strongly-typed, no matter how many policies in the wrap.  Any `.Execute<TResult>` can be executed through the non-generic wrap.
+When you wrap non-generic `Policy`s together, the `PolicyWrap` remains non-generic, no matter how many policies in the wrap.  Any `.Execute<TResult>` can be executed through the non-generic wrap using the `.Execute<TResult>` generic _method_.
 
-When you include a strongly-typed `SomePolicy<TResult>` in a wrap, the `PolicyWrap` as a whole becomes strongly-typed `PolicyWrap<TResult>`.  This provides type-safety: it would be non-sensical to have (paraphrasing syntax)
+When you include a generic-typed `SomePolicy<TResult>` in a wrap, the `PolicyWrap` as a whole becomes generic-typed `PolicyWrap<TResult>`.  This provides type-safety: it would be non-sensical to have (paraphrasing syntax)
 
 ```csharp
-fallback<int>.Execute(() => breaker<string>.Execute(() => retry<Foo>.Execute<Bar>(func)));
+fallback<int>(...).Execute(() => breaker<string>(...).Execute(() => retry<Foo>(...).Execute<Bar>(func)));
 ```
- (just as Linq and Rx do not let you do this).
+(just as Linq and Rx do not let you do this).
 
 
 ## Operation
