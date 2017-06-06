@@ -58,9 +58,9 @@ An optional `onFallback` / `onFallbackAsync` delegate allows specific code to be
 // Specify a substitute value or func, calling an action (eg for logging) if the fallback is invoked.
 Policy<UserAvatar>
    .Handle<Whatever>()
-   .Fallback<UserAvatar>(UserAvatar.Blank, onFallback: (exception, context) => 
+   .Fallback<UserAvatar>(UserAvatar.Blank, onFallback: (result, context) => 
     {
-        logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: fallback value substituted, due to: {t.Exception}.");
+        logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: fallback value substituted, due to: {result.Exception}.");
     });
 ```
 
