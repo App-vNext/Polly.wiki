@@ -23,14 +23,14 @@ Without this, it would be possible to write (and compile) non-sensical code such
 
 ```
 Policy
-    .Handle<foo>(Func<foo, bool>)
+    .HandleResult<foo>(Func<foo, bool>)
     .Retry(2)
     .Execute<bar>(Func<bar>);  
 ```
 This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Policy _was_ permitted, what to do?
    
 + If the `foo/bar` mismatch were to throw an exception, then why not enforce the type matching at compile time instead, rather than leave it to a run-time failure?  
-+ If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored. (There's no other meaningful option.)  But this carries the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.Handle<>()` type and the `.Execute<>()` type would lead to _silent_ failure of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and, poof, your Polly protection is (silently) gone.  
++ If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored. (There's no other meaningful option.)  But this carries the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<>()` type and the `.Execute<>()` type would lead to _silent_ failure of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and, poof, your Polly protection is (silently) gone.  
  
 ### Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
  
@@ -66,3 +66,5 @@ PolicyWrap<HttpResponseMessage> combinedResilience =
 ```
 
 For further information on combining policies, see the [PolicyWrap wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap).  
+
+_A longer version of this article appears on the [thepollyproject blog](http://www.thepollyproject.org/2017/06/07/why-does-polly-offer-both-non-generic-and-generic-policies/)_.
