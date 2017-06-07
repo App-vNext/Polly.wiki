@@ -15,6 +15,7 @@
 1. [[PolicyWrap]]
 1. [[NoOp]]
 1. [[Keys and Context Data]]
+1. [[Non generic and generic policies]]
 1. [[Asynchronous action execution]]
 1. [[Some policy patterns]]
 1. [[Unit-testing with Polly]]
