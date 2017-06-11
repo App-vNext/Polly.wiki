@@ -82,6 +82,16 @@ Risks of later changes to the `Execute` etc methods would be mitigated by provid
 
 _awaiting/seeking development resource, or evaluating importance_
 
+## Rate-limit Policy
+
+A policy to limit the number of calls placed through the policy per timespan.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).  
+
+Useful when calling a third-party system which imposes a rate-limit on an API, provided that rate-limit is known.
+
+Compare [`BulkheadPolicy`](https://github.com/App-vNext/Polly/wiki/Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
+
+Some initial discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068).
+
 ## Failover Policy
 
 A common resilience strategy is to have failover among a series of possible endpoints or systems to try, for a particular operation.  
