@@ -11,7 +11,7 @@ And if you're interested in following and contributing to the development direct
 _may be under active development, may be found in an upcoming release_
 
 
-## Caching
+## Result Caching
 
 **In dev now for v5.x**
 
@@ -19,7 +19,7 @@ _discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
 
 A non-exception-handling policy, to provide results from cache, where available.  With a pluggable `ICacheProvider` interface, to allow any .NET cache implementation to be plugged in.  
 
-Where the cache holds a result under the corresponding key, the cached value would be provided ('read-through cache') rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
+Where the cache holds a result under the corresponding key, the cached value would be provided ('read-through cache' or 'cache-aside pattern') rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
 
 ```csharp
 // Possible configuration syntax
@@ -27,7 +27,7 @@ var cachingPolicy = Policy
   .CacheProvider(ICacheProvider provider, ITtlStrategy ttlStrategy, ICacheKeyProvider cacheKeyProvider);
 ```
 
-Serializers are also in development, allowing serialization of data eg to Json or base64, before sending to cache.  An `ICacheItemSerializer` interface allows any further custom serializer to be written. 
+Serializers are also in development, allowing serialization of data eg to Json, base64, via protobuf etc, before sending to cache.  An `ICacheItemSerializer` interface allows any further custom serializer to be written. 
 
 _in active development_
 
@@ -55,33 +55,6 @@ _prototyping started, active discussion transitioning to development_
 _next after high-priority items_
 
 Below items not in priority order - priority feedback welcome.
-
-
-## Failover Policy
-
-A common resilience strategy is to have failover among a series of possible endpoints or systems to try, for a particular operation.  
-
-The existing [`FallbackPolicy`](https://github.com/App-vNext/Polly/wiki/Fallback) provides a single fallback for a failed execution.  A `FailoverPolicy` would go further and automate the process of automatic failover among sources in a round-robin fashion: execute against system `A`; if that fails, execute against `B`; if that fails, execute against `C` etc (eventually wrapping back to `A`).
-
-```csharp
-// Possible syntax:
-
-// configuration
-FailoverPolicy failoverPolicy = Policy
-   .Handle<WhateverException>() // These exceptions would cause failover to the next provider
-   .Failover(IEnumerable<Provider> providers); // OR: .Failover(Func<Provider> getNextProvider)
- 
-// usage
-TResult result = failoverPolicy.Execute<Provider, TResult>(Func<Provider, TResult> func);
-failoverPolicy.Execute<Provider>(Action<Provider> action);
-```
-
-Athough one configuration overload specifies `IEnumerable<Provider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally. 
-
-`FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
-
-_Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other policies in a `PolicyWrap`.
-
 
 ## Dynamic reconfiguration during running
 
@@ -111,15 +84,36 @@ We held off adding `IPolicy` prior v5.0 while Polly was undergoing rapid growth 
 
 _awaiting/seeking development resource, or evaluating importance_
 
-## Default resilience strategy
+## Failover Policy
 
-Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
+A common resilience strategy is to have failover among a series of possible endpoints or systems to try, for a particular operation.  
 
-Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this. 
+The existing [`FallbackPolicy`](https://github.com/App-vNext/Polly/wiki/Fallback) provides a single fallback for a failed execution.  A `FailoverPolicy` would go further and automate the process of automatic failover among sources in a round-robin fashion: execute against system `A`; if that fails, execute against `B`; if that fails, execute against `C` etc (eventually wrapping back to `A`).
+
+```csharp
+// Possible syntax:
+
+// configuration
+FailoverPolicy failoverPolicy = Policy
+   .Handle<WhateverException>() // These exceptions would cause failover to the next provider
+   .Failover(IEnumerable<Provider> providers); // OR: .Failover(Func<Provider> getNextProvider)
+ 
+// usage
+TResult result = failoverPolicy.Execute<Provider, TResult>(Func<Provider, TResult> func);
+failoverPolicy.Execute<Provider>(Action<Provider> action);
+```
+
+Athough one configuration overload specifies `IEnumerable<Provider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally. 
+
+`FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
+
+_Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.
+
+_Moved to lower priority.  While it is an idea that does fit with resilience, other options exist in many cases, such as other load-balancing tools, or in-built multiplexing in APIs which connect to third-party systems._
 
 # Inactive
 
-_no longer considered for active development_
+_not currently considered for active development_
 
 ## Extend fluent syntax to reduce the number of overloads 
 
@@ -138,11 +132,21 @@ Policy
 
 _Not currently under consideration, because of the degree of change involved to well-established syntax, and lack of fit with dynamic reconfiguration ideas elsewhere on roadmap_
 
+## Default resilience strategy
+
+Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
+
+Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this.
+
+_Inactive: Since the introduction of `PolicyWrap`, no user demand has been expressed for this._
+ 
 # Getting involved!
+
+
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
 
-Expressions of interest in developing any of the above functionality welcome! (for major features, contact the Polly team first to avoid duplication of effort on either side).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!  
+Expressions of interest in developing any of the above functionality welcome! (for major features, contact the Polly team first to avoid duplication of effort).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!  
 
 # Status
 
