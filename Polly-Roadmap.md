@@ -64,7 +64,7 @@ _Possible implementation_: Group the numeric aspects of policy configuration for
 
 ## Other ways to configure, bank and apply policies
 
-_PolicyRegistry now in development.  Formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226)_
+_PolicyRegistry now in development.  Formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226); further discussion at: [#231](https://github.com/App-vNext/Polly/pull/231)_
 
 Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
@@ -74,11 +74,9 @@ _Implementation consideration_: Configuration from config file could re-use the 
 
 _Under consideration again in conjunction with PolicyRegistry_
 
-Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with dependency injection, mocking, and coding against interfaces.  
+Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with policy registry, dependency injection, mocking, separation of sync/async policy executions, and coding against interfaces.  
 
-Before adding interfaces, careful consideration is needed whether the signatures of `Execute` etc methods on `Policy` are now stable/complete - publishing an interface and breaking/extending it later would be disruptive.
-  
-We held off adding `IPolicy` prior v5.0 while Polly was undergoing rapid growth (and hindsight proved this correct).  The feature set is now stabilising, but the desire to exchange more information among different parts of policy operation (see above) may to lead to further changes, which should be evaluated before adding `IPolicy`.
+Risks of later changes to the `Execute` etc methods would be mitigated by providing clear advice that coding custom policies should be achieved by extending the abstract `Policy` base class.
 
 # Lower priority at present
 
