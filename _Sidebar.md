@@ -18,4 +18,5 @@
 1. [[Non generic and generic policies]]
 1. [[Asynchronous action execution]]
 1. [[Some policy patterns]]
+1. [[Debugging with Polly in Visual Studio]]
 1. [[Unit-testing with Polly]]
