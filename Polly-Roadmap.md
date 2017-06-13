@@ -117,7 +117,7 @@ Athough one configuration overload specifies `IEnumerable<Provider> providers`, 
 
 _Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.
 
-_Moved to lower priority.  While it is an idea that does fit with resilience, other options exist in many cases, such as other load-balancing tools, or in-built multiplexing in APIs which connect to third-party systems._
+_Moved to lower priority.  While it is an idea that does fit with resilience, other options exist in many cases, such as other load-balancing tools, or in-built multi-node-targeting in APIs which connect to third-party systems._
 
 # Inactive
 
