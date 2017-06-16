@@ -84,13 +84,17 @@ _awaiting/seeking development resource, or evaluating importance_
 
 ## Rate-limit Policy
 
-A policy to limit the number of calls placed through the policy per timespan.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).  
-
-Useful when calling a third-party system which imposes a rate-limit on an API, provided that rate-limit is known.
+A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
 
 Compare [`BulkheadPolicy`](https://github.com/App-vNext/Polly/wiki/Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
 
-Some initial discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068).
+_Note_: A rate-limiting design of the [RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/) kind, which 'holds back' already-executing hot `Task`s or threads until it is their time to execute, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in scenarios where producers outstrip consumers.  Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).  
+
+In scenarios where you have control over the producers, co-operative demand control by back-pressure is recommended, and [Akka streams](http://getakka.net/) is a mature solution for this.
+
+Polly could usefully provide a `RateLimitPolicy` for scenarios where users have no control over the producers, provided the policy also offered configurable pro-active load-shedding.  One possibility is a configurable upper-bound on the number of executions (across all threads) that are allowed to queue at the rate gate (this would have nice symmetry with the queue on `BulkheadPolicy`).  Another option would be to shed actions which have been queuing longer than a configurable `TimeSpan`.  
+
+Discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068) also drew out the difference between being the _rate-abiding_ or _rate-imposing_ party.  Being the rate-imposing party sounds as simple as rejecting excess calls immediately rather than allowing them to queue. 
 
 ## Failover Policy
 
