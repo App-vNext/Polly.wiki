@@ -1,5 +1,7 @@
 # PolicyRegistry
 
+_available from v5.2 onwards_
+
 ## Purpose
 
 `PolicyRegistry` provides a registry for storing configured policy instances and retrieving them later for use. 
