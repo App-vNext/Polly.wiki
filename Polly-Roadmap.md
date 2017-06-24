@@ -120,7 +120,7 @@ TResult result = failoverPolicy.Execute<TProvider, TResult>(Func<TProvider, TRes
 failoverPolicy.Execute<TProvider>(Action<TProvider> action);
 ```
 
-Athough one configuration overload specifies `IEnumerable<TProvider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally.  Equally, this can be an infinite enumerable, looping back to the start, if desired.
+Athough one configuration overload specifies `IEnumerable<TProvider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally.  Equally, this can be an infinite enumerable, looping back to the start when it hits the end, if desired.
 
 `FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
