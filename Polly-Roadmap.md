@@ -116,7 +116,7 @@ FailoverPolicy failoverPolicy = Policy
    .Failover(IEnumerable<TProvider> providers); // OR: .Failover(Func<TProvider> getNextProvider)
  
 // usage
-TResult result = failoverPolicy.Execute<Provider, TResult>(Func<TProvider, TResult> func);
+TResult result = failoverPolicy.Execute<TProvider, TResult>(Func<TProvider, TResult> func);
 failoverPolicy.Execute<TProvider>(Action<TProvider> action);
 ```
 
