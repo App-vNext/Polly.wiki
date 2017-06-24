@@ -124,9 +124,9 @@ Athough one configuration overload specifies `IEnumerable<Provider> providers`, 
 
 `FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
-_Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.
+_Implementation consideration_: The double-generic nature of the method `.Execute<Provider, TResult>(Func<Provider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.  _Update_: Polly v5.1, which [makes `Context` available throughout Policy execution](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/), might provide the solution to this.
 
-_Moved to lower priority.  While it is an idea that does fit with resilience, other options exist in many cases, such as other load-balancing tools, or in-built multi-node-targeting in APIs which connect to third-party systems._
+_Moved to lower priority.  This concept fits well with resilience, but other options exist in  cases, such as other load-balancing tools, or in-built multi-node-targeting in APIs which connect to third-party systems. Existing requests: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
 
 # Inactive
 
