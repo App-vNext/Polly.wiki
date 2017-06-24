@@ -4,9 +4,7 @@
 
 `PolicyRegistry` provides a registry for storing configured policy instances and retrieving them later for use. 
 
-`PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and passing them to point-of-use by dependency injection.  
-
-A PolicyRegistry instance may typically be accessed around the app by dependency injection or the ambient-context pattern. 
+`PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and accessing them at point-of-use as an injected dependency.  
 
 ## Syntax
 
@@ -52,11 +50,11 @@ registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience")
 
 `PolicyRegistry` exposes further semantics, with standard dictionary-like behaviour:
 
-+ `.ContainsKey(...)`
-+ `.TryGet<TPolicy>(...)`
-+ `.Count`
-+ `.Clear()`
-+ `Remove(...)`.
++ `bool ContainsKey(TKey key)`
++ `bool TryGet<TPolicy>(TKey key, out TPolicy policy)`
++ `int Count`
++ `void Clear()`
++ `bool Remove(TKey key)`.
 
 ## Operation
 
