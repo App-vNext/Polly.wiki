@@ -44,6 +44,10 @@ For those who prefer, a `PolicyRegistry` instance could be exposed as a thread-s
 ### Use policies from the registry 
 
 ```csharp
+var policy = registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience");
+HttpResponseMessage response = await policy.ExecuteAsync<HttpResponseMessage>(...);
+
+// Or:
 HttpResponseMessage response = await 
     registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience")
     .ExecuteAsync<HttpResponseMessage>(...)
