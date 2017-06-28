@@ -39,7 +39,7 @@ public class MyServiceGateway
 }
 ```
 
-For those who prefer, a `PolicyRegistry` instance could be exposed as a thread-safe singleton, allowing it to be used as an ambient context.
+Other patterns are of course possible: for example, a `PolicyRegistry` instance could be exposed as a thread-safe singleton, allowing it to be used as an ambient context.
 
 ### Use policies from the registry 
 
@@ -50,7 +50,12 @@ HttpResponseMessage response = await policy.ExecuteAsync<HttpResponseMessage>(..
 // Or:
 HttpResponseMessage response = await 
     registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience")
-    .ExecuteAsync<HttpResponseMessage>(...)
+    .ExecuteAsync<HttpResponseMessage>(...);
+
+// Or:
+HttpResponseMessage response = await 
+    ((IAsyncPolicy<HttpResponseMessage>)registry["StandardHttpResilience"])
+    .ExecuteAsync<HttpResponseMessage>(...);
 ```
 
 ### Further syntax
