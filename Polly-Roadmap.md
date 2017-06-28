@@ -4,7 +4,7 @@ _Community feedback on features you would like, or priorities, is welcome._
 
 Comment on overall direction, new features, prioritisation requests under the [roadmap placeholder issue](https://github.com/App-vNext/Polly/issues/90).  
 
-And if you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas. 
+If you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas. 
 
 # High Priority
 
@@ -64,19 +64,9 @@ _Possible implementation_: Group the numeric aspects of policy configuration for
 
 ## Other ways to configure, bank and apply policies
 
-_PolicyRegistry now in development.  Formal proposal at: [#226](https://github.com/App-vNext/Polly/issues/226); further discussion at: [#231](https://github.com/App-vNext/Polly/pull/231)_
+Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
-Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes; perhaps with a central PolicyRegistry .  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
-
-_Implementation consideration_: Configuration from config file could re-use the parameter-object idea (see above) grouping all numeric aspects of configuration for a particular policy type.
-
-## IPolicy interface
-
-_Under consideration again in conjunction with PolicyRegistry_
-
-Adding `IPolicy` and `IPolicy<TResult>` interfaces could assist with policy registry, dependency injection, mocking, separation of sync/async policy executions, and coding against interfaces.  
-
-Risks of later changes to the `Execute` etc methods would be mitigated by providing clear advice that coding custom policies should be achieved by extending the abstract `Policy` base class.
+_Implementation consideration_: Configuration from config file could re-use the parameter-object idea (see above) grouping all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry).
 
 # Lower priority at present
 
@@ -171,9 +161,11 @@ The roadmap is published for transparency and to solicit community input, but is
 
 # Features delivered from previous Roadmaps
 
+_June 2017_: PolicyRegistry (thanks to [@ankitbko](https://github.com/ankitbko)); interfaces.
+
 _May 2017_: Share rich information between execution and control delegates ([blog](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/))
 
-_February 2017_: NoOp Policy (thanks to @lakario)
+_February 2017_: NoOp Policy (thanks to [@lakario](https://github.com/lakario))
 
 _December 2016_:  Polly v5.0.3 RTM:
 + Full .NET Standard 1.0 compatibility 
