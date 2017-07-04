@@ -42,7 +42,7 @@ Also:
 + the same `Policy` instance can thread-safely be used in more than one `PolicyWrap`. (Each `PolicyWrap` can weave a different thread through available policy instances; policy instances do _not_ have only one possible antecedent or subsequent, in wraps.)  
   
 
-From a functional-programming or mathematical perspective, this is **functional composition**, and the resulting `PolicyWrap` is a **monad** (as in Linq or Rx).   
+From a functional-programming or mathematical perspective, this is **functional composition** of a higher-order function, as in Linq or Rx.   
 
 If applying a policy to a delegate is `f(x)` (where `f` is the Polly policy and `x` the delegate), a `PolicyWrap` allows you to express `a(b(c(d(e(f(x))))))` (or: `a(b(c(d(e(f)))))(x)`), (where `a` to `f` are policies, and `x` the delegate).
 
