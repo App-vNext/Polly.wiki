@@ -64,9 +64,15 @@ A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ hand
 
 Unhandled exceptions rethrown by the policy have no effect on the metrics governing circuit state.
 
+### Scoping `CircuitBreaker` instances
+
+An instance of `CircuitBreakerPolicy` maintains internal state to track failures across multiple calls through the policy: you must re-use the same `CircuitBreakerPolicy` instance for each execution through a call site, not create a fresh instance on each traversal of the code.
+
+You may, further, share the same `CircuitBreaker` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns#re-using-circuit-breaker-instances). 
+
 ### Thread-safety and locking
 
-As the circuit-breaker must track failures _across_ multiple calls to `.Execute(...)`, it must maintain state across calls.  For thread-safety it therefore uses locking.  Locks are held for the minimum time possible: while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
+A `CircuitBreakerPolicy` instance maintains internal state across calls to track failures, as described above.  To do this in a thread-safe manner, it uses locking.  Locks are held for the minimum time possible: while the circuit-breaker reads or recalculates state, but not while the action delegate is executing.
 
 The internal operation of the policy is thread-safe, but this does not magically make delegates you execute through the policy thread-safe: if delegates you execute through the policy are not thread-safe, they remain not thread-safe.
 
