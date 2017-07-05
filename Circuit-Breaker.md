@@ -68,7 +68,7 @@ Unhandled exceptions rethrown by the policy have no effect on the metrics govern
 
 An instance of `CircuitBreakerPolicy` maintains internal state to track failures across multiple calls through the policy: you must re-use the same `CircuitBreakerPolicy` instance for each execution through a call site, not create a fresh instance on each traversal of the code.
 
-You may, further, share the same `CircuitBreaker` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns#re-using-circuit-breaker-instances). 
+You may, further, share the same `CircuitBreakerPolicy` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns#re-using-circuit-breaker-instances). 
 
 ### Thread-safety and locking
 
