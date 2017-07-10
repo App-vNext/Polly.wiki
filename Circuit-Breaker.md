@@ -58,6 +58,15 @@ When the circuit is half-open:
   - If this call throws a handled exception, the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  
   - If the call throws no exception, the circuit transitions back to **closed**.
 
+#### Open/closed semantics
+
+_Note_ that the semantics of open/closed for circuit-breakers are opposite to those of a gate.  This is best remembered by considering how a software circuit-breaker is analogous to an electrical switch:
+
+![Diagram of an electrical switch](https://user-images.githubusercontent.com/9608723/28028786-959e60f0-6595-11e7-98cc-b523fccc5ab2.png)
+
++ a **closed** circuit-breaker allows operations to **flow**
++ an **open** circuit-breaker **prevents**. 
+
 ### Exception handling
 
 A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, so as to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
