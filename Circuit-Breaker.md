@@ -62,7 +62,7 @@ When the circuit is half-open:
 
 _Note_ that the semantics of open/closed for circuit-breakers are opposite to those of a gate.  This is best remembered by considering how a software circuit-breaker is analogous to an electrical switch:
 
-![Diagram of an electrical switch](https://user-images.githubusercontent.com/9608723/28028786-959e60f0-6595-11e7-98cc-b523fccc5ab2.png)
+![Diagram of an electrical switch](https://user-images.githubusercontent.com/9608723/28032817-d9511aa0-65a3-11e7-8b44-27cba0d42e39.png)
 
 + a **closed** circuit-breaker allows operations to **flow**
 + an **open** circuit-breaker **prevents**. 
