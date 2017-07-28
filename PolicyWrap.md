@@ -128,20 +128,10 @@ You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `Fal
 + You can provide different fallback values/messages for different handled faults.
 + You might nest multiple cache policies with different kinds of cache: eg memory-cache, backed up by disk or cloud cache.
 
-### ExecuteAndCapture
+### PolicyWrap with `ExecuteAndCapture()`
 
-We do not recommend the use of `.ExecuteAndCapture(...)` with `PolicyWrap`, as at v5.0.
+[From Polly v5.3.0](https://github.com/App-vNext/Polly/issues/267), `.ExecuteAndCapture(...)` on a `PolicyWrap` indicates that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the wrap handled it.   
 
-`.ExecuteAndCapture(...)` is intended to tell you whether policy execution was successful or failed - defined in terms of whether a final exception was thrown, and whether any result returned or final exception thrown was handled by the policy or not.
-
-With `PolicyWrap`, this raises conceptual questions:
-
-+ A `PolicyWrap` instance does not _itself_ define any exceptions or results to handle - only its constituents do. 
-+ A `PolicyWrap` instance may comprise multiple constituent individual policies, each of which may (designedly) handle different exceptions or results.  
-
-In that context, we need to define (Polly does not yet define) what it means to say a given exception or result was or was not handled by the `PolicyWrap`.
-
-It is proposed that a future release will resolve this by saying that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the `PolicyWrap` handled it.
 
 ## Interacting with policy operation
 
