@@ -32,7 +32,7 @@ registry["StandardHttpResilience"] = myStandardHttpResiliencePolicy;
 // Pass the registry instance to usage sites by DI, perhaps
 public class MyServiceGateway 
 {
-    public void MyServiceGateway(..., IPolicyRegistry<string> registry, ...)
+    public void MyServiceGateway(..., IReadOnlyPolicyRegistry<string> registry, ...)
     {
        ...
     } 
@@ -40,6 +40,8 @@ public class MyServiceGateway
 ```
 
 Other patterns are of course possible: for example, a `PolicyRegistry` instance could be exposed as a thread-safe singleton, allowing it to be used as an ambient context.
+
+For those who want to enforce separation of registry population (perhaps at startup) from registry usage, an `IReadOnlyPolicyRegistry<in TKey>` interface exists, allowing you to pass a read-only registry to usage sites. 
 
 ### Use policies from the registry 
 
