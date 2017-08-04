@@ -31,6 +31,8 @@ This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Po
    
 + If the `foo/bar` mismatch were to throw an exception, then why not enforce the type matching at compile time instead, rather than leave it to a run-time failure?  
 + If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored. (There's no other meaningful option.)  But this carries the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<>()` type and the `.Execute<>()` type would lead to _silent_ failure of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and, poof, your Polly protection is (silently) gone.  
+
+Typed policies `Policy<TResult>` also allow type-binding for `TResult`-values handled as errors passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without generic-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
  
 ### Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
  
