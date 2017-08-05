@@ -62,12 +62,6 @@ Allow dynamic reconfiguration during running, eg of circuit-breaker thresholds, 
 
 _Possible implementation_: Group the numeric aspects of policy configuration for each policy type (eg number of retries; delay between retries) into a parameter object; provide overloads updating the configuration in one shot from the parameter object.
 
-## Other ways to configure, bank and apply policies
-
-Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
-
-_Implementation consideration_: Configuration from config file could re-use the parameter-object idea (see above) grouping all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry).
-
 # Lower priority at present
 
 _awaiting/seeking development resource, or evaluating importance_
@@ -116,13 +110,13 @@ Athough one configuration overload specifies `IEnumerable<TProvider> providers`,
 
 _Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.  _Update_: Polly v5.1, which [makes `Context` available throughout Policy execution](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/), might provide the solution to this.
 
-_Moved to lower priority.  This concept fits well with resilience, but other options exist in  cases, such as other load-balancing tools, or in-built multi-node-targeting in APIs which connect to third-party systems. Existing requests: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
+_Moved to lower priority.  This concept fits well with resilience, but other options exist in many cases, such as other load-balancing tools, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems. Existing requests: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
 
 # Inactive
 
 _not currently considered for active development_
 
-## Extend fluent syntax to reduce the number of overloads 
+## Extend fluent syntax to reduce the number of overloads
 
 The number of overloads available to configure policies and execute actions can cause confusion.  A possible mitigation could be extending the fluent syntax to step 2, policy configuration, eg:
 
@@ -147,11 +141,15 @@ Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's
 
 Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this.
 
-_Inactive: Since the introduction of `PolicyWrap`, no user demand has been expressed for this._
+_Inactive: Since the introduction of `PolicyWrap`, no user has been expressed demand for this._
  
+## Other ways to configure and apply policies
+
+Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
+
+_Implementation consideration_: Configuration from config file could re-use (if introduced elsewhere) a parameter-object which grouped all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry).
+
 # Getting involved!
-
-
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
 
