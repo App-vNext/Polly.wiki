@@ -32,7 +32,7 @@ This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Po
 + If the `foo/bar` mismatch were to throw an exception, then why not enforce the type matching at compile time instead, rather than leave it to a run-time failure?  
 + If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored. (There's no other meaningful option.)  But this carries the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<>()` type and the `.Execute<>()` type would lead to _silent_ failure of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and, poof, your Polly protection is (silently) gone.  
 
-Typed policies `Policy<TResult>` also allow type-binding for `TResult`-values handled as errors passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without generic-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
+Typed policies `Policy<TResult>` also allow type-binding for `TResult`-values passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without generic-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
  
 ### Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
  
@@ -46,7 +46,7 @@ In a policy protecting an Http call, for example, you might create a `PolicyWrap
 
 The generic policies give you the compile-time intellisense to only combine these correctly, just as when coding  other generic functional monads such as Linq or Rx expressions.
 
-The alternative - _permitting_ `policy1<Foo>.Wrap(policy2<Bar>)` - implies the same issues around silently dropping type mismatches as above.
+The alternative - _permitting_ `policy1<Foo>.Wrap(policy2<Bar>)` - implies the same issues around swapping compile-time failure for runtime-failure, or silently dropping type mismatches, as discussed above.
 
 ### Mixing non-generic and generic polices into a `PolicyWrap<TResult>`
 
