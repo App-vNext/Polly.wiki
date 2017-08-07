@@ -69,9 +69,10 @@ _Note_ that the semantics of open/closed for circuit-breakers are opposite to th
 
 ### Exception handling
 
-A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions, so as to introduce protective breaking.  A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both handled exceptions and unhandled exceptions) are intentionally rethrown.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions you place through it, so as to determine whether to introduce protective breaking.  
 
-Unhandled exceptions rethrown by the policy have no effect on the metrics governing circuit state.
++ A circuit-breaker does not orchestrate retries.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
++ A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both exceptions handled by the policy and not) are intentionally rethrown.  Exceptions handled by the policy update metrics governing circuit state; exceptions not handled by the policy do not.
 
 ### Scoping `CircuitBreaker` instances
 
@@ -115,7 +116,7 @@ if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated
 }
 ```
 
-It is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide for itself whether the action can be executed.  Additionally, users should be clear that the above code does not guarantee the breaker will not block the call. In a highly concurrent environment, the breaker state could change between evaluating the if condition and executing the action.  Additionally, in the half-open state, only one execution will be permitted per break duration.  However, a code pattern such as above _can_ be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if this is a performance concern.
+It is sufficient to place the call `breaker.Execute(...)`, and the breaker will decide for itself whether the action can be executed.  Additionally, users should be clear that the above code does not guarantee the breaker will not block the call. In a highly concurrent environment, the breaker state could change between evaluating the if condition and executing the action.  Additionally, in the half-open state, only one execution will be permitted per break duration.  However, a code pattern such as above _can_ be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if those exceptions are a performance concern.
 
 ## Manual control  (Polly v4.0+)
 
