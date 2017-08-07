@@ -33,7 +33,7 @@ A circuit-breaker is best thought of as a state machine, with three main states.
 
 The circuit initially starts closed.  When the circuit is closed:
 
-+ The circuit-breaker executes actions, measuring the faults and successes of those actions.
++ The circuit-breaker executes actions placed through it, measuring the faults and successes of those actions.
 + If the faults exceed a certain threshold, the circuit will break (open).  
    - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
    - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker).
@@ -69,10 +69,12 @@ _Note_ that the semantics of open/closed for circuit-breakers are opposite to th
 
 ### Exception handling
 
-A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions you place through it, so as to determine whether to introduce protective breaking.  
+A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ handled exceptions thrown by actions you place through it, and to break when the configured failure threshold is exceeded.  
 
-+ A circuit-breaker does not orchestrate retries.  For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
++ A circuit-breaker does not orchestrate retries.  
 + A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both exceptions handled by the policy and not) are intentionally rethrown.  Exceptions handled by the policy update metrics governing circuit state; exceptions not handled by the policy do not.
+
+For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
 ### Scoping `CircuitBreaker` instances
 
