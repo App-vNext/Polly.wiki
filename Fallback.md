@@ -28,6 +28,8 @@ Policy<UserAvatar>
    .Fallback<UserAvatar>(() => UserAvatar.GetRandomAvatar()) 
 ```
 
+With the second example, the fallback is of course not evaluated unless it is actually needed.
+
 ### `void`-returning calls
 
 A `FallbackPolicy` may also be used on void-returning calls.  In this case, it specifies an alternate `Action` to be run if the policy handles a fault (rather than substitute return value). 
