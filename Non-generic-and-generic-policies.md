@@ -11,7 +11,7 @@ Polly offers non-generic policies: `RetryPolicy`, `CircuitBreakerPolicy` (etc), 
 
 They offer maximum flexibility of what you can execute through the policy, for simpler use cases.  
 
-If you are only handling exceptions (not results), and not using a `Fallback<TResult>` that needs to bind with an execution, these are your most flexible option: you can use the same non-generic policy for multiple `TResult`-returning executions. 
+If you are only handling exceptions (not results), and not using a `Fallback<TResult>` that needs to bind with an execution, these are your most flexible option.  You can use the same non-generic policy for multiple `TResult`-returning executions. 
 
 ## Generic policies, `Policy<TResult>`
 
