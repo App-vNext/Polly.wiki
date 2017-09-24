@@ -21,7 +21,7 @@ Once features are used requiring compile-time type-binding, Polly's configuratio
 
 The features falling into this category are:
  
-### Binding `.HandleResult<TResult>(...)` and `.Execute<TResult>(...)`
+### (1) Binding `.HandleResult<TResult>(...)` and `.Execute<TResult>(...)`
 
 When a `.HandleResult<TResult>(...)` clause is used, the generic `Policy<TResult>` enforces compile-time type binding between the `.HandleResult<TResult>(...)` clause and `.Execute<TResult>(...)` calls made on the policy.
 
@@ -41,11 +41,11 @@ This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Po
 + If the `foo/bar` mismatch were to throw an exception, then why not enforce the type matching at compile time instead of leave it to a run-time failure?  
 + If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored.  But this would carry the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<T>()` type and the `.Execute<T>()` type would lead to _silent_ loss of operation of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and, poof, your Polly protection is (silently) gone.  
 
-### `TResult` execution results passed to policy hooks
+### (2) `TResult` execution results passed to policy hooks
 
 Typed policies `Policy<TResult>` also allow type-binding for `TResult`-values passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without generic-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
  
-### Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
+### (3) Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
  
 Generic policies `Policy<TResult>` also allow compile-time type-binding between different `Policy<TResult>` instances combined into a `PolicyWrap<TResult>`.  
 
@@ -59,7 +59,7 @@ The generic policies give you the compile-time intellisense to only combine thes
 
 The alternative - _permitting_ `policy1<Foo>.Wrap(policy2<Bar>)` - would imply the same issues around swapping compile-time failure for runtime-failure, or silently dropping type mismatches, as discussed above.
 
-### `Policy<TResult>` does not extend `Policy`
+## `Policy<TResult>` does not extend `Policy`
 
 The generic type `Policy<TResult>` does not (and could not sensibly) extend the non-generic type `Policy`.  Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) instead group what is common to non-generic and generic policies of the same policy type:
 
@@ -69,7 +69,7 @@ The generic type `Policy<TResult>` does not (and could not sensibly) extend the 
   - For example, [`ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L8-L30) groups what is common to non-generic and generic circuit breakers.  
   - [`ICircuitBreakerPolicy<TResult>`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35-L42) adds what is specific to the generic `TResult` form, with [`ICircuitBreakerPolicy<TResult> : ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35). 
 
-### Mixing non-generic and generic polices into a `PolicyWrap<TResult>`
+## Mixing non-generic and generic polices into a `PolicyWrap<TResult>`
 
 You can combine non-generic policies in with generic-`TResult` policies in a `PolicyWrap<TResult>`.  
 
