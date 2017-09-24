@@ -1,6 +1,6 @@
 # Why does Polly offer both non-generic and generic policies?
 
-**TL;DR** Offering `Policy<TResult>` policies generic-typed to `TResult` allows compile-time type-binding and intellisense when using certain features: when configuring policies to handle `TResult` types; when using `Fallback<TResult>`; and when using `PolicyWrap` to combine policies already strongly-typed to executions returning `TResult`.
+**TL;DR** `Policy<TResult>` policies generic-typed to `TResult` allow compile-time type-binding and intellisense when using certain features: when configuring policies to handle `TResult` types; when using `Fallback<TResult>`; and when using `PolicyWrap` to combine policies already strongly-typed to executions returning `TResult`.
 
 ## Non-generic policies, `Policy`
 
@@ -9,15 +9,17 @@ Polly offers non-generic policies: `RetryPolicy`, `CircuitBreakerPolicy` (etc), 
 + with `.Execute(Action)`, to execute delegates returning `void` 
 + with a generic _method_ overload `.Execute<TResult>(Func<..., TResult>)`, to execute delegates returning any `TResult`.
 
-They offer maximum flexibility of what you can execute through the policy, for simpler use cases.  
+They offer maximum flexibility of what can be executed through the policy, for more straightforward use cases.
 
-If you are only handling exceptions (not results), and not using a `Fallback<TResult>` that needs to bind with an execution, these are your most flexible option.  You can use the same non-generic policy for multiple `TResult`-returning executions. 
+For fault-handling policies such as retry or circuit-breaker, non-generic policies can be used flexibly across return types, if you are only handling exceptions with the policy, not results.
+
+Other policy types such as `TimeoutPolicy` or `BulkheadPolicy` are also usually found in the non-generic form, as they do not interpret the return values of executions in any way.  
 
 ## Generic policies, `Policy<TResult>`
 
 While the above generic _method_ overloads on non-generic `Policy` offer flexibility, they can't offer compile-time type-binding to anything outside that execute method.
 
-Once features are used requiring compile-time type-binding, Polly's configuration syntax instead returns you generic policies of the form `RetryPolicy<TResult>`, `CircuitBreakerPolicy<TResult>` (etc), each extending the base type `Policy<TResult>`.
+Once features are used where compile-time type-binding makes sense, Polly's configuration syntax instead returns you generic policies of the form `RetryPolicy<TResult>`, `CircuitBreakerPolicy<TResult>` (etc), each extending the base type `Policy<TResult>`.
 
 The features falling into this category are:
  
