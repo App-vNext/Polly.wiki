@@ -3,7 +3,7 @@
 1. [[Polly RoadMap]]
 1. **Contributing**
    - [[Git Workflow]]
-   - [[Fix your line endings!|Stifle the excess file changes: Fix your line endings!]]
+   - [[Fix your line endings!]]
 1. [[Transient fault handling and proactive resilience engineering]]
 1. [[Retry]]
 1. [[Circuit Breaker]]
