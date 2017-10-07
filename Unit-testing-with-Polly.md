@@ -33,13 +33,13 @@ If taking this approach, a test-helper approach such as that in Polly's [`Policy
 
 **TL;DR Mock your policies to return or throw particular outcomes, to test how your code responds.**
 
-You may want to test how your code reacts to results or faults returned by an execution through Polly.  For instance, you may want to test how your code reacts to a `BrokenCircuitException` thrown by a circuit-breaker, or a `TimeoutRejectedException` thrown by timeout policy (assuming you are not using other Polly features such as a `FallbackPoliy` in a `PolicyWrap` to respond to these). 
+You may want to test how your code reacts to results or faults returned by an execution through Polly.  For instance, you may want to test how your code reacts to a `BrokenCircuitException` thrown by a circuit-breaker, or a `TimeoutRejectedException` thrown by timeout policy (assuming you are not using other Polly features such as a `FallbackPolicy` in a `PolicyWrap` to respond to these). 
 
-To do this, it can be helpful to mock your Polly policy to return particular results (or throw particular outcomes) on execution.  As before, dependency injection will facilitate replacing your usual production policy with a mock.
+To do this, it can be helpful to mock your Polly policy to return particular results or throw particular outcomes on execution.  Dependency injection will facilitate replacing your usual production policy with a mock.
 
-From v5.2.0, Polly has [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) which facilitate mocking: you can use the execution interfaces `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` to mock particular `.Execute/AndCapture/Async()` overloads to return or throw particular outcomes.
+From v5.2.0, Polly has [execution interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` which facilitate mocking.
 
-From v5.4.0, `PolicyResult` and `PolicyResult<TResult>` and public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
+From v5.4.0, `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
 
 ### Questions?
 
