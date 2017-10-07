@@ -74,7 +74,7 @@ In very high throughput scenarios it can be beneficial to add jitter to wait-and
 
 Consider a given call path experiencing hundreds of calls per second where the underlying system suddenly fails. A fixed-interval retry strategy or a fixed-progression exponential backoff can still generate peaks of load: if the underlying system fails at time _t_ and you have a fixed-progression backoff strategy generating retries at 2, 4, 8, 15 and 30 seconds, you can expect to generate further specific peaks of load at _t + 2_, _t + 4_, _t + 8_ etc.  
 
-[Jitter](https://github.com/App-vNext/Polly/issues/245) is essentially a decorrelation strategy which adds randomness to retry intervals to avoid these spikes and spread out the load.
+[Jitter](https://github.com/App-vNext/Polly/issues/245) is a decorrelation strategy which adds randomness to retry intervals to avoid these spikes and spread out load.
 
 ## Other uses for Retry 
 
