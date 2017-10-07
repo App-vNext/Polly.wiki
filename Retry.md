@@ -40,9 +40,9 @@ The overall number of attempts that may be made to execute the action is one plu
 
 ## Exponential backoff
 
-A common retry strategy is exponential backoff: this allows for retries to be made initially quickly, but then at progressively longer intervals, to avoid hitting a subsystem with too many simultaneous calls if the subsystem may be struggling.
+A common retry strategy is exponential backoff: this allows for retries to be made initially quickly, but then at progressively longer intervals, to avoid hitting a subsystem with repeated frequent calls if the subsystem may be struggling.
 
-Exponential backoff can be achieved by configuring waits-between-retries manually:
+Exponential backoff can be achieved by configuring waits-between-retries manually (useful if you desire some custom or an easily-readable scheme):
 
 ```csharp
 Policy
@@ -51,7 +51,10 @@ Policy
   {
     TimeSpan.FromSeconds(1),
     TimeSpan.FromSeconds(2),
-    TimeSpan.FromSeconds(4)
+    TimeSpan.FromSeconds(4),
+    TimeSpan.FromSeconds(8),
+    TimeSpan.FromSeconds(15),
+    TimeSpan.FromSeconds(30)
   });
 ```
 
@@ -64,6 +67,14 @@ Policy
     TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)) 
   );
 ```
+
+## Jitter
+
+In very high throughput scenarios it can be beneficial to add jitter to wait-and-retry strategies, to prevent retries bunching into further spikes of load.
+
+Consider a given call path experiencing hundreds of calls per second where the underlying system suddenly fails. A fixed-interval retry strategy or a fixed-progression exponential backoff can still generate peaks of load: if the underlying system fails at time _t_ and you have a fixed-progression backoff strategy generating retries at 2, 4, 8, 15 and 30 seconds, you can expect to generate further specific peaks of load at _t + 2_, _t + 4_, _t + 8_ etc.  
+
+[Jitter](https://github.com/App-vNext/Polly/issues/245) is essentially a decorrelation strategy which adds randomness to retry intervals to avoid these spikes and spread out the load.
 
 ## Other uses for Retry 
 
