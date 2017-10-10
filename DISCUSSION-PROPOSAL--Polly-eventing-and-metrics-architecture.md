@@ -1,4 +1,3 @@
-# DISCUSSION PROPOSAL: Polly eventing and metrics architecture 
 
 **Version:** 0.5
 
