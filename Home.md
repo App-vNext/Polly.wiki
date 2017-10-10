@@ -4,6 +4,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 ## Getting Started
 1. [[Home]]
 1. [[Polly RoadMap]]
+1. [[DISCUSSION PROPOSAL- Polly eventing and metrics architecture]]
 1. **Contributing**
    - [[Git Workflow]]
    - [[Fix your line endings!]]
