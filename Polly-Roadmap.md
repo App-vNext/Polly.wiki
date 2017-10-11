@@ -33,6 +33,14 @@ _in active development_
 
 ## Emit events, aggregate metrics to dashboards
 
+**In dev now for v6.x**
+
+_New fuller proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](https://github.com/App-vNext/Polly/wiki/DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
+
+_Slack channel:_ [Metrics slack channel](https://pollytalk.slack.com/messages/C75LUUM4L)
+
+_Github discussion: [#326](https://github.com/App-vNext/Polly/issues/326)_
+
 With the number of resilience strategies now available in Polly v5, emitting Policy events/statistics, and timings to completion/failure of Policy executions, could be valuable.
 
 The planned architecture envisages three layers:
@@ -47,7 +55,7 @@ An open question is at what point to ship those events/metrics 'off box'? (off t
 
 There is a choice of format for shipping metrics/events off-box. Various event data formats exist, including [Reactive Streams](http://www.reactive-streams.org/); a cross-platform standard could facilitate interop to non .NET dashboards.
 
-_prototyping started, active discussion transitioning to development_
+_prototyping started, discussion transitioning to development_
 
 
 # Medium priority
