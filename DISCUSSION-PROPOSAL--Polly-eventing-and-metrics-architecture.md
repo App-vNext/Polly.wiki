@@ -1,12 +1,12 @@
 # DISCUSSION PROPOSAL: Polly eventing and metrics architecture 
 
-**Version:** 0.5
+**Version:** 0.6
 
 **Authors/Contributors:** Dylan Reisenberger [@reisenberger](https://github.com/reisenberger) 
 
 **Thanks also to**: [@lakario](https://github.com/lakario); [@ankitbko](https://github.com/ankitbko); [@seanfarrow](https://github.com/seanfarrow); [@tomkerkhove](https://github.com/tomkerkhove) whose earlier ideas, comments and  prototypes have already influenced this.
 
-**Date:** 9 October 2017
+**Date:** 15 October 2017
 
 **Status:** *Proposals for discussion.* 
 
@@ -232,15 +232,15 @@ Options for `Ticks` sources:
 
 ### 3.2.2 `System.Diagnostics.Stopwatch.ElapsedTicks`
 
-`Stopwatch` traditionally recommended as more precise. 
+`Stopwatch` traditionally recommended as more precise, and is also preferred as a [monotonic clock](https://www.softwariness.com/articles/monotonic-clocks-windows-and-posix/) over a time-of-day clock.
 
 To avoid repeated extra allocations of `Stopwatch` instances, Polly could run a thread-safe singleton `Stopwatch` instance.  `int64.MaxValue` compared to `Stopwatch.Frequency` makes this viable for app lifecycles without overflow.  
 
-If so, the central `Stopwatch` instance should be abstracted and replaceable-by-property-injection, in the same manner core `Polly` already abstracts  `SystemClock`, to support unit testing.  
+If so, the central `Stopwatch` instance should be abstracted and replaceable-by-property-injection, in the same manner core `Polly` already abstracts `SystemClock`, to support unit testing.  
 
-A `Stopwatch` obviously rebases to zero on each process start and has no relation to absolute time.  This means `Ticks` values from the stopwatch would not be comparable across different running processes using Polly, only good for subtraction within events from the same process-running-Polly.  This isn't necessarily a design flaw of choosing `Stopwatch` as a ticks source: it's analogous to the fact that system clocks may not be co-ordinated across different networked devices in any case.  However, layer (2b) metrics aggregation could expose only durations, and mask the source `Stopwatch.Ticks`, to prevent inadvertent misuse of the non-correlating `Stopwatch.Ticks` downstream.
+A `Stopwatch` obviously rebases to zero on each process start and is not synchronized between processes: `Ticks` values from the stopwatch would not be comparable across different running processes using Polly, only good for subtraction between policy events from the same process.  Layer (2b) metrics aggregation should expose only durations, and mask the source `Stopwatch.Ticks`, to prevent inadvertent downstream misuse of non-correlating `Stopwatch.Ticks` from multiple Polly processes.
 
-Absolute `DateTime.UtcNow` at event source should likely still be emitted alongside stopwatch ticks in events, as as informational for logging.
+Absolute `DateTime.UtcNow` at event source should likely still be emitted alongside stopwatch ticks in events, as informational for logging.
 
 # 4 Considerations around `PolicyWrap`
 
