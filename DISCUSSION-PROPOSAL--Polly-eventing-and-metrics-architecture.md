@@ -59,7 +59,7 @@ And:
 
 + **SourceTimestamp:** UTC timestamp of the time in the source system at which the event was raised
 
-*See later discussion also on capturing call latency, re:*
+*See later discussion also on capturing call execution time, re:*
 
 + **SourceTimerTicks:** Tick count in the source system at which the event was raised
 + **SourceTicksPerSecond:** resolution of ticks at source
@@ -148,7 +148,7 @@ Or if (1) expresses signatures in `System.IObservable<T>`, it might be an Rx eve
 
 - on retry policies, a ?rolling-window gauge? of the average number of retries needed to achieve success
 - on cache policy, rolling cacheHit/cacheMiss ratio
-- on `Policy`s and `PolicyWrap`s, average call latency  
+- on `Policy`s and `PolicyWrap`s, average call execution time
 
 #### 2.1.2.3 Classes of information
 
@@ -166,14 +166,14 @@ The main classes of info producible as information aggregated from source events
 
 **Timer**: 
 
-+ how long something took, eg call latency.
++ how long something took, eg call execution time.
 
 **Gauge**:
 
 Both **count** and **timer** measurements may then be averaged across a recent window of time to produce a rolling **gauge**. For example:
 
 + Average number of retries needed for success on this call channel was 1.2, in the last 60 seconds
-+ Average latency of calls through this channel was 4.3ms , in the last 60 seconds
++ Average execution time of calls through this channel was 4.3ms , in the last 60 seconds
 
 **Terminology**
 
@@ -206,7 +206,7 @@ Perhaps not for first implementation/don't need an answer immediately, but divid
 When shipping off box, consider also batching events.  
 
 
-# 3 Timing/latency metrics
+# 3 Timing/call duration metrics
 
 ## 3.1 What timing metrics should be captured?
 
@@ -224,7 +224,7 @@ These could be achieved by each policy instance emitting events:
 
 ## 3.2 How should timings be calculated?
 
-The events detailed above `PolicyExecutionStart`, `DelegateExecutionStart` (etc) - and indeed any other event - could include `long Ticks` properties, allowing latency calculations by subtraction.
+The events detailed above `PolicyExecutionStart`, `DelegateExecutionStart` (etc) - and indeed any other event - could include `long Ticks` properties, allowing duration calculations by subtraction.
  
 Options for `Ticks` sources:
 
@@ -232,13 +232,13 @@ Options for `Ticks` sources:
 
 ### 3.2.2 `System.Diagnostics.Stopwatch.ElapsedTicks`
 
-`Stopwatch` traditionally recommended as more precise. (Do we need/value that precision?)  
+`Stopwatch` traditionally recommended as more precise. 
 
 To avoid repeated extra allocations of `Stopwatch` instances, Polly could run a thread-safe singleton `Stopwatch` instance.  `int64.MaxValue` compared to `Stopwatch.Frequency` makes this viable for app lifecycles without overflow.  
 
 If so, the central `Stopwatch` instance should be abstracted and replaceable-by-property-injection, in the same manner core `Polly` already abstracts  `SystemClock`, to support unit testing.  
 
-A `Stopwatch` obviously rebases to zero on each process start and has no relation to absolute time.  This means `Ticks` values from the stopwatch would not be comparable across different running processes using Polly, only good for subtraction within events from the same process-running-Polly.  This isn't necessarily a design flaw of choosing `Stopwatch` as a ticks source: it's analogous to the fact that system clocks may not be co-ordinated across different networked devices in any case.  However, layer (2b) metrics aggregation could expose only latencies, and mask the source `Stopwatch.Ticks`, to prevent inadvertent misuse of the non-correlating `Stopwatch.Ticks` downstream.
+A `Stopwatch` obviously rebases to zero on each process start and has no relation to absolute time.  This means `Ticks` values from the stopwatch would not be comparable across different running processes using Polly, only good for subtraction within events from the same process-running-Polly.  This isn't necessarily a design flaw of choosing `Stopwatch` as a ticks source: it's analogous to the fact that system clocks may not be co-ordinated across different networked devices in any case.  However, layer (2b) metrics aggregation could expose only durations, and mask the source `Stopwatch.Ticks`, to prevent inadvertent misuse of the non-correlating `Stopwatch.Ticks` downstream.
 
 Absolute `DateTime.UtcNow` at event source should likely still be emitted alongside stopwatch ticks in events, as as informational for logging.
 
