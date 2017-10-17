@@ -46,9 +46,28 @@ Throws:
 
 `TimeoutStrategy.Optimistic` assumes delegates you execute support [co-operative cancellation](https://msdn.microsoft.com/en-us/library/dd997364.aspx) (ie honor `CancellationToken`s).  
 
-The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses its trust in the executed delegate to honor cancellation, to achieve the timeout.
+The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses its trust in the executed delegate to honor cancellation, to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work:
 
-You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work. 
+```
+Policy timeoutPolicy = Policy.TimeoutAsync(1, TimeoutStrategy.Optimistic);
+HttpResponseMessage httpResponse = await _timeoutPolicy
+    .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), CancellationToken.None));
+    // You must execute a delgate which responds to a CancellationToken input parameter (as above).
+    // In this case, CancellationToken.None is passed into the execution, as you have no independent cancellation control you wish to add to the cancellation provided by TimeoutPolicy.
+```
+
+You can also combine your own `CancellationToken` (perhaps to carry independent cancellation signalled by the user). For example:
+
+```
+CancellationTokenSource userCancellationSource = new CancellationTokenSource();
+// userCancellationSource perhaps hooked up to the user clicking a 'cancel' button
+
+Policy timeoutPolicy = Policy.TimeoutAsync(1, TimeoutStrategy.Optimistic);
+
+HttpResponseMessage httpResponse = await _timeoutPolicy
+    .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), userCancellationSource.Token));
+    // GetAsync(...) will be cancelled when either the timeout occurs, or the userCancellationSource is signalled.
+```
 
 We recommend using optimistic timeout wherever possible, as it consumes less resource.  Optimistic timeout is the default.  
 
