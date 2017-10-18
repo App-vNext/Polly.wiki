@@ -49,7 +49,7 @@ Throws:
 The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses its trust in the executed delegate to honor cancellation, to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work:
 
 ```
-Policy timeoutPolicy = Policy.TimeoutAsync(1, TimeoutStrategy.Optimistic);
+Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 HttpResponseMessage httpResponse = await _timeoutPolicy
     .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), CancellationToken.None));
     // You must execute a delgate which responds to a CancellationToken input parameter (as above).
@@ -62,7 +62,7 @@ You can also combine your own `CancellationToken` (perhaps to carry independent 
 CancellationTokenSource userCancellationSource = new CancellationTokenSource();
 // userCancellationSource perhaps hooked up to the user clicking a 'cancel' button
 
-Policy timeoutPolicy = Policy.TimeoutAsync(1, TimeoutStrategy.Optimistic);
+Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 
 HttpResponseMessage httpResponse = await _timeoutPolicy
     .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), userCancellationSource.Token));
