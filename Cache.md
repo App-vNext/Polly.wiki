@@ -1,6 +1,6 @@
-# Cache (v5.1 onwards)
+# Cache (v5.4.0 onwards)
 
-The Cache policy is targeting Polly v5.1. Check out www.thepollyproject.org, our [public Slack channel](http://www.pollytalk.org/) or [#136](https://github.com/App-vNext/Polly/issues/136) for updates.
+The Cache policy is targeting Polly v5.4.0. Check out www.thepollyproject.org, our [public Slack channel](http://www.pollytalk.org/) or [#136](https://github.com/App-vNext/Polly/issues/136) for updates.
 
 A non-exception-handling policy, to provide results from cache, where available:
 
