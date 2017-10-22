@@ -10,27 +10,6 @@ If you're interested in following and contributing to the development direction 
 
 _may be under active development, may be found in an upcoming release_
 
-
-## Result Caching
-
-**In dev now for v5.x**
-
-_discussion now under [#136](https://github.com/App-vNext/Polly/issues/136)_
-
-A non-exception-handling policy, to provide results from cache, where available.  With a pluggable `ICacheProvider` interface, to allow any .NET cache implementation to be plugged in.  
-
-Where the cache holds a result under the corresponding key, the cached value would be provided ('read-through cache' or 'cache-aside pattern') rather than executing the `Func<TResult>`.  Where the Func was executed, the result would be stored in the cache.
-
-```csharp
-// Possible configuration syntax
-var cachingPolicy = Policy
-  .CacheProvider(ICacheProvider provider, ITtlStrategy ttlStrategy, ICacheKeyProvider cacheKeyProvider);
-```
-
-Serializers are also in development, allowing serialization of data eg to Json, base64, via protobuf etc, before sending to cache.  An `ICacheItemSerializer` interface allows any further custom serializer to be written. 
-
-_in active development_
-
 ## Emit events, aggregate metrics to dashboards
 
 **In dev now for v6.x**
@@ -168,6 +147,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_October 2017_: CachePolicy (thanks to [@seanfarrow](https://github.com/SeanFarrow) for much contribution to the thinking).
 
 _June 2017_: PolicyRegistry (thanks to [@ankitbko](https://github.com/ankitbko)); interfaces.
 

@@ -61,7 +61,7 @@ To return to the airline departures hall metaphor: a first response might be hor
 
 Anything that reduces network traffic and overall call latency increases resilience and improves user experience.  [Caching](https://github.com/App-vNext/Polly/wiki/Cache) (forthcoming) provides the ability to not place calls at all - or obtain answers from a nearer-by network resource - if you may know the answer already.  
 
-Caching can be used with multiple - in-memory/local caches and distributed caches in combination.  Polly CachePolicy will support multiple caches in the same call, using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy will support multiple caches in the same call, using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
 ### Fallback
 
