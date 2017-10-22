@@ -177,3 +177,81 @@ The internal operation of `CachePolicy` is thread-safe: multiple calls may safel
 `cacheProvider` instances may be re-used across multiple `CachePolicy`s and call sites.
 
 When reusing policies, use differing `ExecutionKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.  
+
+# Implementing cache providers and serializers
+
+## Cache providers
+
+### ISyncCacheProvider
+
+The `ISyncCacheProvider` interface required to implement new providers is very simple:
+
+    public interface ISyncCacheProvider
+    {
+        object Get(String key);
+        void Put(string key, object value, Ttl ttl);
+    }
+
+    public interface ISyncCacheProvider<TResult>
+    {
+        TResult Get(String key);
+        void Put(string key, TResult value, Ttl ttl);
+    }
+
+If the cache provider can cache objects of any type, implement the non-generic `ISyncCacheProvider`.  This provider will be able to be used in generic `CachePolicy<TResult>` instances, and also in non-generic `CachePolicy` instances on which executions with the generic `.Execute<TResult>()` method overload are made.
+
+If the cache provider can only cache objects of a particular type (for example, some cache providers typically cache all items as strings), implement just the generic interface `ISyncCacheProvider<string>`.  
+
+### IAsyncCacheProvider
+
+The `IAsyncCacheProvider` interface is similarly straightforward to implement:
+
+    public interface IAsyncCacheProvider
+    {
+        Task<object> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+        Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    }
+
+    public interface IAsyncCacheProvider<TResult>
+    {
+        Task<TResult> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+        Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    }
+
+The same comments regarding generic and non-generic versions as for `ISyncCacheProvider` apply.
+
+## Creating and using serializers
+
+Polly provides an interface `ICacheItemSerializer<TResult, TSerialized>` which again is very simple to implement:
+
+    public interface ICacheItemSerializer<TResult, TSerialized>
+    {
+        TSerialized Serialize(TResult objectToSerialize);
+        TResult Deserialize(TSerialized objectToDeserialize);
+    }
+
+An `ICacheItemSerializer<TResult, TSerialized>` allows you to serialize items for placing in the cache, and deserialize again on retrieving from cache.  
+
+Some cache providers (such as Redis) stores most items as strings, requiring you to serialize to store more complex types.  For example, for Redis you might have:
+
+    RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
+
+The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
+   
+    RedisCacheItemSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
+    {
+        string Serialize(TResult objectToSerialize);
+        TResult Deserialize(string objectToDeserialize);
+    }
+
+An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`, then allows you to bridge from the native `TResult` to the serialized `TSerialized` type.
+
+`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>()` returns an `ISyncCacheProvider<TResult>` (which is expected by the configuration syntax for `CachePolicy<TResult>`), allowing you to bridge the types as follows:
+
+    ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
+    ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
+
+    CachePolicy<TResult> cache = Policy.Cache<TResult>(
+        redisCacheProvider.WithSerializer<TResult, string>(jsonSerializer), 
+        TimeSpan.FromMinutes(5));
+
