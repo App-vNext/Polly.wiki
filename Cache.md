@@ -8,9 +8,11 @@ To provide results from cache where available.
 
 The Polly `CachePolicy` is an implementation of read-through cache, also known as the [cache-aside pattern](https://msdn.microsoft.com/en-us/library/dn589799.aspx).  Providing results from cache where possible reduces network traffic and overall call duration.  
 
-Retrieving a result from an in-memory cache can eliminate a downstream call entirely.  A distributed cache can be used to provide a shared cache across similar upstream nodes, to retrieve values from a nearer-by network resource than the underlying called system might be, or where cache requirements exceed in-memory storage.
+Retrieving a result from an in-memory cache can eliminate a downstream call entirely.  A distributed cache can be used to provide a shared cache across upstream nodes, to retrieve values from a nearer-by network resource than the underlying called system might be, or where cache requirements exceed in-memory storage.
 
 `CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation from a separate Nuget package.  For example, `Polly.Caching.MemoryCache` provides an in-memory cache implementation using the standard .NET Framework / .NET Core providers.
+
+New cache providers are easy to implement against the `ISyncCacheProvider` or `IAsyncCacheProvider` interfaces.
 
 ## Operation
 
@@ -115,7 +117,7 @@ If `context.ExecutionKey` is not specified, caching behaviour is ignored, and th
      Guid guid = ... // from somewhere
      Context policyExecutionContext = new Context("GetResource-");
      policyExecutionContext["guid"] = guid.ToString();
-     TResult result = await cache.ExecuteAsync(async () => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.`
+     TResult result = await cache.ExecuteAsync(async () => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
 
 `ICacheKeyStrategy cacheKeyStrategy`: is available as a parameter in some overloads, for more complex funcs.
 
@@ -220,6 +222,8 @@ The `IAsyncCacheProvider` interface is similarly straightforward to implement:
 
 The same comments regarding generic and non-generic versions as for `ISyncCacheProvider` apply.
 
+Any `await` calls in the implementation should be decorated `.ConfigureAwait(continueOnCapturedContext)`.
+
 ## Creating and using serializers
 
 Polly provides an interface `ICacheItemSerializer<TResult, TSerialized>` which again is very simple to implement:
@@ -232,21 +236,21 @@ Polly provides an interface `ICacheItemSerializer<TResult, TSerialized>` which a
 
 An `ICacheItemSerializer<TResult, TSerialized>` allows you to serialize items for placing in the cache, and deserialize again on retrieving from cache.  
 
-Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize to store more complex types.  For example, for Redis you might have:
+Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize to store more complex types.  For example, for Redis you might implement:
 
     RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
 
 The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
    
-    JsonNetSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
+    JsonSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
     {
         string Serialize(TResult objectToSerialize);
         TResult Deserialize(string objectToDeserialize);
     }
 
-An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`, then allows you to bridge from the native `TResult` to the serialized `TSerialized` type.
+An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`, then allows you to bridge from the native `TResult` of the execution to the serialized `TSerialized` type.
 
-`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>()` returns an `ISyncCacheProvider<TResult>` (which is expected by the configuration syntax for `CachePolicy<TResult>`), allowing you to bridge the types as follows:
+`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>()` returns an `ISyncCacheProvider<TResult>` (which is expected by the configuration syntax for `CachePolicy<TResult>`), allowing you to bridge as follows:
 
     ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
     ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
