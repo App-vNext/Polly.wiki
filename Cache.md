@@ -232,13 +232,13 @@ Polly provides an interface `ICacheItemSerializer<TResult, TSerialized>` which a
 
 An `ICacheItemSerializer<TResult, TSerialized>` allows you to serialize items for placing in the cache, and deserialize again on retrieving from cache.  
 
-Some cache providers (such as Redis) stores most items as strings, requiring you to serialize to store more complex types.  For example, for Redis you might have:
+Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize to store more complex types.  For example, for Redis you might have:
 
     RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
 
 The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
    
-    RedisCacheItemSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
+    JsonNetSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
     {
         string Serialize(TResult objectToSerialize);
         TResult Deserialize(string objectToDeserialize);
@@ -255,3 +255,4 @@ An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`
         redisCacheProvider.WithSerializer<TResult, string>(jsonSerializer), 
         TimeSpan.FromMinutes(5));
 
+The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  Redis, for example, can also store any kind of `byte[]` array as a Redis 'string'.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
