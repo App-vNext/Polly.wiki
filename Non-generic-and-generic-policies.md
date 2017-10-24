@@ -83,7 +83,7 @@ Policy
 This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Policy was permitted, what to do?
    
 + If the `foo/bar` mismatch were to throw an exception, then why not enforce the type matching at compile time instead of leave it to a (harder to discover/debug) run-time failure?  
-+ If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored.  But this would carry the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<T>()` type and the `.Execute<T>()` type would lead to _silent_ loss of operation of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and your Polly protection is (silently) gone.  
++ If the `foo/bar` mismatch were to _not_ throw an exception, it would have to be silently ignored.  But this would carry the grave risk of leading users into a pit of failure.  Unwittingly mismatching the `.HandleResult<T>()` type and the `.Execute<T>()` type would lead to _silent_ loss of operation of the Policy.  This could be particularly pernicious when refactoring - a slight wrong change and your Polly protection would be (silently) gone.  
 
 ### (2) `TResult` execution results passed to policy hooks
 
@@ -118,7 +118,8 @@ FallbackPolicy<HttpResponseMessage> fallback = // ...
 RetryPolicy<HttpResponseMessage> retry = // ... 
 CircuitBreakerPolicy<HttpResponseMessage> breaker = // ...
   
-PolicyWrap<HttpResponseMessage> combinedResilience = Policy.WrapAsync(fallback, retry, breaker); // compile-time type-bound
+PolicyWrap<HttpResponseMessage> combinedResilience = 
+    Policy.WrapAsync(fallback, retry, breaker); // compile-time type-bound
 ```
 
 The generic policies give you the compile-time intellisense to only combine these correctly, just as when coding  other generic functional monads such as in Linq or Rx.  This is just as Linq does not allow you to write `.Select<int>().Where<foo>().OrderBy<bar>()`
@@ -129,7 +130,7 @@ The alternative - permitting `policy1<Foo>.Wrap(policy2<Bar>)` - would imply the
 
 You can combine non-generic `Policy` instances with generic `Policy<TResult>` into a resulting `PolicyWrap<TResult>`.  
 
-Take the preceding `PolicyWrap<HttpResponseMessage>` example. You could combine in a `TimeoutPolicy` (non-generic by default as it doesn't handle results).  
+Take the preceding `PolicyWrap<HttpResponseMessage>` example. You could combine in a `TimeoutPolicy` (non-generic by default, as it doesn't handle results).  
 
 ```csharp
 TimeoutPolicy timeout                             = ... // (non-generic)
@@ -158,6 +159,6 @@ Instead, Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-
   - [`ICircuitBreakerPolicy<TResult>`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35-L42) adds what is specific to the generic `TResult` form
   - [`ICircuitBreakerPolicy<TResult> : ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35). 
 
-At the base class level, `IsPolicy` is a marker interface, signifying 'this is some kind of policy'.  <br/>It contains what is common to the base classes `Policy` and `Policy<TResult>`.
+At the base class level, `IsPolicy` is a marker interface, signifying 'this is some kind of policy'.  <br/>`IsPolicy` contains what is common to the base classes `Policy` and `Policy<TResult>`.
 
 
