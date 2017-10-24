@@ -1,10 +1,10 @@
 # Why does Polly offer both non-generic and generic policies?
 
-**TL;DR** `Policy<TResult>` policies generic-typed to `TResult` allow compile-time type-binding and intellisense: 
+**TL;DR** `Policy<TResult>` policies generic-typed to `TResult` allow compile-time type-binding and intellisense when: 
 
-+ when configuring policies to `.Handle<TResult>()` return values; 
-+ when using `Fallback<TResult>`; 
-+ when using `PolicyWrap` to combine policies already strongly-typed to executions returning `TResult`.
++ configuring policies to `.Handle<TResult>()` return values; 
++ using `Fallback<TResult>`; 
++ using `PolicyWrap` to combine policies already strongly-typed to executions returning `TResult`.
 
 ## Non-generic policies, `Policy`
 
@@ -12,7 +12,7 @@ Polly offers non-generic policies: `RetryPolicy`, `CircuitBreakerPolicy` (etc), 
 
 These offer `void`-returning `.Execute()`, and generic _method_ overloads `.Execute<TResult>(...)`:
 
-```
+```csharp
 public abstract class Policy // (much elided!)
 {
     void          Execute(Action action);               // (and many similar overloads)
@@ -30,13 +30,13 @@ Non-reactive policies such as `Bulkhead` and `Timeout` also configure to this fo
 
 ## Generic policies, `Policy<TResult>`
 
-The above generic _method_ overloads on non-generic `Policy` offer flexibility, but can't offer compile-time type-binding to anything beyond that `.Execute<TResult>()` method.  This is limiting as soon as we want to do anything more with `TResult`.  
+The generic _method_ overloads on non-generic `Policy` offer flexibility, but can't offer compile-time type-binding to anything beyond that `.Execute<TResult>()` method.  This is limiting if we want to do anything more with `TResult`.  
 
 Once features are used where compile-time binding makes sense, Polly's configuration syntax instead returns you generic policies `RetryPolicy<TResult>`, `CircuitBreakerPolicy<TResult>` (etc), each extending the base `Policy<TResult>`.  
 
 These execute `Func`s strongly-typed to return `TResult`:
 
-```
+```csharp
 public abstract class Policy<TResult> // (much elided!)
 {
     TResult       Execute(Func<TResult> func);            // (and many similar overloads)
@@ -48,17 +48,29 @@ public abstract class Policy<TResult> // (much elided!)
 
 Features that drive the transition to `Policy<TResult>` are:
  
-### (1) Binding `.HandleResult<TResult>(...)` and `.Execute<TResult>(...)`
+### (1) Binding `.HandleResult<TResult>(..)` and `.Execute<TResult>(..)`
 
 When a `.HandleResult<TResult>(...)` clause is used, the generic `Policy<TResult>` enforces compile-time type binding between the `.HandleResult<TResult>(...)` clause and `.Execute<TResult>(...)` calls made on the policy.
 
+```csharp
+RetryPolicy<HttpResponseMessage> httpRetryPolicy = Policy
+    .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.InternalServerError)
+    .Or<HttpResponseException>()
+    .WaitAndRetryAsync(new[] { 
+        TimeSpan.FromSeconds(1), 
+        TimeSpan.FromSeconds(2), 
+        TimeSpan.FromSeconds(4) 
+    });
 
+HttpResponseMesage response = 
+    httpRetryPolicy.ExecuteAsync(ct => httpClient.GetAsync(url, ct), cancellationToken); // executions compile-time type-bound
+```
 
 ##### Why? 
   
 If this strong-typing were not used, it would be possible to write (and compile) non-sensical code such as:
 
-```
+```csharp
 Policy
     .HandleResult<foo>(Func<foo, bool>)
     .Retry(2)
@@ -72,17 +84,37 @@ This was deemed unacceptable.  If executing a `Func<bar>` on a `foo`-handling Po
 
 ### (2) `TResult` execution results passed to policy hooks
 
-Typed policies `Policy<TResult>` also allow type-binding for `TResult`-values passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without strongly-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
+Typed policies `Policy<TResult>` allow type-binding for `TResult`-values passed to delegate hooks such as `onRetry`, `onBreak`, `onFallback` etc.  Without strongly-typed `Policy<TResult>`, these would have to be passed as `object` and endure ugly casting back to `TResult` within the delegate hooks. 
  
+```csharp
+HttpStatusCode[] httpStatusCodesWorthRetrying = {
+   HttpStatusCode.RequestTimeout, // 408
+   HttpStatusCode.InternalServerError, // 500
+   HttpStatusCode.BadGateway, // 502
+   HttpStatusCode.ServiceUnavailable, // 503
+   HttpStatusCode.GatewayTimeout // 504
+}; 
+Retry<HttpResponseMessage> httpRetryPolicy = Policy
+  .HandleResult<HttpResponseMessage>(r => httpStatusCodesWorthRetrying.Contains(r.StatusCode))
+  .WaitAndRetryAsync(retryDelays, 
+    onRetryAsync: async (outcome, duration) => {
+      await logger.LogError($"HttpCall failed with status code {outcome.Result.StatusCode}"); // outcome.Result is passed as HttpResponseMessage 
+    });
+
+```
+
 ### (3) Binding multiple `Policy<TResult>` instances into a `PolicyWrap<TResult>`
  
 Generic policies `Policy<TResult>` also allow compile-time type-binding between different `Policy<TResult>` instances combined into a `PolicyWrap<TResult>`.  
 
-In a policy protecting an `HttpClient` call, for example, you might create a `PolicyWrap<HttpResponseMessage>` combining: 
 
-+ a `RetryPolicy<HttpResponseMessage>` handling particular `HttpResponseMessage.StatusCode` values
-+ a `CircuitBreakerPolicy<HttpResponseMessage>` handling particular `HttpResponseMessage.StatusCode` values
-+ a `FallbackPolicy<HttpResponseMessage>`.  
+```csharp
+FallbackPolicy<HttpResponseMessage> fallback = // ...
+RetryPolicy<HttpResponseMessage> retry = // ... 
+CircuitBreakerPolicy<HttpResponseMessage> breaker = // ...
+  
+PolicyWrap<HttpResponseMessage> combinedResilience = Policy.WrapAsync(fallback, retry, breaker); // compile-time type-bound
+```
 
 The generic policies give you the compile-time intellisense to only combine these correctly, just as when coding  other generic functional monads such as Linq or Rx expressions.
 
@@ -107,7 +139,7 @@ You can combine non-generic `Policy` instances with generic `Policy<TResult>` in
 
 Take the preceding `PolicyWrap<HttpResponseMessage>` example. You could combine in a `TimeoutPolicy` (non-generic by default as it doesn't handle results).  
 
-```
+```csharp
 TimeoutPolicy timeout                             = ... // (non-generic)
 RetryPolicy<HttpResponseMessage> retry            = ... // (generic)
 CircuitBreakerPolicy<HttpResponseMessage> breaker = ... // (generic)
@@ -116,9 +148,9 @@ FallbackPolicy<HttpResponseMessage> fallback      = ... // (generic)
 // Polly permits this, mixing non-generic and generic policies into a generic PolicyWrap
 PolicyWrap<HttpResponseMessage> combinedResilience = 
     fallback
-    .Wrap(breaker)
-    .Wrap(retry)
-    .Wrap(timeout);
+    .WrapAsync(breaker)
+    .WrapAsync(retry)
+    .WrapAsync(timeout);
     
 ```
 
