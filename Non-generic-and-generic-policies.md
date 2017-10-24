@@ -119,19 +119,6 @@ PolicyWrap<HttpResponseMessage> combinedResilience = Policy.WrapAsync(fallback, 
 The generic policies give you the compile-time intellisense to only combine these correctly, just as when coding  other generic functional monads such as Linq or Rx expressions.
 
 The alternative - _permitting_ `policy1<Foo>.Wrap(policy2<Bar>)` - would imply the same issues around swapping compile-time failure for runtime-failure, or silently dropping type mismatches, as discussed above.
-
-## `Policy<TResult>` does not extend `Policy`
-
-`Policy<TResult>` does not (and could not sensibly) extend non-generic `Policy`.  
-
-Instead, Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) group what is common to non-generic and generic policies of the same policy type.  For example:
-
- - [`ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L8-L30) groups what is common to non-generic and generic circuit breakers.  
-  - [`ICircuitBreakerPolicy<TResult>`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35-L42) adds what is specific to the generic `TResult` form
-  - [`ICircuitBreakerPolicy<TResult> : ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35). 
-
-At the base class level, `IsPolicy` is a marker interface, signifying 'this is some kind of policy'.  <br/>It contains what is common to the base classes `Policy` and `Policy<TResult>`.
-
  
 ## Mixing non-generic and generic in a `PolicyWrap<TResult>`
 
@@ -155,4 +142,17 @@ PolicyWrap<HttpResponseMessage> combinedResilience =
 ```
 
 For further information on combining policies, see the [PolicyWrap wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap).  
+
+## `Policy<TResult>` does not extend `Policy`
+
+`Policy<TResult>` does not (and could not sensibly) extend non-generic `Policy`.  
+
+Instead, Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) group what is common to non-generic and generic policies of the same policy type.  For example:
+
+ - [`ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L8-L30) groups what is common to non-generic and generic circuit breakers.  
+  - [`ICircuitBreakerPolicy<TResult>`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35-L42) adds what is specific to the generic `TResult` form
+  - [`ICircuitBreakerPolicy<TResult> : ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35). 
+
+At the base class level, `IsPolicy` is a marker interface, signifying 'this is some kind of policy'.  <br/>It contains what is common to the base classes `Policy` and `Policy<TResult>`.
+
 
