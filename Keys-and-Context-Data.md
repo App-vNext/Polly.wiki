@@ -31,6 +31,8 @@ Every single call through a Polly policy carries an instance of `Context` with i
 
 ## ExecutionKey
 
+_Considering renaming this_ `CallSiteKey` _or_ `UsageKey`.  _Perhaps a clearer representation of its function, and more clearly distinguished from_ `ExecutionGuid`.
+
 | Key type | ExecutionKey |
 | --- | --- |
 | Description / Purpose | A unique key for each _call site usage_ of a policy.  (A single policy instance may be re-used in multiple code locations (see [wiki](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns))). |
