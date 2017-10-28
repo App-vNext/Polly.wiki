@@ -1,16 +1,16 @@
 # DISCUSSION PROPOSAL: Polly eventing and metrics architecture 
 
-**Version:** 0.6
+**Version:** 0.7
 
 **Authors/Contributors:** Dylan Reisenberger [@reisenberger](https://github.com/reisenberger) 
 
 **Thanks also to**: [@lakario](https://github.com/lakario); [@ankitbko](https://github.com/ankitbko); [@seanfarrow](https://github.com/seanfarrow); [@tomkerkhove](https://github.com/tomkerkhove) whose earlier ideas, comments and  prototypes have already influenced this.
 
-**Date:** 15 October 2017
+**Date:** 28 October 2017
 
 **Status:** *Proposals for discussion.* 
 
-
+Comment via this [github issue](https://github.com/App-vNext/Polly/issues/326) or join our [slack channel](https://pollytalk.slack.com/messages/C75LUUM4L/) for metrics updates and discussion.
 
 # 1 Modelling `PolicyEvent`
 
