@@ -77,10 +77,17 @@ We recommend using optimistic timeout wherever possible, as it consumes less res
 
 `TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
 
-For synchronous executions this comes at a cost: the policy will execute the user delegate as a `Task` on a `ThreadPool` thread.  (For asynchronous executions, the extra resource cost is marginal: no extra threads or executing `Task`s involved.)
+What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  The underlying delegate is not magically cancelled - see **What happens to the timed-out delegate?** below.  
 
-What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  The underlying delegate is not 'magically' cancelled - see discussion below.  
+#### Additional notes: Pessimistic timeout for sync executions
 
+For synchronous executions, the ability of the calling thread to 'walk away' comes at a cost: the policy will execute the user delegate as a `Task` on a `ThreadPool` thread.  
+
+#### Additional notes: Pessimistic timeout for async executions
+
+For asynchronous executions, the extra resource cost is marginal: no extra threads or executing `Task`s involved.
+
+Note that pessimistic timeout for async executions will not timeout purely _synchronous_ delegates.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits an internal `await` statement).
 
 ### What happens to the timed-out delegate? 
 
