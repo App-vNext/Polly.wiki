@@ -132,8 +132,9 @@ You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `Fal
 
 [From Polly v5.3.0](https://github.com/App-vNext/Polly/issues/267), `.ExecuteAndCapture(...)` on a `PolicyWrap` indicates that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the wrap handled it.   
 
+## Properties
 
-## Interacting with policy operation
+### `PolicyKey`
 
 A `PolicyKey` can be attached to a `PolicyWrap`, as with any other policy:
 
@@ -152,6 +153,14 @@ The wrap's `PolicyKey` is exposed on the execution `Context` as the property:
 In a multiply-nested wrap, the `PolicyKey` attached to the outermost wrap carries all through the execution as the `context.PolicyWrapKey`. 
 
 The future Polly roadmap envisages adding metrics to Polly, with metrics for the overall execution time (latency) across a `PolicyWrap` or elements of a wrap.
+
+### `Outer`
+
+Returns the outer policy of the pair represented by this `PolicyWrap` instance.
+
+### `Inner`
+
+Returns the inner policy of the pair represented by this `PolicyWrap` instance. 
 
 ## Thread safety and policy reuse
 
