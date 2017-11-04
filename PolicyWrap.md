@@ -85,10 +85,10 @@ If applying a policy to a delegate is `f(x)` (where `f` is the Polly policy and 
 
 ### Flexible re-combination
 
-The functional-composition and thread-safe properties of `PolicyWrap`s mean:
+Some interesting characteristics flow from the functional-composition and thread-safe aspects of `PolicyWrap`.
 
-+ the same `Policy` instance can safely be used in more than one `PolicyWrap` in different ways. (Each `PolicyWrap` can weave a different path through the policy instances configured in your app; policy instances need _not_ have only one possible antecedent or subsequent, in wraps.)
-+ a `PolicyWrap` can be onward-wrapped into further wraps, to build more powerful combinations.
++ The same `Policy` instance can safely be used in more than one `PolicyWrap` in different ways. (Each `PolicyWrap` can weave a different path through the policy instances configured in your app. Policy instances need _not_ have only one possible antecedent or subsequent, in the wraps in your app.)
++ A `PolicyWrap` can be onward-wrapped into further wraps, to build more powerful combinations.
 
 ### Building wraps flexibly from components
 
@@ -120,12 +120,12 @@ When you wrap non-generic `Policy`s together, the `PolicyWrap` remains non-gener
 
 #### Generic if any policy in the wrap is generic
 
-When you include a generic-typed `SomePolicy<TResult>` in a wrap, the `PolicyWrap` as a whole becomes generic-typed `PolicyWrap<TResult>`.  This provides type-safety: it would be non-sensical to have (paraphrasing syntax)
+When you include a generic-typed `SomePolicy<TResult>` in a wrap, the `PolicyWrap` as a whole becomes generic-typed `PolicyWrap<TResult>`.  This provides type-safety.  It would be non-sensical to have (paraphrasing syntax)
 
 ```csharp
 fallback<int>(...).Execute(() => breaker<string>(...).Execute(() => retry<Foo>(...).Execute<Bar>(func)));
 ```
-(just as Linq and Rx do not let you do this).
+just as Linq and Rx do not let you do this.
 
 ## Usage recommendations
 
