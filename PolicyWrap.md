@@ -85,12 +85,12 @@ If applying a policy to a delegate is `f(x)` (where `f` is the Polly policy and 
 
 ### Flexible re-combination
 
-The functional-composition and thread-safe properties of `PolicyWrap`s mean
+The functional-composition and thread-safe properties of `PolicyWrap`s mean:
 
-+ the same `Policy` instance can safely be used in more than one `PolicyWrap` in different ways. (Each `PolicyWrap` can weave a different path through available policy instances; policy instances need _not_ have only one possible antecedent or subsequent, in wraps, in your app.)  
++ the same `Policy` instance can safely be used in more than one `PolicyWrap` in different ways. (Each `PolicyWrap` can weave a different path through the policy instances configured in your app; policy instances need _not_ have only one possible antecedent or subsequent, in wraps.)
 + a `PolicyWrap` can be onward-wrapped into further wraps, to build more powerful combinations.
 
-### Build wraps flexibly from components
+### Building wraps flexibly from components
 
 The instance syntax allows you to build variations on a theme, mixing common and site-specific resilience needs:
 
@@ -152,13 +152,13 @@ While the above presents one typical ordering and a fully-fledged strategy, `Pol
 
 ### Using the same type of policy more than once in a wrap
 
-You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap.  This is particularly useful for setting different handling strategies for different faults, as part of the overall resilience strategy for a given call site.
+You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap.  This is particularly useful for setting different handling strategies for different faults, as part of the overall strategy for a given call site.
 
 + You might retry more times or with shorter delay for one kind of exception, than another. 
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
 + You can provide different fallback values/messages for different handled faults.
 
-Other effects are achievable by reusing other policy types more than once in a wrap:
+Other policy types can also be used more than once in a wrap:
 
 + You can apply an overall timeout to the whole attempt (including waits-between-tries); as well as a separate timeout for each individual try.
 + You can nest multiple cache policies with different kinds of cache: eg memory-cache backed up by a cloud cache (if not using a cache provider which provides this double-cache approach intrinsically).
