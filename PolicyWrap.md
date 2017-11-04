@@ -39,8 +39,7 @@ For example, for `Policy.Wrap(fallback, waitAndRetry, breaker)`:
 
 ![Execution flow through a PolicyWrap comprising fallback, waitAndRetry, and breaker](https://user-images.githubusercontent.com/9608723/32406633-c494200e-c173-11e7-819e-6d778e460ff4.PNG)
 
-  
-
+[(click to enlarge)](https://user-images.githubusercontent.com/9608723/32406633-c494200e-c173-11e7-819e-6d778e460ff4.PNG)
 
 + `fallback` is the outermost policy; it places its call through `waitAndRetry`; 
   - `waitAndRetry` places its call through `breaker`; 
@@ -144,7 +143,8 @@ Policies can be combined flexibly in any order. It is worth however considering 
 |`BulkheadPolicy`| Usually innermost unless wraps a final `TimeoutPolicy`; certainly inside any `WaitAndRetry` | Bulkhead intentionally limits parallelization.  You want that parallelization devoted to running the delegate, not eg occupied by waits for a retry.    |
 |`TimeoutPolicy`| Inside any `RetryPolicy`, `CircuitBreaker` or `BulkheadPolicy`, closest to the delegate.| ... to apply a timeout to an individual try. <br/> <br/>You might alternatively put a `TimeoutPolicy` outside the bulkhead, if you are allowing calls to queue for the bulkhead, and want to time-out how long they queue for. |     
 
-The typical ordering of policies outlined above gives rise to an execution flow similar to the below:
+The typical ordering of policies outlined above gives rise to an execution flow similar to the below: <br/>
+[(click to enlarge)](https://user-images.githubusercontent.com/9608723/32406632-bb7d2a06-c173-11e7-8a83-3f07549eb819.PNG)
 
 ![Execution flow through a PolicyWrap using all policies in a typical order](https://user-images.githubusercontent.com/9608723/32406632-bb7d2a06-c173-11e7-8a83-3f07549eb819.PNG)
 
