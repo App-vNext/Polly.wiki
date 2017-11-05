@@ -125,7 +125,9 @@ When you include a generic-typed `SomePolicy<TResult>` in a wrap, the `PolicyWra
 ```csharp
 fallback<int>(...).Execute(() => breaker<string>(...).Execute(() => retry<Foo>(...).Execute<Bar>(func)));
 ```
-just as Linq and Rx do not let you do this.
+just as Linq and Rx do not let you do this.  
+
+You can however [mix non-generic and generic policies in the same `PolicyWrap<TResult>`](https://github.com/App-vNext/Polly/wiki/Non-generic-and-generic-policies#mixing-non-generic-and-generic-in-a-policywraptresult), provided all the generic policies are for the same `TResult` type.
 
 ## Usage recommendations
 
