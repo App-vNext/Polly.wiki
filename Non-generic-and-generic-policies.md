@@ -31,7 +31,7 @@ Non-reactive policies such as `Bulkhead` and `Timeout` also configure to this fo
 
 ## Generic policies, `Policy<TResult>`
 
-The generic _method_ overloads on non-generic `Policy` (above) offer flexibility, but can't offer compile-time type-binding to anything beyond that `.Execute<TResult>()` method.  This is limiting if we want to do anything more with `TResult`.  
+The generic _method_ overloads on non-generic `Policy` (above) offer flexibility, but can't offer compile-time type-binding to anything beyond that `.Execute<TResult>()` generic _method_.  This is limiting if we want to do anything more with `TResult`.  
 
 Once multiple features are being used referencing `TResult`, where compile-time binding makes sense, Polly's configuration syntax instead returns you generic policies `RetryPolicy<TResult>`, `CircuitBreakerPolicy<TResult>` (etc), each extending the base `Policy<TResult>`.  
 
