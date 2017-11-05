@@ -13,7 +13,9 @@ There are two kinds of interface:
 + **Execution interfaces** define the executions which can be made through a policy via the `Execute(...)` (and similar) overloads
 + **Policy-type interfaces** bring together common properties of all policies of a given type (for example, circuitbreaker policies) 
 
-## The execution interfaces : `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` 
+## The execution interfaces 
+
+The execution interfaces are `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>`.
 
 These interfaces define the executions which can be made through a policy via the `Execute(...)`, `ExecuteAndCapture(...)` overloads and their async equivalents. 
 
@@ -26,7 +28,7 @@ These interfaces define the executions which can be made through a policy via th
 
 Recent blog posts outline why Polly has [both non-generic and generic policies](http://www.thepollyproject.org/2017/06/07/why-does-polly-offer-both-non-generic-and-generic-policies/) and [separate sync and async policies](http://www.thepollyproject.org/2017/06/09/polly-and-synchronous-versus-asynchronous-policies/).
 
-## The Policy-type interfaces : `IRetryPolicy`, `ICircuitBreakerPolicy` etc
+## The Policy-type interfaces
 
 A second, orthogonal set of interfaces denotes the policy type (eg `ICircuitBreakerPolicy`).  The full set of policy-type interfaces is:
 
