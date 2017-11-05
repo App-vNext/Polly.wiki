@@ -131,10 +131,10 @@ You can combine non-generic `Policy` instances with generic `Policy<TResult>` in
 Take the preceding `PolicyWrap<HttpResponseMessage>` example. You could combine in a `TimeoutPolicy` (non-generic by default, as it doesn't handle results).  
 
 ```csharp
-TimeoutPolicy timeout                             = ... // (non-generic)
-RetryPolicy<HttpResponseMessage> retry            = ... // (generic)
-CircuitBreakerPolicy<HttpResponseMessage> breaker = ... // (generic)
 FallbackPolicy<HttpResponseMessage> fallback      = ... // (generic)
+CircuitBreakerPolicy<HttpResponseMessage> breaker = ... // (generic)
+RetryPolicy<HttpResponseMessage> retry            = ... // (generic)
+TimeoutPolicy timeout                             = ... // (non-generic)
   
 // Polly permits this, mixing non-generic and generic policies into a generic PolicyWrap
 PolicyWrap<HttpResponseMessage> combinedResilience = 
