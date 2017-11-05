@@ -29,39 +29,47 @@ The analogy is with a circuit-breaker in electrical wiring: significant faults w
 
 Retry and circuit-breaker are primary strategies for making systems resilient to transient faults, but both are **reactive** in the sense that they react once the failure response to a call has been received.   
 
-What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay in itself could be the cause of problems?  For high-throughput systems, these can be additional issues to consider.  In a high-throughput system, many calls could be put through to a recently-failed system, before the first timeout arrives.  For example, with 20 calls/second to a downstream system on which a 15-second timeout is imposed, 300 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
+What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay in itself could be the cause of problems?  For high-throughput systems, these can be additional issues to consider.  In a high-throughput system, many calls can be put through to a recently-failed system before the first timeout is received.  For example, with 50 calls/second to a downstream system on which a 10-second timeout is imposed, 500 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
 
-**Timeout**, **Bulkhead** (facilitating **load segregation and shedding**) and **Caching** (forthcoming)  offer **preemptive** and **proactive** strategies which increase resilience for such high-throughput systems by explicitly managing load to promote stability.
+**Timeout**, **Bulkhead** (facilitating **load segregation and shedding**) and **Caching** offer **preemptive** and **proactive** strategies which increase resilience for such high-throughput systems by explicitly managing load to promote stability.
 
 ### Timeout
 
 [Timeout](https://github.com/App-vNext/Polly/wiki/Timeout) allows callers to walk away from a pending call.  This primary benefit improves resilience (and user experience) by freeing callers when a response no longer seems likely.  However, as the above numerical examples show, timeouts (and choice of timeouts) can also have a significant influence on resource consumption in a high-throughput system.  
 
-Ultimately, the blocking up of threads or connections, or the memory those pending calls consume, is often the cause of further failure in a faulting scenario.  In a high-throughput system, consider how long you want to let your pending calls consume those resources.  
+Ultimately, it is the blocking up of threads or connections, or the memory those pending calls consume, which is often the cause of further failure in a faulting scenario.  In a high-throughput system, consider how long you want to let your pending calls consume those resources.  
 
 ### Bulkhead
 
-Excessive load is a primary cause of system instability and failure.  Building resilience thus involves explicitly managing that load.  Excessive load can be caused by genuine external demand (for example user traffic), but also, as described previously, by faulting scenarios, where large numbers of calls back up and threaten resource starvation.   
+Excessive load is a primary cause of system instability and failure.  Building resilience thus involves explicitly managing that load and pro-actively scaling to support it.  Excessive load can be due to genuine external demand (for example spikes in user traffic).  As previously described, though, excessive load can also be caused by faulting scenarios, where large numbers of calls back up and threaten resource starvation.   
 
 [Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead) strategies promote stability by directly managing load and thus resource consumption.  The Polly Bulkhead is a simple parallelism throttle: it limits parallelism of calls placed through it, with the option to queue and/or reject excess calls.
 
+#### Bulkhead as isolation
+
 A **bulkhead** is a section of a ship which can be sealed off from others, such that if the ship is holed in one place, that bulkhead section can be sealed, other sections will not flood, and the whole ship will not sink.  Similarly, placing a bulkhead policy - a parallelism limit - around one stream of calls, limits the resource that stream of calls can consume, such that if that stream faults, it cannot consume all resources in the host and bring down the whole host.
 
-More than one Bulkhead policy can be used in the same process to achieve **load segregation** and **relative resource allocation**.  The check-out lanes of supermarkets/grocery stores are a good metaphor: there are often separate lanes for "baskets only"/"8 items or fewer" as opposed to full shopping carts; two lanes might be allocated to "baskets only" and six to full carts.   The segregation allows those with "baskets only" to always check-out quickly, not wait behind full carts; separate bulkhead policies can provide similar resource/prioritisation benefits for different operations.   
+#### Bulkhead as load segregation and relative resource allocation
 
-More than one kind of operation can also share the same bulkhead. Airline check-in typically offers different kinds of check-in desk, but one kind of desk (one bulkhead) might cater for multiple classes of demand (economy, and bronze card holders), while another caters for others (first class, silver and gold card holders).
+More than one Bulkhead policy can be used in the same process to achieve **load segregation** and **relative resource allocation**.  A good metaphor here is the check-out lanes of supermarkets or grocery stores: there are often separate lanes for "baskets only" (or "8 items or fewer"), as opposed to full shopping carts.  For example, two lanes might be allocated to "baskets only" while six are for full carts.   The segregation allows those with baskets-only always to check-out quickly; never to have to wait behind an excess of full shopping carts.  Using multiple bulkhead policies to separate operations can provide similar benefits, both in terms of relative resource allocation for different streams of calls; and in guaranteeing one kind of call cannot wholly prevent another proceeding.
 
-Bulkhead policies can also be used to **proactively shed load** (reject calls) beyond a certain limit.  Why actively reject calls, when the host might yet have more capacity to service them?  The answer is it depends [whether you prefer managed or unmanaged failure](http://bravenewgeek.com/take-it-to-the-limit-considerations-for-building-reliable-systems/).  Prescribing explicit limits (while setting those limits to make good utilisation of available resource) enables your systems to fail in predictable, testable ways.  Leaving systems unbounded doesn't mean there isn't a limit: it just means you don't know where it is, and your system is liable to unpredictable, unexpected failure.
+More than one kind of operation can also share the same bulkhead. Airline check-in typically offers different kinds of check-in desk, but one kind of desk (one bulkhead) might cater for multiple classes of customer (economy, and bronze card holders), while another for others (first class, silver and gold card holders).  Similarly, multiple call streams may share a bulkhead.
 
-**Load shedding** (rejecting calls) is a strong proactive resilience practice in a stability-oriented engineering, pre-empting resource exhaustion, but not of course the only response to growing load.  The bulkhead utilizaation or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as the supermarket might open extra lanes at times of high demand.
+#### Bulkhead as load-shedding
 
-To return to the airline departures hall metaphor: a first response might be horizontal scaling (open another check-in desk), but if capacity was exhausted (all desks in use) and load still excessive (too many people in the departures hall), it would be preferable to shed load proactively in a planned manner (ask some people to queue on the pavement outside) than have no plan, which could lead to an unplanned and potentially more dangerous failure (say, dangerous overcrowding inside the building).
+Bulkhead policies can also be used to **proactively shed load** (reject calls) beyond a certain limit.  Why actively reject calls, when the host might yet have more capacity to service them?  The answer is it depends [whether you prefer managed or unmanaged failure](http://bravenewgeek.com/take-it-to-the-limit-considerations-for-building-reliable-systems/).  Prescribing explicit limits (while setting those limits to make good utilisation of available resource) enables your systems to fail in predictable, testable ways.  Leaving systems unbounded doesn't mean there isn't a limit: it just means you don't know where that limit is; and your system is left liable to unpredictable, unexpected failure.
+
+#### Bulkhead as a trigger for horizontal-scaling
+
+While **load shedding** is a strong proactive resilience practice, pre-empting resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.
+
+To round up the different aspects of bulkhead with the airline departures hall metaphor: a first response to growing load might be horizontal scaling (open another check-in desk), but if capacity was exhausted (all desks in use) and load still excessive (too many people in the departures hall), it would be preferable to shed load proactively in a planned manner (ask some people to queue on the pavement outside) than have no plan, and risk a potentially more dangerous failure (say, dangerous overcrowding inside the departures hall).
 
 ### Cache
 
-Anything that reduces network traffic and overall call latency increases resilience and improves user experience.  [Caching](https://github.com/App-vNext/Polly/wiki/Cache) (forthcoming) provides the ability to not place calls at all - or obtain answers from a nearer-by network resource - if you may know the answer already.  
+Anything that reduces network traffic and overall call duration increases resilience and improves user experience.  [Caching](https://github.com/App-vNext/Polly/wiki/Cache) provides the ability to not place calls at all - or obtain answers from a nearer-by network resource - if you may know the answer already.  
 
-Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy will support multiple caches in the same call, using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy supports multiple caches in the same call, using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
 ### Fallback
 
