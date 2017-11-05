@@ -149,7 +149,7 @@ For further information on combining policies, see the [PolicyWrap wiki](https:/
 
 ## `Policy<TResult>` does not extend `Policy`
 
-`Policy<TResult>` does not (and could not sensibly) extend non-generic `Policy`.  
+`Policy<TResult>` necessarily does not extend non-generic `Policy`.  The whole raison-d'etre of `Policy<TResult>` is to restrict executions to delegates returning a single `TResult` type. `Policy` allows executions returning `void`, and multiple `TResult` types for a simpler feature set.
 
 Instead, Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) group what is common to non-generic and generic policies of the same policy type.  For example:
 
