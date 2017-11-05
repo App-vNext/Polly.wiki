@@ -124,8 +124,6 @@ PolicyWrap<HttpResponseMessage> combinedResilience =
 
 The generic policies give you the compile-time intellisense to only combine these correctly, just as when coding  other generic functional monads such as in Linq or Rx.  This is just as Linq does not allow you to write `.Select<int>().Where<foo>().OrderBy<bar>()`
 
-The alternative - permitting `policy1<Foo>.Wrap(policy2<Bar>)` - would imply the same issues around swapping compile-time failure for runtime-failure, or silently dropping behaviour on type mismatch, as discussed earlier.
- 
 ## Mixing non-generic and generic in a `PolicyWrap<TResult>`
 
 You can combine non-generic `Policy` instances with generic `Policy<TResult>` into a resulting `PolicyWrap<TResult>`.  
