@@ -1,4 +1,6 @@
 
+_This post provides a brief overview of the internal concept and architecture of Polly [as at v5.5.0](https://github.com/App-vNext/Polly/tree/5790df9c525b8c3f77229c511aac8e8267fa6bc5)._
+
 ## The Polly concept
 
 The external focus of Polly is resilience.  From the perspective of its internal concept, however, the essence of Polly is:
@@ -131,4 +133,4 @@ Code analysis - and the fact that no circuit-breaker locks have been reported in
 
 ## Unit tests
 
-Polly's internal [Unit tests](https://github.com/App-vNext/Polly/tree/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.SharedSpecs) number 1500 at Polly v5.5.0, and are grouped by policy type, and generally by the dimensions of implementation described earlier in this article.
+Polly's internal [unit tests](https://github.com/App-vNext/Polly/tree/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.SharedSpecs) number ~1500 at Polly v5.5.0.  They are grouped by policy type, and generally by the dimensions of implementation described earlier in this article.
