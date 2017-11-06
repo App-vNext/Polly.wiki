@@ -23,3 +23,4 @@
 1. [[Some policy patterns]]
 1. [[Debugging with Polly in Visual Studio]]
 1. [[Unit-testing with Polly]]
+1. [[Polly-concept-and-architecture]]
