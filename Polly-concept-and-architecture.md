@@ -39,7 +39,7 @@ The files are found in a folder named after the Policy ([example](https://github
 
 Individual policy types may have further supporting classes: retry has implementations of [`IRetryPolicyState`](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Retry/IRetryPolicyState.cs) managing the retries for each execution; circuit-breaker has implementations of [`ICircuitController`](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/CircuitBreaker/ICircuitController.cs) managing circuit state and statistics.
 
-### All policies operated across two key dimensions
+### All policies operate across two key dimensions
 
 Polly supports both **sync and async** executions; and executing both **`void` and `TResult`-returning** delegates.  This leads conceptually to four forms (2 x 2-dimensions) for each policy:
 
@@ -124,9 +124,9 @@ Polly [abstracts the system clock](https://github.com/App-vNext/Polly/blob/f5cc4
 
 ### TimedLock
 
-The original Polly maintainers (prior to AppvNext) introduced the [`TimedLock` class](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Utilities/TimedLock.cs).  Rather than deadlocking on a lock deadlock, this throws after a given timeout, allowing easier debugging of deadlocks.  The implementation uses the same underlying `Monitor` class as the language's `lock` statement, and thus is of comparable performance.  
+The original Polly maintainers (prior to AppvNext) introduced the [`TimedLock` class](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Utilities/TimedLock.cs).  Rather than deadlocking on a lock deadlock, this throws if the lock cannot be obtained within a given timeout, allowing easier debugging of deadlocks.  The implementation uses the same underlying `Monitor` class as the language's `lock` statement, and thus is of comparable performance.  
 
-Our own code analysis - and the fact that no circuit-breaker locks have been reported in five years - suggest this class could be removed, but it offers some regression value against introducing deadlocks in future changes.  Future plans for circuit-breaker include moving to the use of `Interlocked`, which would also obviate the `TimedLock` class. 
+Code analysis - and the fact that no circuit-breaker locks have been reported in five years - has long suggested this class could be removed, but it offers some regression value.  Future plans for circuit-breaker include moving to the use of `Interlocked`, which would also obviate the `TimedLock` class. 
 
 
 ## Unit tests
