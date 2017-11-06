@@ -14,7 +14,7 @@ Action<Action> _exceptionPolicy
 
 `Action<Action>`: The inner `Action` is the delegate you pass to Polly to execute; the outer `Action` is how the policy will inflect or transform execution of that.
 
-Polly now supports `async`, cancellation, an execution context, and handling returned results, so the fullest version of a policy implementation is [somewhat more elaborated](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/PolicyAsync.TResult.cs#L13):
+Polly now supports `async`, cancellation, an execution context, and handling returned results, so the fullest version of a policy implementation is [somewhat elaborated](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/PolicyAsync.TResult.cs#L13):
 
 ```
 Func<Func<Context, CancellationToken, Task<TResult>>, Context, CancellationToken, bool, Task<TResult>> _asyncExecutionPolicy;
