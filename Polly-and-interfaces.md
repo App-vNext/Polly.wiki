@@ -66,3 +66,10 @@ The `IsPolicy` interface is an empty marker interface simply denoting that the i
 ## Implementing your own policies
 
 It is _not intended_ that the interfaces are used to implement new, custom policies.  Fulfilling all the overloads of (for example) `ISyncPolicy` would be a cumbersome approach; and this is already covered by the abstract base class `Policy`. Custom policies should be implemented by extending the abstract `Policy` and `Policy<TResult>` base classes (to be covered in a future article). 
+
+## Other interfaces
+
+Away from the main policies, Polly also enables pluggability by defining interfaces for major extension points.  For example:
+
++ [`IPolicyRegistry<in TKey]`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry), for implementing your own policy registry
++ [`ISyncCacheProvider`](https://github.com/App-vNext/Polly/wiki/Cache#isynccacheprovider), [`IAsyncCacheProvider`](https://github.com/App-vNext/Polly/wiki/Cache#iasynccacheprovider) and [`ICacheItemSerializer<TResult, TSerialized>`](https://github.com/App-vNext/Polly/wiki/Cache#creating-and-using-serializers), for pluggable cache providers and serializers. 

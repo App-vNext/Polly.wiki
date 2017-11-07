@@ -76,9 +76,9 @@ The default implementation is in-memory, backed by `ConcurrentDictionary`.
 
 ### What does the key represent?
 
-The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for keys.
+The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for string keys.
 
-## Extending Polly's registry with `IPolicyRegistry<in TKey>` 
+## Implementing an alternative registry with `IPolicyRegistry<in TKey>` 
 
 Polly also exposes an `IPolicyRegistry<in TKey>` interface.  You may fulfil this interface with your own implementation.  This could be used, for example:
 
