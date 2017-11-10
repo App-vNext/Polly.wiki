@@ -64,7 +64,7 @@ More than one Bulkhead policy can also be used in the same process to achieve **
 
 A good metaphor here is the check-out lanes of supermarkets or grocery stores: there are often separate lanes for "baskets only" (or "8 items or fewer"), as opposed to full shopping carts.  For example, two lanes might be allocated to "baskets only" while six are for full carts.   
 
-The segregation allows those with baskets-only always to check-out quickly.  Without this, they could be 'starved of resource', blocked behind an excess of full shopping carts.  
+The segregation allows those with baskets-only always to check-out quickly.  Without this, they could be starved of options, blocked waiting behind an excess of full shopping carts.  
 
 Using multiple bulkhead policies to separate operations provides similar benefits, both in terms of relative resource allocation for different call streams; and in guaranteeing one kind of call cannot wholly prevent (or excessively starve) another.
 
@@ -76,7 +76,7 @@ Why actively reject calls, when the host might yet have more capacity to service
 
 #### Bulkhead as a trigger for scaling out
 
-While **load shedding** is a strong proactive resilience practice, pre-empting resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.  The key here is to detect the growing load is not in response to faulting calls. 
+While **load shedding** is a strong proactive resilience practice, pre-empting resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.  The key here is to detect the growing load is not in response to faulting calls: load and fault-rate need to be monitored in combination.
 
 To round up the different aspects of bulkhead with the airline departures hall metaphor: a first response to growing load might be horizontal scaling (open another check-in desk), but if capacity was exhausted (all desks in use) and load still excessive (too many people in the departures hall), it would be preferable to shed load proactively in a planned manner (ask some people to queue on the pavement outside) than have no plan, and risk a potentially more dangerous failure (say, dangerous overcrowding inside the departures hall).
 
