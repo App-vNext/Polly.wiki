@@ -12,58 +12,72 @@ Transient faults are errors whose cause is expected to be a temporary condition 
 
 [Retry](https://github.com/App-vNext/Polly/wiki/Retry) allows callers to retry operations in the expectation that many faults are transient and may self-correct: the operation may succeed if retried, possibly after a short delay.  
 
-[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load.
+[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load or spikes.
 
 ### Circuit-Breaker
 
-While retrying plays for success, faults do arise where retries are not likely to succeed or may be counter-productive - for example, where a subsystem is completely offline, or struggling under load.  In such cases additional retries may be inappropriate, either because they have no chance of succeeding, or because they may just place additional load on the called system.  
+While retrying plays for success, faults do arise where retries are not likely to succeed or may be counter-productive - for example, where a subsystem is completely offline, or struggling under load.  
+
+In such cases additional retries may be inappropriate, either because they have no chance of succeeding, or because they may just place additional load on the called system.  
  
-A further ramification is that a caller which is unable to detect that a downstream system is unavailable, may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked waiting for replies which never come.  In the worst case, this could consume so much resource that the caller in turn fails - in an upstream-cascading failure.
+A further ramification is that a caller unable to detect that a downstream system is unavailable, may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked, waiting for replies which never come.  In the worst case, this could consume so much resource that the caller in turn fails - an upstream-cascading failure.
   
  
 Callers thus need a way to detect, and react, when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  A circuit breaker detects the level of faults in calls placed through it, and prevents calls when a configurable fault threshold is exceeded.
 
-When faults exceed the threshold, the circuit breaks (opens).  While open, calls placed through the circuit, instead of being actioned, fail fast, throwing an exception immediately. (The call is not attempted at all.)  This both protects a significantly faulting downstream system from extra load, and allows the upstream system to avoid placing calls which are unlikely to succeed.  Failing fast to the caller in this scenario usually also promotes a better user experience.     
+When faults exceed the threshold, the circuit breaks (opens).  While open, calls placed through the circuit, instead of being actioned, fail fast, throwing an exception immediately. (The call is not attempted at all.)  This both protects a significantly faulting downstream system from extra load, and allows the upstream system to avoid placing calls which are unlikely to succeed.  Failing fast in this scenario usually also promotes a better user experience.     
 
 After a configured period, the circuit moves to a half-open state, where the next call will be treated as a trial to determine the downstream system's health.  On the basis of this trial call, the breaker decides whether to close the circuit (resume normal operation) or break again.
 
 The analogy is with a circuit-breaker in electrical wiring: significant faults will 'trip' the circuit, protecting systems governed by the circuit.  
 
-## Promoting resilience through a proactive, stability-oriented strategy
+## Promoting resilience through a proactive, stability-oriented outlook
 
-Retry and circuit-breaker are primary strategies for making systems resilient to transient faults, but both are **reactive** in the sense that they react once the failure response to a call has been received.   
+Retry and circuit-breaker are primary strategies for resilience to transient faults, but both are **reactive** in the sense that they react once the failure response to a call has been received.   
 
-What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay in itself could be the cause of problems?  For high-throughput systems, these can be additional issues to consider.  In a high-throughput system, many calls can be put through to a recently-failed system before the first timeout is received.  For example, with 50 calls/second to a downstream system on which a 10-second timeout is imposed, 500 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
+What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay - waiting to react - could itself be the cause of problems?  These can be additional issues to consider.  Consider that in a high-throughput system, many calls can be put through to a recently-failed system before the first timeout is received.  For example, with 50 calls/second to a downstream system on which a 10-second timeout is imposed, 500 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
 
-**Timeout**, **Bulkhead** (facilitating **load segregation and shedding**) and **Caching** offer **preemptive** and **proactive** strategies which increase resilience for such high-throughput systems by explicitly managing load to promote stability.
+**Timeout**, **Bulkhead** (facilitating **load segregation and shedding**) and **Caching** offer **preemptive** and **proactive** strategies which increase resilience for high-throughput systems by explicitly managing load to promote stability.
 
 ### Timeout
 
-[Timeout](https://github.com/App-vNext/Polly/wiki/Timeout) allows callers to walk away from a pending call.  This primary benefit improves resilience (and user experience) by freeing callers when a response no longer seems likely.  However, as the above numerical examples show, timeouts (and choice of timeouts) can also have a significant influence on resource consumption in a high-throughput system.  
+[Timeout](https://github.com/App-vNext/Polly/wiki/Timeout) allows callers to walk away from a pending call.  This primary benefit improves resilience, and user experience, by freeing callers when a response no longer seems likely.  
 
-Ultimately, it is the blocking up of threads or connections, or the memory those pending calls consume, which is often the cause of further failure in a faulting scenario.  In a high-throughput system, consider how long you want to let your pending calls consume those resources.  
+As the numerical examples above also show, choice of timeouts can influence resource consumption in a faulting high-throughput system.  Given it is often the blocking up of threads or connections - or the memory those pending calls consume - which is the cause of further failure in a faulting scenario, consider how long you want to let your pending calls consume those resources.  
 
 ### Bulkhead
 
-Excessive load is a primary cause of system instability and failure.  Building resilience thus involves explicitly managing that load and pro-actively scaling to support it.  Excessive load can be due to genuine external demand (for example spikes in user traffic).  As previously described, though, excessive load can also be caused by faulting scenarios, where large numbers of calls back up and threaten resource starvation.   
+Excessive load is a primary cause of system instability and failure.  Building resilience thus involves explicitly managing that load and pro-actively scaling to support it.  
+
+Excessive load can either be due to genuine external demand (for example spikes in user traffic), or, as previously described, due to faulting scenarios, where large numbers of calls back up and threaten resource starvation.   
 
 [Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead) strategies promote stability by directly managing load and thus resource consumption.  The Polly Bulkhead is a simple parallelism throttle: it limits parallelism of calls placed through it, with the option to queue and/or reject excess calls.
 
 #### Bulkhead as isolation
 
-A **bulkhead** is a section of a ship which can be sealed off from others, such that if the ship is holed in one place, that bulkhead section can be sealed, other sections will not flood, and the whole ship will not sink.  Similarly, placing a bulkhead policy - a parallelism limit - around one stream of calls, limits the resource that stream of calls can consume, such that if that stream faults, it cannot consume all resources in the host and bring down the whole host.
+A **bulkhead** is a section of a ship which can be sealed off from others, such that if the ship is holed in one place, that bulkhead section can be sealed, other sections will not flood, and the whole ship will not sink.  
+
+Similarly, placing a bulkhead policy - a parallelism limit - around one stream of calls, limits the resource that stream of calls can consume. If that stream faults, it cannot consume all resources in the host and bring down the whole host.
 
 #### Bulkhead as load segregation and relative resource allocation
 
-More than one Bulkhead policy can be used in the same process to achieve **load segregation** and **relative resource allocation**.  A good metaphor here is the check-out lanes of supermarkets or grocery stores: there are often separate lanes for "baskets only" (or "8 items or fewer"), as opposed to full shopping carts.  For example, two lanes might be allocated to "baskets only" while six are for full carts.   The segregation allows those with baskets-only always to check-out quickly; never to have to wait behind an excess of full shopping carts.  Using multiple bulkhead policies to separate operations can provide similar benefits, both in terms of relative resource allocation for different streams of calls; and in guaranteeing one kind of call cannot wholly prevent another proceeding.
+More than one Bulkhead policy can also be used in the same process to achieve **load segregation** and **relative resource allocation**.  
 
-More than one kind of operation can also share the same bulkhead. Airline check-in typically offers different kinds of check-in desk, but one kind of desk (one bulkhead) might cater for multiple classes of customer (economy, and bronze card holders), while another for others (first class, silver and gold card holders).  Similarly, multiple call streams may share a bulkhead.
+A good metaphor here is the check-out lanes of supermarkets or grocery stores: there are often separate lanes for "baskets only" (or "8 items or fewer"), as opposed to full shopping carts.  For example, two lanes might be allocated to "baskets only" while six are for full carts.   
+
+The segregation allows those with baskets-only always to check-out quickly; never to have to wait behind an excess of full shopping carts.  
+
+Using multiple bulkhead policies to separate operations provides similar benefits, both in terms of relative resource allocation for different call streams; and in guaranteeing one kind of call cannot wholly prevent another.
+
+More than one kind of operation can also share the same bulkhead. Airline check-in typically offers different kinds of check-in desk, but one kind of desk (one bulkhead) might cater for multiple classes of customer (economy and bronze card holders), another for others (first class, silver and gold tiers).  Similarly, multiple call streams may share a bulkhead.
 
 #### Bulkhead as load-shedding
 
-Bulkhead policies can also be used to **proactively shed load** (reject calls) beyond a certain limit.  Why actively reject calls, when the host might yet have more capacity to service them?  The answer is it depends [whether you prefer managed or unmanaged failure](http://bravenewgeek.com/take-it-to-the-limit-considerations-for-building-reliable-systems/).  Prescribing explicit limits (while setting those limits to make good utilisation of available resource) enables your systems to fail in predictable, testable ways.  Leaving systems unbounded doesn't mean there isn't a limit: it just means you don't know where that limit is; and your system is left liable to unpredictable, unexpected failure.
+Bulkhead policies can also be used to **proactively shed load** (reject calls) beyond a certain limit.  
 
-#### Bulkhead as a trigger for horizontal-scaling
+Why actively reject calls, when the host might yet have more capacity to service them?  The answer is it depends [whether you prefer managed or unmanaged failure](http://bravenewgeek.com/take-it-to-the-limit-considerations-for-building-reliable-systems/).  Prescribing explicit limits (while setting those limits to make good utilisation of available resource) enables your systems to fail in predictable, testable ways.  Leaving systems unbounded doesn't mean there isn't a limit: it just means you don't know where that limit is; and your system is instead liable to unpredictable, unexpected failure.
+
+#### Bulkhead as a trigger for scaling out
 
 While **load shedding** is a strong proactive resilience practice, pre-empting resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.
 
