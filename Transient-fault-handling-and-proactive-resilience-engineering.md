@@ -1,6 +1,8 @@
-Today's cloud-based, microservice-based or internet-of-things applications often depend on communicating with other systems across an [unreliable network](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).  Such systems can be unavailable or unreachable due to transient faults such as network problems, timeouts, subsystems being offline, under load, or otherwise non-responsive.  
+Today's cloud-based, microservice-based or internet-of-things applications often depend on communicating with other systems across an [unreliable network](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).  
 
-The [resilience policies offered by Polly](https://github.com/App-vNext/Polly#resilience-policies) provide a range of **reactive** and **proactive** strategies for dealing with transient faults and for promoting resilience and stability.  
+Such systems can be unavailable or unreachable due to transient faults such as network problems and timeouts, or subsystems being offline, under load pr otherwise non-responsive.  
+
+The [resilience policies offered by Polly](https://github.com/App-vNext/Polly#resilience-policies) provide a range of **reactive** strategies for dealing with transient faults and **proactive** strategies for promoting resilience and stability.  
 
 ## Handling transient faults with retry and circuit-breaker
 
