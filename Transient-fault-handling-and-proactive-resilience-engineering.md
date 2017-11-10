@@ -1,27 +1,29 @@
 Today's cloud-based, microservice-based or internet-of-things applications often depend on communicating with other systems across an [unreliable network](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).  
 
-Such systems can be unavailable or unreachable due to transient faults such as network problems and timeouts, or subsystems being offline, under load pr otherwise non-responsive.  
+Such systems can be unavailable or unreachable due to transient faults such as network problems and timeouts, or subsystems being offline, under load or otherwise non-responsive.  
 
 The [resilience policies offered by Polly](https://github.com/App-vNext/Polly#resilience-policies) provide a range of **reactive** strategies for dealing with transient faults and **proactive** strategies for promoting resilience and stability.  
 
 ## Handling transient faults with retry and circuit-breaker
 
-Transient faults are errors whose cause is expected to be some temporary condition such as temporary service unavailability or network connectivity issues.   
+Transient faults are errors whose cause is expected to be a temporary condition such as temporary service unavailability or network connectivity issues.   
 
 ### Retry
 
-[Retry](https://github.com/App-vNext/Polly/wiki/Retry) allows callers to retry operations in the expectation that many faults are transient ones which may self-correct: the operation may succeed if retried, possibly after a short delay.  
+[Retry](https://github.com/App-vNext/Polly/wiki/Retry) allows callers to retry operations in the expectation that many faults are transient and may self-correct: the operation may succeed if retried, possibly after a short delay.  
 
-[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct, and practices such as [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry#jitter) help schedule retries to prevent them becoming sources of further spikes in load.
+[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load.
 
 ### Circuit-Breaker
 
-While retrying plays for success, faults do arise where retries are not likely to succeed or may be counter-productive - for example, where a subsystem is completely offline, or may be struggling under load.  In such cases additional retries may be inappropriate, either because they have no chance of succeeding, or because they may just place additional load on the called system.  
+While retrying plays for success, faults do arise where retries are not likely to succeed or may be counter-productive - for example, where a subsystem is completely offline, or struggling under load.  In such cases additional retries may be inappropriate, either because they have no chance of succeeding, or because they may just place additional load on the called system.  
  
-A further ramification is that a caller which is unable to detect that a downstream system is unavailable, may itself queue up large numbers of requests and retries which have no chance of succeeding.  Resources in the caller may become exhausted or excessively blocked waiting for replies which will never come; these could, in the worst case, consume so much resource that the caller in turn fails - causing an upstream-cascading failure.
+A further ramification is that a caller which is unable to detect that a downstream system is unavailable, may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked waiting for replies which never come.  In the worst case, this could consume so much resource that the caller in turn fails - in an upstream-cascading failure.
   
  
-Callers thus need a way to detect, and react, when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  A circuit breaker detects the level of faults in calls placed through it.  If faults exceed some threshold, the circuit breaks (opens).  While open, calls placed through the circuit, rather than being actioned, fail fast, throwing an exception immediately without attempting the call at all.  This both protects a significantly faulting downstream system from extra load, and allows the upstream system to avoid placing calls which are unlikely to succeed.  Failing fast to the caller usually promotes a better user experience, and as a side benefit, network traffic is reduced.     
+Callers thus need a way to detect, and react, when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  A circuit breaker detects the level of faults in calls placed through it, and prevents calls when a configurable fault threshold is exceeded.
+
+When faults exceed the threshold, the circuit breaks (opens).  While open, calls placed through the circuit, instead of being actioned, fail fast, throwing an exception immediately. (The call is not attempted at all.)  This both protects a significantly faulting downstream system from extra load, and allows the upstream system to avoid placing calls which are unlikely to succeed.  Failing fast to the caller in this scenario usually also promotes a better user experience.     
 
 After a configured period, the circuit moves to a half-open state, where the next call will be treated as a trial to determine the downstream system's health.  On the basis of this trial call, the breaker decides whether to close the circuit (resume normal operation) or break again.
 
