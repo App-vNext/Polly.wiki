@@ -16,13 +16,19 @@ Transient faults are errors whose cause is expected to be a temporary condition 
 
 ### Circuit-Breaker
 
+A circuit breaker detects the level of faults in calls placed through it, and prevents calls when a configurable fault threshold is exceeded.
+
 While retrying plays for success, faults do arise where retries are not likely to succeed or may be counter-productive - for example, where a subsystem is completely offline, or struggling under load.  
 
 In such cases additional retries may be inappropriate, either because they have no chance of succeeding, or because they may just place additional load on the called system.  
  
-A further ramification is that a caller unable to detect that a downstream system is unavailable, may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked, waiting for replies which never come.  In the worst case, this could consume so much resource that the caller in turn fails - an upstream-cascading failure.
+A further ramification is that if a caller is unable to detect that a downstream system is unavailable, it may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked, waiting for replies which will never come.  In the worst case, this could consume so much resource that the caller in turn fails - an upstream-cascading failure.
  
-Callers thus need a way to detect, and react, when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  A circuit breaker detects the level of faults in calls placed through it, and prevents calls when a configurable fault threshold is reached.
+Callers thus need a way to detect - and react - when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  
+
+#### How does circuit-breaker work?
+
+A circuit breaker detects the level of faults in calls placed through it, and prevents calls when a configurable fault threshold is reached.
 
 When faults exceed the threshold, the circuit breaks (opens).  While open, calls placed through the circuit, instead of being actioned, fail fast, throwing an exception immediately. (The call is not attempted at all.)  This both protects a significantly faulting downstream system from extra load, and allows the upstream system to avoid placing calls which are unlikely to succeed.  Failing fast in this scenario usually also promotes a better user experience.     
 
@@ -34,9 +40,9 @@ The analogy is with a circuit-breaker in electrical wiring: significant faults w
 
 Retry and circuit-breaker are primary strategies for resilience to transient faults, but both are **reactive** in the sense that they react once the failure response to a call has been received.   
 
-What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay - waiting, waiting to react - could itself store up problems?  Can we be more pro-active?  Consider that in a high-throughput system, many calls can be put through to a recently-failed system before the first timeout is received.  For example, with 50 calls/second to a downstream system on which a 10-second timeout is imposed, 500 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
+What though if that response never comes - or is so delayed that we do not wish to continue waiting?  And what if that delay - waiting, waiting to react - could itself store up problems?  Can we be more pro-active in our approach to resource management and resilience?  Consider that in a high-throughput system, many calls can be put through to a recently-failed system before the first timeout is received.  For example, with 50 calls/second to a downstream system on which a 10-second timeout is imposed, 500 calls could be in flight in parallel (assuming no other limitations) before the first timeout is received.  A circuit-breaker will react to this scenario as soon as sufficient failures are received, but a resource bulge can certainly occur before then.
 
-While Retry and Circuit-Breaker are reactive, then, **Timeout**, **Bulkhead** and **Caching** offer **preemptive** and **proactive** strategies: they increase resilience for high-throughput systems by explicitly managing load for stability.
+While Retry and Circuit-Breaker are reactive, **Timeout**, **Bulkhead** and **Caching** policies offer **preemptive** and **proactive** strategies: they increase resilience for high-throughput systems by explicitly managing load for stability.
 
 ### Timeout
 
@@ -54,7 +60,7 @@ Excessive load can either be due to genuine external demand (for example spikes 
 
 #### Bulkhead as isolation
 
-A **bulkhead** is a section of a ship which can be sealed off from others, such that if the ship is holed in one place, that bulkhead section can be sealed, other sections will not flood, and the whole ship will not sink.  
+A **bulkhead** is a section of a ship which can be sealed off from others.  If the ship is holed in one place, that bulkhead section can be sealed, other sections will not flood, and the whole ship will not sink.  
 
 Similarly, placing a bulkhead policy - a parallelism limit - around one stream of calls, limits the resource that stream of calls can consume. If that stream faults, it cannot consume all resources in the host and thus bring down the whole host.
 
@@ -66,7 +72,7 @@ A good metaphor here is the check-out lanes of supermarkets or grocery stores: t
 
 The segregation allows those with baskets-only always to check-out quickly.  Without this, they could be starved of options, blocked waiting behind an excess of full shopping carts.  
 
-Using multiple bulkhead policies to separate operations provides similar benefits, both in terms of relative resource allocation for different call streams; and in guaranteeing one kind of call cannot wholly prevent (or excessively starve) another.
+Using multiple bulkhead policies to separate software operations provides similar benefits, both in terms of relative resource allocation for different call streams; and in guaranteeing one kind of call cannot wholly prevent (or excessively starve) another.
 
 #### Bulkhead as load-shedding
 
