@@ -17,7 +17,7 @@ Polly now defines a [`NoOpPolicy`](https://github.com/App-vNext/Polly/wiki/NoOp)
 
 An understandable desire after introducing Polly to a project, is to want to check the Polly policy does what it says on the tin.  If I configure `.Retry(3)` (maybe even with a nice exponential backoff), it would be nice to have an integration test checking it really works, right?
 
-No-one's going to stop you coding these tests, and it's a good exercise to satisfy yourself you understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v5.4, the Polly codebase has [around 1500 tests per nuget target](https://github.com/App-vNext/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
+No-one's going to stop you coding these tests, and it's a good exercise to satisfy yourself you understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v5.6, the Polly codebase has [around 1600 tests per nuget target](https://github.com/App-vNext/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
  
 ## [3] I want to unit-test that I've configured Polly policies to achieve my purpose
 
@@ -27,8 +27,6 @@ Slightly different from [2] above, this angle on testing aims to check you've _c
 
 In this testing approach, you typically stub or mock out the underlying systems called (for instance you might stub out a call to some endpoint to return `TimeoutException`), then check your configured policy does handle that.
 
-If taking this approach, a test-helper approach such as that in Polly's [`PolicyExtensions`](https://github.com/App-vNext/Polly/blob/master/src/Polly.SharedSpecs/Helpers/PolicyExtensions.cs) (and similar classes) can be useful, to provide convenient ways of stubbing raising specified exceptions from the underlying call.  
-
 ## [4] I want to unit-test how my code reacts to results or faults returned by the execution through Polly
 
 **TL;DR Mock your policies to return or throw particular outcomes, to test how your code responds.**
@@ -37,9 +35,9 @@ You may want to test how your code reacts to results or faults returned by an ex
 
 To do this, it can be helpful to mock your Polly policy to return particular results or throw particular outcomes on execution.  Dependency injection will facilitate replacing your usual production policy with a mock.
 
-From v5.2.0, Polly has [execution interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` which facilitate mocking.
+Polly has [execution interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` which facilitate mocking.
 
-From v5.4.0, `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
+`PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
 
 ### Questions?
 
