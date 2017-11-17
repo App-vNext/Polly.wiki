@@ -199,7 +199,11 @@ Returns the outer policy of the pair represented by this `PolicyWrap` instance.
 
 Returns the inner policy of the pair represented by this `PolicyWrap` instance. 
 
-## Thread safety and policy reuse
+## Methods
+
+`GetPolicies` (Polly v5.6+) Recursively iterates through this `PolicyWrap` instance returning policies in Outer-Inner order.
+
+## Thread safety and policy reuse 
 
 ### Thread safety
 
