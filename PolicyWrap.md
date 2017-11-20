@@ -201,7 +201,18 @@ Returns the inner policy of the pair represented by this `PolicyWrap` instance.
 
 ## Methods
 
-`GetPolicies` (Polly v5.6+) Recursively iterates through this `PolicyWrap` instance returning policies in Outer-Inner order.
+_All the below_ `GetPolicies()` _methods are available from Polly v5.6+._
+
+`IEnumerable<IsPolicy> GetPolicies()` returns all the policies configured in this `PolicyWrap` instance, in outer->inner order.
+
+`IEnumerable<TPolicy> GetPolicies<TPolicy>()` returns all policies of type `TPolicy` configured in this `PolicyWrap` instance, in outer->inner order.
+
+`IEnumerable<TPolicy> GetPolicies<TPolicy>(Func<TPolicy, bool>)` returns all policies of type `TPolicy` in this `PolicyWrap` instance matching the `filter`, in outer->inner order.
+
+`TPolicy GetPolicy<TPolicy>()` returns a single policy of type `TPolicy` configured in this `PolicyWrap` instance; or `null` if none match.
+
+`TPolicy GetPolicy<TPolicy>(Func<TPolicy, bool>)` returns a single of type `TPolicy` in this `PolicyWrap` instance matching the `filter`; or `null` if none match.
+
 
 ## Thread safety and policy reuse 
 
