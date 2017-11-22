@@ -137,6 +137,7 @@ RetryPolicy<HttpResponseMessage> retry            = ... // (generic)
 TimeoutPolicy timeout                             = ... // (non-generic)
   
 // Polly permits this, mixing non-generic and generic policies into a generic PolicyWrap
+// provided the instance syntax (as below) is used to create the PolicyWrap.
 PolicyWrap<HttpResponseMessage> combinedResilience = 
     fallback
     .WrapAsync(breaker)
