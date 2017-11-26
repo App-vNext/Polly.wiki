@@ -34,5 +34,5 @@ This prevents user code having to duplicate the logic to extract the inner excep
 
 If it is desired to retain the original `AggregateException` information (rather than substitute the matched inner exception) this can still be achieved, by handling the `AggregateException` directly: 
 
-    .Handle<AggregateException>(e => /* etc */)  
+    .Handle<AggregateException>(ae => /* etc */)  
 
