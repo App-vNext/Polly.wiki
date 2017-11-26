@@ -148,6 +148,8 @@ The roadmap is published for transparency and to solicit community input, but is
 
 # Features delivered from previous Roadmaps
 
+_November 2017_: numerous small enhancements including durations to wait in wait and retry, based on error response.
+
 _October 2017_: CachePolicy (thanks to [@seanfarrow](https://github.com/SeanFarrow) for much contribution to the thinking).
 
 _June 2017_: PolicyRegistry (thanks to [@ankitbko](https://github.com/ankitbko)); interfaces.
