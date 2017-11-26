@@ -76,6 +76,12 @@ Consider a given call path experiencing hundreds of calls per second where the u
 
 [Jitter](https://github.com/App-vNext/Polly/issues/245) is a decorrelation strategy which adds randomness to retry intervals to avoid these spikes and spread out load.
 
+## When the response specifies how long to wait before retrying
+
+Some systems specify how long to wait before retrying, as part of the fault response returned.  For example, Azure CosmosDB [sends a 429 response code (too many requests) with a `x-ms-retry-after-ms` header](https://docs.microsoft.com/en-us/azure/cosmos-db/performance-tips#429), indicating exactly how many milliseconds the caller should wait before retrying.  This is in turn expressed back to calling code by the Azure SDK by throwing a [DocumentClientException with a RetryAfter property](https://docs.microsoft.com/en-us/dotnet/api/microsoft.azure.documents.documentclientexception.retryafter?view=azure-dotnet#Microsoft_Azure_Documents_DocumentClientException_RetryAfter).  
+
+This can be handled by using the `WaitAndRetry/Forever/Async(...)` overloads with a `sleepDurationProvider` which takes the handled fault/exception as an input parameter. 
+
 ## Other uses for Retry 
 
 While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  Another common pattern is to maintain authorisation against a third-party system, where that authorisation periodically lapses.  
