@@ -100,11 +100,11 @@ This allows you to define a central cache policy that will use varying ttls in d
 
 ### Default cacheKeyStrategy (if omitted)
 
-If not specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
+If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
 
 `TResult result = await cache.ExecuteAsync(async () => await getFooAsync(), new Context("FooKey")); // "FooKey" is the cache key to use in this execution.`
 
-If `context.ExecutionKey` is not specified, caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
+If `context.ExecutionKey` is not specified (no `Context` is passed to the execution, or `context.ExecutionKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
 
 ### cacheKeyStrategy (optional)
 
