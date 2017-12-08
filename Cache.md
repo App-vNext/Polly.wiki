@@ -129,11 +129,11 @@ An optional `onCacheGet` delegate allows specific code to be executed (for examp
 
 ### onCacheMiss
 
-An optional `onCacheGet` delegate allows specific code to be executed (for example for logging), when a cache-miss occurs (a value is not found in the cache for the given key).
+An optional `onCacheMiss` delegate allows specific code to be executed (for example for logging), when a cache-miss occurs (a value is not found in the cache for the given key).
 
 ### onCachePut
 
-An optional `onCacheGet` delegate allows specific code to be executed (for example for logging), after a value has been put to the cache.
+An optional `onCachePut` delegate allows specific code to be executed (for example for logging), after a value has been put to the cache.
 
 ### onCacheError 
 
