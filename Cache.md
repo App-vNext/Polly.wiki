@@ -6,13 +6,23 @@ To provide results from cache where available.
 
 ## Premise: 'Some proportion of requests may be similar' 
 
-The Polly `CachePolicy` is an implementation of read-through cache, also known as the [cache-aside pattern](https://msdn.microsoft.com/en-us/library/dn589799.aspx).  Providing results from cache where possible reduces network traffic and overall call duration.  
+The Polly `CachePolicy` is an implementation of read-through cache, also known as the [cache-aside pattern](https://msdn.microsoft.com/en-us/library/dn589799.aspx).  Providing results from cache where possible reduces overall call duration and can reduce network traffic.  
 
-Retrieving a result from an in-memory cache can eliminate a downstream call entirely.  A distributed cache can be used to provide a shared cache across upstream nodes, to retrieve values from a nearer-by network resource than the underlying called system might be, or where cache requirements exceed in-memory storage.
+Retrieving a result from an in-memory cache can eliminate a downstream call entirely.  A distributed cache can be used to provide a shared cache across upstream nodes; to retrieve values from a nearer-by network resource than the underlying called system might be; or where caching requirements exceed in-memory storage.
 
-`CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation from a separate Nuget package.  For example, `Polly.Caching.MemoryCache` provides an in-memory cache implementation using the standard .NET Framework / .NET Core providers.
+## Working with CacheProviders
 
-New cache providers are easy to implement against the `ISyncCacheProvider` or `IAsyncCacheProvider` interfaces.
+Polly `CachePolicy` operates in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation.
+ 
+The following existing implementations are available via separate nuget packages: 
+
+| Nuget | Documentation<br/> and Github repo | Description | Supported targets|
+| :------------ | ------------- |:------------- |------------- |
+| [`Polly.Caching.MemoryCache`](nuget.org/packages/polly.caching.memorycache) | [Polly.Caching.Memorycache](https://github.com/App-vNext/Polly.Caching.MemoryCache) |An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+| [`Polly.Caching.IDistributedCache`](nuget.org/packages/polly.caching.idistributedcache) | [Polly.Caching.idistributedcache](https://github.com/App-vNext/Polly.Caching.IDistributedCache) | Supports any implementation of `Microsoft.Extensions.Caching.Distributed.IDistributedCache`, including the Redis implementation and SQL-server-based implementations that Microsoft provides | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+
+
+New cache providers are also [easy to implement against the `ISyncCacheProvider` or `IAsyncCacheProvider` interfaces](Implementing-new-cache-providers).
 
 ## Operation
 
@@ -62,13 +72,11 @@ CachePolicy cache = Policy
 
 `cacheProvider`: The underlying cache provider to use.  
 
-`CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation from a separate Nuget package.  
-
-For example, `Polly.Caching.MemoryCache` provides an in-memory cache implementation using the standard .NET Framework / .NET Core providers.  These are in a separate nuget package because the target frameworks supported by cache providers are generally more restrictive than the targets of the core Polly package.
+`CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation: existing providers are available via Nuget (see above) or you may implement your own.
 
 The same `cacheProvider` and `CachePolicy` instance may be used across multiple call sites.
 
-###  ttl
+### ttl
 
 `TimeSpan ttl`: Time-to-live (ttl) for the cache item, as a relative, non-sliding duration from the moment the item is put in the cache.  
 
@@ -184,79 +192,8 @@ When reusing policies, use differing `ExecutionKey` to specify cache key (if `De
 
 ## Cache providers
 
-### ISyncCacheProvider
-
-The `ISyncCacheProvider` interface required to implement new providers is very simple:
-
-    public interface ISyncCacheProvider
-    {
-        object Get(String key);
-        void Put(string key, object value, Ttl ttl);
-    }
-
-    public interface ISyncCacheProvider<TResult>
-    {
-        TResult Get(String key);
-        void Put(string key, TResult value, Ttl ttl);
-    }
-
-If the cache provider can cache objects of any type, implement the non-generic `ISyncCacheProvider`.  This provider will be able to be used in generic `CachePolicy<TResult>` instances, and also in non-generic `CachePolicy` instances on which executions with the generic `.Execute<TResult>()` method overload are made.
-
-If the cache provider can only cache objects of a particular type (for example, some cache providers typically cache all items as strings), implement just the generic interface `ISyncCacheProvider<string>`.  
-
-### IAsyncCacheProvider
-
-The `IAsyncCacheProvider` interface is similarly straightforward to implement:
-
-    public interface IAsyncCacheProvider
-    {
-        Task<object> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
-
-    public interface IAsyncCacheProvider<TResult>
-    {
-        Task<TResult> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
-
-The same comments regarding generic and non-generic versions as for `ISyncCacheProvider` apply.
-
-Any `await` calls in the implementation should be decorated `.ConfigureAwait(continueOnCapturedContext)`.
+See [Implementing new cache providers](Implementing-new-cache-providers)
 
 ## Creating and using serializers
 
-Polly provides an interface `ICacheItemSerializer<TResult, TSerialized>` which again is very simple to implement:
-
-    public interface ICacheItemSerializer<TResult, TSerialized>
-    {
-        TSerialized Serialize(TResult objectToSerialize);
-        TResult Deserialize(TSerialized objectToDeserialize);
-    }
-
-An `ICacheItemSerializer<TResult, TSerialized>` allows you to serialize items for placing in the cache, and deserialize again on retrieving from cache.  
-
-Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize to store more complex types.  For example, for Redis you might implement:
-
-    RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
-
-The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
-   
-    JsonSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
-    {
-        string Serialize(TResult objectToSerialize);
-        TResult Deserialize(string objectToDeserialize);
-    }
-
-An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`, then allows you to bridge from the native `TResult` of the execution to the serialized `TSerialized` type.
-
-`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>()` returns an `ISyncCacheProvider<TResult>` (which is expected by the configuration syntax for `CachePolicy<TResult>`), allowing you to bridge as follows:
-
-    ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
-    ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
-
-    CachePolicy<TResult> cache = Policy.Cache<TResult>(
-        redisCacheProvider.WithSerializer<TResult, string>(jsonSerializer), 
-        TimeSpan.FromMinutes(5));
-
-The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  Redis, for example, can also store any kind of `byte[]` array as a Redis 'string'.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
+See [Implementing cache serializers](Implementing-cache-serializers)
