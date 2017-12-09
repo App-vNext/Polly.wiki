@@ -16,10 +16,10 @@ Polly `CachePolicy` operates in conjunction with an `ISyncCacheProvider` or `IAs
  
 The following existing implementations are available via separate nuget packages: 
 
-| Nuget | Documentation<br/> and Github repo | Description | Supported targets|
-| :------------ | ------------- |:------------- |------------- |
-| [`Polly.Caching.MemoryCache`](nuget.org/packages/polly.caching.memorycache) | [Polly.Caching.Memorycache](https://github.com/App-vNext/Polly.Caching.MemoryCache) |An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
-| [`Polly.Caching.IDistributedCache`](nuget.org/packages/polly.caching.idistributedcache) | [Polly.Caching.idistributedcache](https://github.com/App-vNext/Polly.Caching.IDistributedCache) | Supports any implementation of `Microsoft.Extensions.Caching.Distributed.IDistributedCache`, including the Redis implementation and SQL-server-based implementations that Microsoft provides | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+| Package  | Description | Supported targets|
+| :------------ |:------------- |------------- |
+| `Polly.Caching.MemoryCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.memorycache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.MemoryCache))</sub>|An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+|`Polly.Caching.IDistributedCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.idistributedcache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.IDistributedCache))</sub> | Supports any implementation of `Microsoft.Extensions.Caching.Distributed.IDistributedCache`, including the Redis implementation and SQL-server-based implementations that Microsoft provides | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 
 
 New cache providers are also [easy to implement against the `ISyncCacheProvider` or `IAsyncCacheProvider` interfaces](Implementing-new-cache-providers).
