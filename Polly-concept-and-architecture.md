@@ -63,15 +63,15 @@ Abstract base classes `Policy<TResult>` and `Policy` provide functionality commo
 + `ExecuteAsync(...)`
 + `ExecuteAndCaptureAsync(...)`
 
-Other functionality provided by the base classes includes managing [execution content, and policy keys](https://github.com/App-vNext/Polly/wiki/Keys-and-Context-Data).
+Other functionality provided by the base classes includes managing [execution content, and policy keys](Keys-and-Context-Data).
 
 ### Generic and non-generic, separate class hierarchies
 
-The generic, strongly-typed form `Policy<TResult>` provides compile-time type-binding for [rich operations involving `TResult`](https://github.com/App-vNext/Polly/wiki/Non-generic-and-generic-policies#features-that-drive-the-transition-to-policytresult).  The non-generic form `Policy` offers [flexibility for simpler operations](https://github.com/App-vNext/Polly/wiki/Non-generic-and-generic-policies#non-generic-policies-policy).  `Policy<TResult>` necessarily [does not extend](https://github.com/App-vNext/Polly/wiki/Non-generic-and-generic-policies#policytresult-does-not-extend-policy) `Policy`.  
+The generic, strongly-typed form `Policy<TResult>` provides compile-time type-binding for [rich operations involving `TResult`](Non-generic-and-generic-policies#features-that-drive-the-transition-to-policytresult).  The non-generic form `Policy` offers [flexibility for simpler operations](Non-generic-and-generic-policies#non-generic-policies-policy).  `Policy<TResult>` necessarily [does not extend](Non-generic-and-generic-policies#policytresult-does-not-extend-policy) `Policy`.  
 
 ### Interfaces
 
-[Policy-type interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces#the-policy-type-interfaces) identify specific policy types, and any properties and methods they expose. 
+[Policy-type interfaces](Polly-and-interfaces#the-policy-type-interfaces) identify specific policy types, and any properties and methods they expose. 
 
 ### Class, base-class and interface relationships
 
@@ -105,7 +105,7 @@ Some policies expose methods allowing you to affect the state of the policy: for
 
 #### Reactive policies
 
-[Reactive policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#handling-transient-faults-with-retry-and-circuit-breaker) react to specific exceptions or return result values.  
+[Reactive policies](Transient-fault-handling-and-proactive-resilience-engineering#handling-transient-faults-with-retry-and-circuit-breaker) react to specific exceptions or return result values.  
 
 The [Handle syntax](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Policy.HandleSyntax.cs) and [Or syntax](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/PolicyBuilder.OrSyntax.cs) define which exceptions or results the policy will handle, and result in a [PolicyBuilder](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/PolicyBuilder.cs) instance.  
 
@@ -113,7 +113,7 @@ The syntax overloads for reactive policies such as retry are thus [extension met
 
 #### Preemptive and proactive policies
 
-[Preemptive or proactive policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#promoting-resilience-through-a-proactive-stability-oriented-strategy) do not respond to specific faults, and thus their syntax overloads are [directly on `Policy`](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Timeout/TimeoutSyntax.cs#L8).   
+[Preemptive or proactive policies](Transient-fault-handling-and-proactive-resilience-engineering#promoting-resilience-through-a-proactive-stability-oriented-strategy) do not respond to specific faults, and thus their syntax overloads are [directly on `Policy`](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Timeout/TimeoutSyntax.cs#L8).   
 
 ### Execution context
 

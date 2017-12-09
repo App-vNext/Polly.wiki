@@ -1,5 +1,5 @@
 
-Policy keys and context data are intended to provide supplementary information that can be used to track policy activity and events, in logging and metrics.  (See the [Roadmap](https://github.com/App-vNext/Polly/wiki/Polly-Roadmap#emit-events-andor-statistics) for metrics proposals.) 
+Policy keys and context data are intended to provide supplementary information that can be used to track policy activity and events, in logging and metrics.  (See the [Roadmap](Polly-Roadmap#emit-events-andor-statistics) for metrics proposals.) 
 
 Every single call through a Polly policy carries an instance of `Context` with it: this carries the values of the keys, for each call.  
   
@@ -35,7 +35,7 @@ _Considering renaming this_ `CallSiteKey` _or_ `UsageKey`.  _Perhaps a clearer r
 
 | Key type | ExecutionKey |
 | --- | --- |
-| Description / Purpose | A unique key for each _call site usage_ of a policy.  (A single policy instance may be re-used in multiple code locations (see [wiki](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns))). |
+| Description / Purpose | A unique key for each _call site usage_ of a policy.  (A single policy instance may be re-used in multiple code locations (see [wiki](Some-policy-patterns))). |
 | Primary use | Used by `CachePolicy` as the cache key for the given execution |
 | Additional use | Include in emitted events/stats/logging, to indicate _where_ policy in use |
 | Default if not set | null |

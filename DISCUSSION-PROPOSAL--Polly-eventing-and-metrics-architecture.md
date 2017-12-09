@@ -256,7 +256,7 @@ This means that there will be no such thing as a one-size-fits-all Polly dashboa
   - eg for retry, average number of tries needed; 
   - for circuit-breaker, percentage of time circuit open/closed in recent window, etc.  
 
-An additional possibility would be to develop a standard set of `PolicyWrap` metrics which work across a semi-standard  `PolicyWrap` including (optionally) (up to 1 of) each main `Policy` type, in a specific sequence, likely: `Fallback` -> `Cache` -> `Retry` -> `CircuitBreaker` -> `Bulkhead` -> `Timeout` (this sequence corresponds to the [PolicyWrap wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap#ordering-the-available-policy-types-in-a-wrap)).  This would also offer a prototype which others could adapt from if they have bespoke `PolicyWrap`s featuring policy types in different sequence or number. 
+An additional possibility would be to develop a standard set of `PolicyWrap` metrics which work across a semi-standard  `PolicyWrap` including (optionally) (up to 1 of) each main `Policy` type, in a specific sequence, likely: `Fallback` -> `Cache` -> `Retry` -> `CircuitBreaker` -> `Bulkhead` -> `Timeout` (this sequence corresponds to the [PolicyWrap wiki](PolicyWrap#ordering-the-available-policy-types-in-a-wrap)).  This would also offer a prototype which others could adapt from if they have bespoke `PolicyWrap`s featuring policy types in different sequence or number. 
 
 ## 4.2 `PolicyWrap`, subscribing and de-duplication
 

@@ -16,7 +16,7 @@ A common use is to stub out Polly in unit tests (to test a system-under-test wit
 NoOpPolicy noOp = Policy.NoOp();
 ```
 
-_Syntax examples above are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution) for more details._
+_Syntax examples above are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution) for more details._
 
 ## Operation
 

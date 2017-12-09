@@ -4,7 +4,7 @@
 
 Policy v5.2.0 introduces interfaces.
 
-Polly's interfaces are intended to support [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) and to group Policy functionality by the [interface segregation principle](https://en.wikipedia.org/wiki/Interface_segregation_principle).  Polly's interfaces are not intended for coding your own policy implementations against.
+Polly's interfaces are intended to support [`PolicyRegistry`](PolicyRegistry) and to group Policy functionality by the [interface segregation principle](https://en.wikipedia.org/wiki/Interface_segregation_principle).  Polly's interfaces are not intended for coding your own policy implementations against.
 
 ## Execution interfaces and policy-type interfaces
 
@@ -61,7 +61,7 @@ This can be used, for instance, to establish custom monitoring of the state of a
 
 ## `IsPolicy` interface
 
-The `IsPolicy` interface is an empty marker interface simply denoting that the item is a Polly policy of some kind.  It is used by [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) to hold all kinds of Policy.
+The `IsPolicy` interface is an empty marker interface simply denoting that the item is a Polly policy of some kind.  It is used by [`PolicyRegistry`](PolicyRegistry) to hold all kinds of Policy.
 
 ## Implementing your own policies
 
@@ -71,5 +71,5 @@ It is _not intended_ that the interfaces are used to implement new, custom polic
 
 Away from the main policies, Polly also enables pluggability by defining interfaces for major extension points.  For example:
 
-+ [`IPolicyRegistry<in TKey]`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry), for implementing your own policy registry
-+ [`ISyncCacheProvider`](https://github.com/App-vNext/Polly/wiki/Cache#isynccacheprovider), [`IAsyncCacheProvider`](https://github.com/App-vNext/Polly/wiki/Cache#iasynccacheprovider) and [`ICacheItemSerializer<TResult, TSerialized>`](https://github.com/App-vNext/Polly/wiki/Cache#creating-and-using-serializers), for pluggable cache providers and serializers. 
++ [`IPolicyRegistry<in TKey]`](PolicyRegistry), for implementing your own policy registry
++ [`ISyncCacheProvider`](Cache#isynccacheprovider), [`IAsyncCacheProvider`](Cache#iasynccacheprovider) and [`ICacheItemSerializer<TResult, TSerialized>`](Cache#creating-and-using-serializers), for pluggable cache providers and serializers. 

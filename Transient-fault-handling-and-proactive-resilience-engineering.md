@@ -10,9 +10,9 @@ Transient faults are errors whose cause is expected to be a temporary condition 
 
 ### Retry
 
-[Retry](https://github.com/App-vNext/Polly/wiki/Retry) allows callers to retry operations in the expectation that many faults are transient and may self-correct: the operation may succeed if retried, possibly after a short delay.  
+[Retry](Retry) allows callers to retry operations in the expectation that many faults are transient and may self-correct: the operation may succeed if retried, possibly after a short delay.  
 
-[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load or spikes.
+[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](Retry#exponential-backoff) and [jitter](Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load or spikes.
 
 ### Circuit-Breaker
 
@@ -24,7 +24,7 @@ In such cases additional retries may be inappropriate, either because they have 
  
 A further ramification is that if a caller is unable to detect that a downstream system is unavailable, it may itself queue up large numbers of pending requests and retries.  Resources in the caller may then become exhausted or excessively blocked, waiting for replies which will never come.  In the worst case, this could consume so much resource that the caller in turn fails - an upstream-cascading failure.
  
-Callers thus need a way to detect - and react - when a downstream system's faulting is _not_ transient.  [Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker) presents a strategy for this.  
+Callers thus need a way to detect - and react - when a downstream system's faulting is _not_ transient.  [Circuit Breaker](Circuit-Breaker) presents a strategy for this.  
 
 #### How does circuit-breaker work?
 
@@ -46,7 +46,7 @@ While Retry and Circuit-Breaker are reactive, **Timeout**, **Bulkhead** and **Ca
 
 ### Timeout
 
-[Timeout](https://github.com/App-vNext/Polly/wiki/Timeout) allows callers to walk away from a pending call.  This primary benefit improves resilience, and user experience, by freeing callers when a response no longer seems likely.  
+[Timeout](Timeout) allows callers to walk away from a pending call.  This primary benefit improves resilience, and user experience, by freeing callers when a response no longer seems likely.  
 
 Additionally, as the numerical examples show, choice of timeouts can influence resource consumption in a faulting, high-throughput system.  Given it is often the blocking up of threads or connections - and the memory those pending calls consume - which causes further failure, consider how long you want to let your pending calls consume those resources.  
 
@@ -56,7 +56,7 @@ Excessive load is a primary cause of system instability and failure.  Building r
 
 Excessive load can either be due to genuine external demand (for example spikes in user traffic), or, as previously described, due to faulting scenarios, where large numbers of calls back up.   
 
-[Bulkhead](https://github.com/App-vNext/Polly/wiki/Bulkhead) strategies promote stability by directly managing load and thus resource consumption.  The Polly Bulkhead is a simple parallelism throttle: it limits parallelism of calls placed through it, with the option to queue and/or reject excess calls.
+[Bulkhead](Bulkhead) strategies promote stability by directly managing load and thus resource consumption.  The Polly Bulkhead is a simple parallelism throttle: it limits parallelism of calls placed through it, with the option to queue and/or reject excess calls.
 
 #### Bulkhead as isolation
 
@@ -88,10 +88,10 @@ To round up the different aspects of bulkhead with the airline departures hall m
 
 ### Cache
 
-Anything that reduces network traffic and overall call duration increases resilience and improves user experience.  [Caching](https://github.com/App-vNext/Polly/wiki/Cache) provides the ability to not place calls at all - or obtain answers from a nearer-by network resource - if you may know the answer already.  
+Anything that reduces network traffic and overall call duration increases resilience and improves user experience.  [Caching](Cache) provides the ability to not place calls at all - or obtain answers from a nearer-by network resource - if you may know the answer already.  
 
-Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy supports multiple caches in the same call, using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy supports multiple caches in the same call, using [PolicyWrap](PolicyWrap).
 
 ### Fallback
 
-However well resilience-engineered your system, failures will happen.  [Fallback](https://github.com/App-vNext/Polly/wiki/Fallback) means defining what you will do when that happens: plan for failure, rather than leave it to have unpredictable effects on your system.
+However well resilience-engineered your system, failures will happen.  [Fallback](Fallback) means defining what you will do when that happens: plan for failure, rather than leave it to have unpredictable effects on your system.

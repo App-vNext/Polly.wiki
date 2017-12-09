@@ -14,7 +14,7 @@ _may be under active development, may be found in an upcoming release_
 
 **In dev now for v6.x**
 
-_New fuller proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](https://github.com/App-vNext/Polly/wiki/DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
+_New fuller proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
 
 _Slack channel:_ [Metrics slack channel](https://pollytalk.slack.com/messages/C75LUUM4L)
 
@@ -57,7 +57,7 @@ _awaiting/seeking development resource, or evaluating importance_
 
 A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
 
-Compare [`BulkheadPolicy`](https://github.com/App-vNext/Polly/wiki/Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
+Compare [`BulkheadPolicy`](Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
 
 _Note_: A rate-limiting design of the [RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/) kind, which 'holds back' already-executing hot `Task`s or threads until it is their time/turn to proceed, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in scenarios where fresh requests consistently outstrip the permitted rate.  Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).  
 
@@ -76,7 +76,7 @@ Discussion in our Slack channel [around here](https://pollytalk.slack.com/archiv
 
 A common resilience strategy is to have failover among a series of possible endpoints or systems to try, for a particular operation.  
 
-The existing [`FallbackPolicy`](https://github.com/App-vNext/Polly/wiki/Fallback) provides a single fallback for a failed execution.  A `FailoverPolicy` would go further and automate the process of automatic failover among sources in a round-robin fashion: execute against system `A`; if that fails, execute against `B`; if that fails, execute against `C` etc (eventually wrapping back to `A`).
+The existing [`FallbackPolicy`](Fallback) provides a single fallback for a failed execution.  A `FailoverPolicy` would go further and automate the process of automatic failover among sources in a round-robin fashion: execute against system `A`; if that fails, execute against `B`; if that fails, execute against `C` etc (eventually wrapping back to `A`).
 
 ```csharp
 // Possible syntax:
@@ -124,7 +124,7 @@ _Not currently under consideration, because of the degree of change involved to 
 
 ## Default resilience strategy
 
-Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
+Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
 
 Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this.
 
@@ -134,7 +134,7 @@ _Inactive: Since the introduction of `PolicyWrap`, no user has been expressed de
 
 Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
-_Implementation consideration_: Configuration from config file could re-use (if introduced elsewhere) a parameter-object which grouped all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](https://github.com/App-vNext/Polly/wiki/PolicyRegistry).
+_Implementation consideration_: Configuration from config file could re-use (if introduced elsewhere) a parameter-object which grouped all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](PolicyRegistry).
 
 # Getting involved!
 

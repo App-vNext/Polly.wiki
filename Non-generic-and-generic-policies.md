@@ -146,13 +146,13 @@ PolicyWrap<HttpResponseMessage> combinedResilience =
     
 ```
 
-For further information on combining policies, see the [PolicyWrap wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap).  
+For further information on combining policies, see the [PolicyWrap wiki](PolicyWrap).  
 
 ## `Policy<TResult>` does not extend `Policy`
 
 `Policy<TResult>` necessarily does not extend non-generic `Policy`.  The whole raison-d'etre of `Policy<TResult>` is to restrict executions to delegates returning a single `TResult` type. `Policy` allows executions returning `void`, and multiple `TResult` types for a simpler feature set.
 
-Instead, Polly's [interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces) group what is common to non-generic and generic policies of the same policy type.  For example:
+Instead, Polly's [interfaces](Polly-and-interfaces) group what is common to non-generic and generic policies of the same policy type.  For example:
 
  - [`ICircuitBreakerPolicy`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L8-L30) groups what is common to non-generic and generic circuit breakers.  
   - [`ICircuitBreakerPolicy<TResult>`](https://github.com/App-vNext/Polly/blob/41a7677c12a9d4c055e8a047faa6acbfe73fe5de/src/Polly.Shared/CircuitBreaker/ICircuitBreakerPolicy.cs#L35-L42) adds what is specific to the generic `TResult` form

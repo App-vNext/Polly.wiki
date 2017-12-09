@@ -51,7 +51,7 @@ For example, for `Policy.Wrap(fallback, waitAndRetry, breaker)`:
 
 ## Syntax and examples
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution) for more details._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution) for more details._
 
 ### Static syntax
 
@@ -127,7 +127,7 @@ fallback<int>(...).Execute(() => breaker<string>(...).Execute(() => retry<Foo>(.
 ```
 just as Linq and Rx do not let you do this.  
 
-You can however [mix non-generic and generic policies in the same `PolicyWrap<TResult>`](https://github.com/App-vNext/Polly/wiki/Non-generic-and-generic-policies#mixing-non-generic-and-generic-in-a-policywraptresult), provided all the generic policies are for the same `TResult` type and provided the instance configuration syntax is used.
+You can however [mix non-generic and generic policies in the same `PolicyWrap<TResult>`](Non-generic-and-generic-policies#mixing-non-generic-and-generic-in-a-policywraptresult), provided all the generic policies are for the same `TResult` type and provided the instance configuration syntax is used.
 
 ## Usage recommendations
 

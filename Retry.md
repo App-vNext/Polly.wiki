@@ -12,7 +12,7 @@ The above example will create a retry policy which will retry up to three times,
 
 _For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see https://github.com/App-vNext/Polly#retry._
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution)._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution)._
 
 ## How Polly Retry works
 
@@ -94,7 +94,7 @@ var authorisationEnsuringPolicy = Policy
 authorisationEnsuringPolicy.Execute(() => DoSomethingThatRequiresAuthorization());
 ```
 
-If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](PolicyWrap).
 
 ## Thread-safety
 

@@ -1,8 +1,8 @@
 # Circuit Breaker
 
-_This page describes the operation of the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker)._
+_This page describes the operation of the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](Advanced-Circuit-Breaker)._
 
-_For_ rationale - _why use a circuit breaker? - see the general discussion of [transient fault handling](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling%3A-why-Retry-and-Circuit-Breaker%3F)._
+_For_ rationale - _why use a circuit breaker? - see the general discussion of [transient fault handling](Transient-fault-handling%3A-why-Retry-and-Circuit-Breaker%3F)._
 
 ## Syntax
 
@@ -19,7 +19,7 @@ The above example will create a circuit-breaker which would break after two cons
 
 _For full circuit-breaker syntax and overloads, see https://github.com/App-vNext/Polly#circuit-breaker._
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation - see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](https://github.com/App-vNext/Polly/wiki/Asynchronous-action-execution)._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation - see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution)._
 
 ## How the Polly CircuitBreaker works 
 
@@ -36,7 +36,7 @@ The circuit initially starts closed.  When the circuit is closed:
 + The circuit-breaker executes actions placed through it, measuring the faults and successes of those actions.
 + If the faults exceed a certain threshold, the circuit will break (open).  
    - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
-   - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](https://github.com/App-vNext/Polly/wiki/Advanced-Circuit-Breaker).
+   - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](Advanced-Circuit-Breaker).
 + For the action causing the circuit to trip, the original exception is rethrown, but the circuit state transitions to:
 
 #### Open
@@ -74,13 +74,13 @@ A circuit-breaker exists as a _measuring-and-breaking_ device: to _measure_ hand
 + A circuit-breaker does not orchestrate retries.  
 + A circuit-breaker does not (unlike retry) absorb exceptions.  All exceptions thrown by actions executed through the policy (both exceptions handled by the policy and not) are intentionally rethrown.  Exceptions handled by the policy update metrics governing circuit state; exceptions not handled by the policy do not.
 
-For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+For a powerful combination, consider using a circuit-breaker nested within a retry policy (or vice versa), using [PolicyWrap](PolicyWrap).
 
 ### Scoping `CircuitBreaker` instances
 
 An instance of `CircuitBreakerPolicy` maintains internal state to track failures across multiple calls through the policy: you must re-use the same `CircuitBreakerPolicy` instance for each execution through a call site, not create a fresh instance on each traversal of the code.
 
-You may, further, share the same `CircuitBreakerPolicy` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](https://github.com/App-vNext/Polly/wiki/Some-policy-patterns#re-using-circuit-breaker-instances). 
+You may, further, share the same `CircuitBreakerPolicy` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](Some-policy-patterns#re-using-circuit-breaker-instances). 
 
 ### Thread-safety and locking
 
