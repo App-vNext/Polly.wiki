@@ -168,7 +168,7 @@ No exceptions due to caching operations are thrown. If the underlying `cacheProv
 
 ### Placement of cache policy within `PolicyWrap`
 
-See [guidance on ordering the available policy types in a wrap](https://github.com/App-vNext/Polly/wiki/PolicyWrap#ordering-the-available-policy-types-in-a-wrap).  `CachePolicy` should be usually be placed outermost in a `PolicyWrap`, with only `FallbackPolicy` outside.
+See [guidance on ordering the available policy types in a wrap](PolicyWrap#ordering-the-available-policy-types-in-a-wrap).  `CachePolicy` should be usually be placed outermost in a `PolicyWrap`, with only `FallbackPolicy` outside.
 
 ### `void` executions
 
