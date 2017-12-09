@@ -15,6 +15,8 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[Timeout]]
 1. [[Bulkhead]]
 1. [[Cache]]
+   - [[Implementing new cache providers]]
+   - [[Implementing cache serializers]]
 1. [[Fallback]]
 1. [[PolicyWrap]]
 1. [[NoOp]]
