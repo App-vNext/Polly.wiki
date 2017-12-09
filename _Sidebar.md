@@ -12,6 +12,8 @@
 1. [[Timeout]]
 1. [[Bulkhead]]
 1. [[Cache]]
+   - [[Implementing-new-cache-providers]]
+   - [[Implementing-cache-serializers]]
 1. [[Fallback]]
 1. [[PolicyWrap]]
 1. [[NoOp]]
