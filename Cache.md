@@ -104,7 +104,8 @@ For example, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should 
 
 This allows you to define a central cache policy that will use varying ttls in different call sites, by placing the desired ttl on Polly's execution context.  For example:
 
-`context[ContextualTtl.TimeSpanKey] = new Ttl(TimeSpan.FromMinutes(5), slidingExpiration: true);`
+`context[ContextualTtl.TimeSpanKey] = TimeSpan.FromMinutes(5);`
+`context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, false is assumed`
 
 ### Default cacheKeyStrategy (if omitted)
 
