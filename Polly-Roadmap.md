@@ -41,8 +41,6 @@ _prototyping started, discussion transitioning to development_
 
 _next after high-priority items_
 
-Below items not in priority order - priority feedback welcome.
-
 ## Introduce configuration-provider interfaces and/or POCOs
 
 Introduce configuration-provider interfaces such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).
@@ -51,28 +49,31 @@ Introduce configuration-provider interfaces such as [discussed here](https://git
 
 Configuration-provider interfaces would also enable dynamic reconfiguration during running, eg of circuit-breaker thresholds, timeouts etc.  This would make for easier in-production tweaking of systems for stability/optimum operation, especially once metrics/dashboarding expose real-time operation.
 
+## Refresh syntax to reduce the number of overloads
+
+The number of overloads available to configure policies and execute actions can cause confusion.  A possible mitigation could be extending the fluent syntax to step 2, policy configuration, eg:
+
+```csharp
+// Syntax under consideration
+Policy
+  .Handle<HttpException>()
+  .Or<WebException>()
+  .Retry(3, i => TimeSpan.FromSeconds(Math.Pow(2,i)))
+  .OnRetry(ex, timespan => ...)
+  .Execute(...);
+```
+
+**EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
+
 # Lower priority at present
 
 _awaiting/seeking development resource, or evaluating importance_
 
-## Rate-limit Policy
+No items.
 
-A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
+# Inactive
 
-Compare [`BulkheadPolicy`](Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
-
-_Note_: A rate-limiting design of the [RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/) kind, which 'holds back' already-executing hot `Task`s or threads until it is their time/turn to proceed, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in scenarios where fresh requests consistently outstrip the permitted rate.  Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).  
-
-In scenarios where you have control over the producers, co-operative demand control by back-pressure is recommended; [Akka streams](http://getakka.net/) is a mature solution for this.
-
-For those whose scenario is amenable to Rx, there is also the option of in-built operators such as throttle, buffer, sample and window.
-
-A `RateLimitPolicy` in Polly could still be useful provided the policy also offered configurable, pro-active load-shedding.  Possibilities for this include: 
-
-+ a configurable upper-bound on the number of executions (across all threads) that are allowed to queue. (This would have nice symmetry with the queue on `BulkheadPolicy`.)
-+ shedding actions which have been queuing longer than a configurable `TimeSpan`.  
-
-Discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068) also drew out the difference between being the _rate-abiding_ or _rate-imposing_ party.  Being the rate-imposing party sounds as simple as rejecting excess calls immediately rather than allowing them to queue. 
+_not currently in line for active development_
 
 ## Failover Policy
 
@@ -97,32 +98,34 @@ Athough one configuration overload specifies `IEnumerable<TProvider> providers`,
 
 `FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
-_Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.  _Update_: Polly v5.1, which [makes `Context` available throughout Policy execution](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/), might provide the solution to this.
+_Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.  
 
-_Moved to lower priority.  This concept fits well with resilience, but other options exist in many cases, such as other load-balancing tools, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems. Existing requests: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
++ Polly v5.1, which [makes `Context` available throughout Policy execution](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/), can provide a solution.  The `TProvider` parameter can be carried on the `Context`.
++ The approach discussed in [#271](https://github.com/App-vNext/Polly/issues/271) for introducing input parameters to Polly executions could also provide a path to introducing the `TProvider` input parameter.
 
-# Inactive
+_Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
-_not currently considered for active development_
+_The following existing issues describe possibilities in the meantime: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
+## Rate-limit Policy
 
-## Extend fluent syntax to reduce the number of overloads
+A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
 
-The number of overloads available to configure policies and execute actions can cause confusion.  A possible mitigation could be extending the fluent syntax to step 2, policy configuration, eg:
+Compare [`BulkheadPolicy`](Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
 
-```csharp
-// Syntax under consideration
-Policy
-  .Handle<HttpException>()
-  .Or<WebException>()
-  .Retry(3)
-  .WithDelay(i => TimeSpan.FromSeconds(Math.Pow(2,i)))
-  .OnRetry(ex, timespan => ...)
-  .Execute(...);
-```
+_Note_: A rate-limiting design of the [RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/) kind, which 'holds back' already-executing hot `Task`s or threads until it is their time/turn to proceed, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in scenarios where fresh requests consistently outstrip the permitted rate.  Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).  
 
-_Not currently under consideration, because of the degree of change involved to well-established syntax, and lack of fit with dynamic reconfiguration ideas elsewhere on roadmap_
+In scenarios where you have control over the producers, co-operative demand control by back-pressure is recommended; [Akka streams](http://getakka.net/) is a mature solution for this.
 
-**EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
+For those whose scenario is amenable to Rx, there is also the option of in-built operators such as throttle, buffer, sample and window.
+
+A `RateLimitPolicy` in Polly could still be useful provided the policy also offered configurable, pro-active load-shedding.  Possibilities for this include: 
+
++ a configurable upper-bound on the number of executions (across all threads) that are allowed to queue. (This would have nice symmetry with the queue on `BulkheadPolicy`.)
++ shedding actions which have been queuing longer than a configurable `TimeSpan`.  
+
+Discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068) also drew out the difference between being the _rate-abiding_ or _rate-imposing_ party.  Being the rate-imposing party sounds as simple as rejecting excess calls immediately rather than allowing them to queue. 
+
+_Not needed by the core Polly maintainers: looking for a community contribution to this_
 
 # Getting involved!
 
