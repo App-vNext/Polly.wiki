@@ -122,14 +122,6 @@ _Not currently under consideration, because of the degree of change involved to 
 
 **EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
 
-## Default resilience strategy
-
-Unlike Hystrix's approach of a fixed arrangement of resilience features, Polly's [PolicyWrap](PolicyWrap) intentionally offers fully flexible functional composition.  Users may combine Polly's resilience primitives in any order/combination for different functional results; users can configure just the components they need, without having to learn a whole large-scale feature set. 
-
-Some users may however prefer an 'off-the-shelf' / thought-through-for-them arrangement of resilience strategies.  A `DefaultPolicyWrap` or `DefaultResilienceStrategy` could provide this.
-
-_Inactive: Since the introduction of `PolicyWrap`, no user has been expressed demand for this._
- 
 ## Other ways to configure and apply policies
 
 Other ways to configure and apply policies: for example configuration from a config file.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#143](https://github.com/App-vNext/Polly/issues/143).  
