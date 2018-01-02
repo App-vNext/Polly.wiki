@@ -12,11 +12,11 @@ If the underlying system fails at time _t_, for example, and you have a fixed-pr
 
 [Jitter is a decorrelation strategy](https://brooker.co.za/blog/2015/03/21/backoff.html) which adds randomness to retry intervals to spread out load and thus avoid spikes.
 
-Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible. Jitter is also easy to implement with existing overloads which allow the dynamic configuration of the duration to wait before retrying. 
+Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible, and jitter is easy to implement with existing overloads which allow the dynamic configuration of the duration to wait before retrying. 
 
 ## Simple jitter
 
-Jitter can be achieved by using any of the `.WaitAndRetry(...)` overloads which allow you to [specify a `Func<..., TimeSpan>`](https://github.com/App-vNext/Polly/blob/9da3f7dcea4b559fd9ec68a53dc4601c8977469f/src/Polly.Shared/Retry/RetrySyntax.cs#L165) for the duration of wait before retrying.  (More complex overloads exist, and similar overloads exist for async retry policies.)
+Jitter can be achieved using any of the `.WaitAndRetry(...)` overloads which allow you to [specify a `Func<..., TimeSpan>`](https://github.com/App-vNext/Polly/blob/9da3f7dcea4b559fd9ec68a53dc4601c8977469f/src/Polly.Shared/Retry/RetrySyntax.cs#L165) for the duration of wait before retrying.  (More complex overloads exist, and similar overloads exist for async retry policies.)
 
 A simple jitter can be achieved by adding a randomly-varying extra delay to the wait before retrying:
 
@@ -29,6 +29,8 @@ Policy
                     + TimeSpan.FromMilliseconds(jitterer.Next(0, 1000)) // plus some jitter
   );
 ```
+
+Note however that this jitter doesn't scale with increasing retries.
 
 ## More complex jitter
 
