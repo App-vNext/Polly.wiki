@@ -132,7 +132,7 @@ _Inactive: Since the introduction of `PolicyWrap`, no user has been expressed de
  
 ## Other ways to configure and apply policies
 
-Other ways to configure and apply policies: for example configuration from a config file; application of policies by attributes.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#87](https://github.com/App-vNext/Polly/issues/87), [#143](https://github.com/App-vNext/Polly/issues/143).  
+Other ways to configure and apply policies: for example configuration from a config file.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#143](https://github.com/App-vNext/Polly/issues/143).  
 
 _Implementation consideration_: Configuration from config file could re-use (if introduced elsewhere) a parameter-object which grouped all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](PolicyRegistry).
 
