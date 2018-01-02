@@ -7,6 +7,7 @@
    - [[Fix your line endings!]]
 1. [[Transient fault handling and proactive resilience engineering]]
 1. [[Retry]]
+   - [[Retry with jitter]]
 1. [[Circuit Breaker]]
 1. [[Advanced Circuit Breaker]]
 1. [[Timeout]]
