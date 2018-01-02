@@ -43,11 +43,13 @@ _next after high-priority items_
 
 Below items not in priority order - priority feedback welcome.
 
-## Dynamic reconfiguration during running
+## Introduce configuration-provider interfaces and/or POCOs
 
-Allow dynamic reconfiguration during running, eg of circuit-breaker thresholds, timeouts etc.  This would make for easier in-production tweaking of systems for stability/optimum operation, especially once metrics/dashboarding expose real-time operation.
+Introduce configuration-provider interfaces such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).
 
-_Possible implementation_: Group the numeric aspects of policy configuration for each policy type (eg number of retries; delay between retries) into a parameter object; provide overloads updating the configuration in one shot from the parameter object.
+### Dynamic reconfiguration during running
+
+Configuration-provider interfaces would also enable dynamic reconfiguration during running, eg of circuit-breaker thresholds, timeouts etc.  This would make for easier in-production tweaking of systems for stability/optimum operation, especially once metrics/dashboarding expose real-time operation.
 
 # Lower priority at present
 
@@ -121,12 +123,6 @@ Policy
 _Not currently under consideration, because of the degree of change involved to well-established syntax, and lack of fit with dynamic reconfiguration ideas elsewhere on roadmap_
 
 **EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
-
-## Other ways to configure and apply policies
-
-Other ways to configure and apply policies: for example configuration from a config file.  See [#50](https://github.com/App-vNext/Polly/issues/50), [#143](https://github.com/App-vNext/Polly/issues/143).  
-
-_Implementation consideration_: Configuration from config file could re-use (if introduced elsewhere) a parameter-object which grouped all numeric aspects of configuration for a particular policy type.  Configuration would likely populate the [`PolicyRegistry`](PolicyRegistry).
 
 # Getting involved!
 
