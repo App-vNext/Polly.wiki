@@ -44,13 +44,13 @@ The core work is to implement a function which will return a jittered delay base
 public static IEnumerable<TimeSpan> DecorrelatedJitter(int maxRetries, TimeSpan seedDelay, TimeSpan maxDelay)
 {
     Random jitterer = new Random();
-    int attempt = 0;
+    int retries = 0;
 
     double seed = seedDelay.TotalMilliseconds;
     double max = maxDelay.TotalMilliseconds;
     double current = seed;
 
-    while (attempt++ <= maxRetries)
+    while (++retries <= maxRetries)
     {
         current = Math.Min(max, Math.Max(seed, current * 3 * jitterer.NextDouble())); // adopting the 'Decorrelated Jitter' formula from https://www.awsarchitectureblog.com/2015/03/backoff.html.  Can be between seed and previous * 3.  Mustn't exceed max.
         yield return TimeSpan.FromMilliseconds(current);
