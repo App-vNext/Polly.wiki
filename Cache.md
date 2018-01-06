@@ -79,7 +79,7 @@ CachePolicy<TResult> cache = Policy
 
 `CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation: existing providers are available via Nuget (see above) or you may implement your own.
 
-Serializers ([see below](#Working-with-serializers)) can also be used with cache providers, to serialize execution `TResult` types to `TCache` types required by cache providers.
+Serializers ([see below](#working-with-serializers)) can also be used with cache providers, to serialize execution `TResult` types to `TCache` types required by cache providers.
 
 The same `cacheProvider` and serializer instances may be used across multiple call sites.
 
@@ -114,6 +114,14 @@ This allows you to define a central cache policy that will use varying ttls in d
     context[ContextualTtl.TimeSpanKey] = TimeSpan.FromMinutes(5);
     context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, false is assumed
 
+#### ResultTtl
+
+`ResultTtl`: specifies a function that should be used to calculate the `ttl`, based on the `TResult` item to be cached.  This is useful for example in scenarios where a call obtains an authorisation token, and the call result also tells you how long that token is valid for. 
+
+`ResultTtl(Func<TResult, Ttl>)`: specifies a function to calculate the Ttl based on the `TResult` item being cached.
+
+`ResultTtl(Func<Context, TResult, Ttl>)`: specifies a function to calculate the Ttl based on the `TResult` item being cached and the execution `Context`.
+
 ### Default cacheKeyStrategy (if none specified)
 
 If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
@@ -147,7 +155,7 @@ The following existing serializers are available for use with Polly policies:
 | :------------ |:------------- |------------- |
 | `Polly.Caching.Serialization.Json`<br/><sub>([nuget](nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 
-[See here](Implementing-cache-serializers#Using-a-serializer-with-the-Polly-CachePolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
+[See here](Implementing-cache-serializers#using-a-serializer-with-the-polly-cachepolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
 
 ## Interacting with policy operation
 
