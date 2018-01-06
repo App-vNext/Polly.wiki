@@ -16,32 +16,38 @@ The interface `ICacheItemSerializer<TResult, TSerialized>` is very simple to ful
 
 ## Why do we need serializers?
 
-Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types.  For example, for Redis you might implement:
+Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types to those.  For example, for Redis you might have a:
 
     RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
 
-The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
+The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, you might implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
    
-    JsonSerializer<TResult, string> : ICacheItemSerializer<TResult, string>
+    JsonSerializer<TResult> : ICacheItemSerializer<TResult, string>
     {
         string Serialize(TResult objectToSerialize);
         TResult Deserialize(string objectToDeserialize);
     }
 
-## Using the serializer with the Polly `CachePolicy`
+_Note_: Redis and NewtonSoft.Json are referenced above to provide an easy-to-grok example of why you might need to implement a serializer.  For these specific solutions, however, Polly already provides:
 
-An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>()`, then allows you to bridge from the native `TResult` of the execution to the serialized `TSerialized` type.
++ a [Cache provider for `Microsoft.Extensions.Caching.Distributed.IDistributedCache`](https://github.com/App-vNext/Polly.Caching.IDistributedCache), for which [Microsoft provides a Redis implementation](https://docs.microsoft.com/en-us/aspnet/core/performance/caching/distributed).  
++ a [serialization plug-in for serializing to string via Newtonsoft.Json](https://github.com/App-vNext/Polly.Caching.Serialization.Json). 
 
-`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>()` returns an `ISyncCacheProvider<TResult>` (which is expected by the configuration syntax for `CachePolicy<TResult>`), allowing you to bridge as follows:
+## Using a serializer with the Polly `CachePolicy`
+
+An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>(...)` allows you to bridge from the native `TResult` of the execution to the `TSerialized` type of serialized objects in the cache.
+
+`ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>(...)` returns an `ISyncCacheProvider<TResult>`, the type needed in order to configure `CachePolicy<TResult>`.  For example:
 
     ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
     ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
 
     CachePolicy<TResult> cache = Policy.Cache<TResult>(
-        redisCacheProvider.WithSerializer<TResult, string>(jsonSerializer), 
-        TimeSpan.FromMinutes(5));
+        redisCacheProvider.WithSerializer(jsonSerializer), 
+        TimeSpan.FromMinutes(5) /* for example; see https://github.com/App-vNext/Polly/wiki/Cache#syntax for deeper options */
+    );
 
-The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  Redis, for example, can also store any kind of `byte[]` array as a Redis 'string'.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
+The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
 
 ## Community contributions
 

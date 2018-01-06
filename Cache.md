@@ -21,8 +21,7 @@ The following existing implementations are available via separate nuget packages
 | `Polly.Caching.MemoryCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.memorycache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.MemoryCache))</sub>|An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 |`Polly.Caching.IDistributedCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.idistributedcache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.IDistributedCache))</sub> | Supports any implementation of  .NET Core's [`IDistributedCache`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.caching.distributed.idistributedcache), including the [Redis implementation and SQL-server-based implementations that Microsoft provides](https://docs.microsoft.com/en-us/aspnet/core/performance/caching/distributed). | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 
-
-New cache providers are also [easy to implement against the `ISyncCacheProvider` or `IAsyncCacheProvider` interfaces](Implementing-new-cache-providers).
+New cache providers can also be implemented against the [easy to fulfil `ISyncCacheProvider` and `IAsyncCacheProvider` interfaces](Implementing-new-cache-providers).
 
 ## Operation
 
@@ -41,7 +40,7 @@ New cache providers are also [easy to implement against the `ISyncCacheProvider`
 CachePolicy cache = Policy
   .Cache(ISyncCacheProvider cacheProvider
            , TimeSpan ttl | ITtlStrategy ttlStrategy
-          [, ICacheKeyStrategy cacheKeyStrategy]
+          [, ICacheKeyStrategy cacheKeyStrategy | Func<Context, string> cacheKeyStrategy]
               [, Action<Context, string, Exception> onCacheError]
                    |
               [, Action<Context, string> onCacheGet
@@ -54,7 +53,7 @@ CachePolicy cache = Policy
 CachePolicy cache = Policy
   .CacheAsync(IAsyncCacheProvider cacheProvider
            , TimeSpan ttl | ITtlStrategy ttlStrategy
-          [, ICacheKeyStrategy cacheKeyStrategy]
+          [, ICacheKeyStrategy cacheKeyStrategy | Func<Context, string> cacheKeyStrategy]
               [, Action<Context, string, Exception> onCacheError]
                    |
               [, Action<Context, string> onCacheGet
@@ -63,6 +62,12 @@ CachePolicy cache = Policy
                , Action<Context, string, Exception> onCacheGetError 
                , Action<Context, string, Exception> onCachePutError]
            );
+
+CachePolicy<TResult> cache = Policy
+  .Cache<TResult>(ISyncCacheProvider<TResult> cacheProvider, /* etc */);
+
+CachePolicy<TResult> cache = Policy
+  .CacheAsync<TResult>(IAsyncCacheProvider<TResult> cacheProvider, /* etc */);
 
 ```
 
@@ -74,7 +79,9 @@ CachePolicy cache = Policy
 
 `CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation: existing providers are available via Nuget (see above) or you may implement your own.
 
-The same `cacheProvider` and `CachePolicy` instance may be used across multiple call sites.
+Serializers ([see below](#Working-with-serializers)) can also be used with cache providers, to serialize execution `TResult` types to `TCache` types required by cache providers.
+
+The same `cacheProvider` and serializer instances may be used across multiple call sites.
 
 ### ttl
 
@@ -107,7 +114,7 @@ This allows you to define a central cache policy that will use varying ttls in d
     context[ContextualTtl.TimeSpanKey] = TimeSpan.FromMinutes(5);
     context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, false is assumed
 
-### Default cacheKeyStrategy (if omitted)
+### Default cacheKeyStrategy (if none specified)
 
 If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
 
@@ -130,7 +137,20 @@ If `context.ExecutionKey` is not specified (no `Context` is passed to the execut
 
 `ICacheKeyStrategy cacheKeyStrategy`: is available as a parameter in some overloads, for more complex funcs.
 
+## Working with serializers
+
+Some cache providers (such as Redis) store items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types to those.  
+ 
+The following existing serializers are available for use with Polly policies: 
+
+| Package  | Description | Supported targets|
+| :------------ |:------------- |------------- |
+| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+
+[See here](Implementing-cache-serializers#Using-a-serializer-with-the-Polly-CachePolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
+
 ## Interacting with policy operation
+
 
 ### onCacheGet
 
@@ -146,9 +166,7 @@ An optional `onCachePut` delegate allows specific code to be executed (for examp
 
 ### onCacheError 
 
-An optional `onCacheError` delegate allows specific code to be executed (for example for logging), if any call to the underlying `cacheProvider` throws an exception.
-
-The string passed is the cache key.
+An optional `onCacheError` delegate allows specific code to be executed (for example for logging), if any call to the underlying `cacheProvider` throws an exception.  If the `onCacheError` delegate is configured, it is used for both `onCacheGetError` and `onCachePutError`.
 
 ### onCacheGetError
 
@@ -157,6 +175,10 @@ The alternative, optional `onCacheGetError` delegate is a more specific version 
 ### onCachePutError
 
 The alternative, optional `onCachePutError` delegate is a more specific version of `onCacheError`, executed only if put calls to the underlying `cacheProvider` throw an exception.
+
+#### Input parameters for all above delegates
+
+All delegates above take as input parameters the execution `Context` and the `string` cache key.  Error-capturing delegates also take the `Exception` thrown by the cache provider.
 
 ## Throws
 
@@ -186,6 +208,8 @@ The internal operation of `CachePolicy` is thread-safe: multiple calls may safel
 `CachePolicy` instances may be re-used across multiple call sites.  
 
 `cacheProvider` instances may be re-used across multiple `CachePolicy`s and call sites.
+
+Serializer instances may be re-used across multiple `CachePolicy`s and call sites.
 
 When reusing policies, use differing `ExecutionKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.  
 
