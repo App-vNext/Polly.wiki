@@ -6,17 +6,17 @@ In very high-throughput scenarios, however, it can also be beneficial to add jit
 
 ## The problem
 
-Consider a given call path experiencing hundreds of calls per second where the underlying system suddenly fails. A fixed-interval retry strategy or a fixed-progression exponential backoff can still generate peaks of load.  
+Consider a given call path experiencing hundreds of calls per second where the underlying system suddenly fails. A fixed-progression exponential backoff can still generate peaks of load.  
 
-If the underlying system fails at time _t_, for example, and you have a fixed-progression backoff strategy generating retries at 2, 4, 8, 15 and 30 seconds, you can expect to generate further specific jumps in load at _t + 2_, _t + 4_, _t + 8_ etc.  
+If the underlying system fails at time _t_, for example, and you have a fixed-progression backoff strategy generating retries after 2, 4, 8, 15 and 30 second intervals, you can expect to generate further specific jumps in load at _t + 2_, _t + 6_, _t + 14_ etc.  
 
 [Jitter is a decorrelation strategy](https://brooker.co.za/blog/2015/03/21/backoff.html) which adds randomness to retry intervals to spread out load and thus avoid spikes.
 
-Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible, and jitter is easy to implement with existing overloads which allow the dynamic configuration of the duration to wait before retrying. 
+Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible, and jitter is easy to implement with existing overloads which allow you to dynamically calculate the duration to wait before retrying. 
 
 ## Simple jitter
 
-Jitter can be achieved using any of the `.WaitAndRetry(...)` overloads which allow you to [specify a `Func<..., TimeSpan>`](https://github.com/App-vNext/Polly/blob/9da3f7dcea4b559fd9ec68a53dc4601c8977469f/src/Polly.Shared/Retry/RetrySyntax.cs#L165) for the duration of wait before retrying.  (More complex overloads exist, and similar overloads exist for async retry policies.)
+Jitter can be achieved using any of the `.WaitAndRetry(...)` overloads which allow you to [specify a `Func<..., TimeSpan>`](https://github.com/App-vNext/Polly/blob/9da3f7dcea4b559fd9ec68a53dc4601c8977469f/src/Polly.Shared/Retry/RetrySyntax.cs#L165) for calculating the duration of wait before retrying.  (That link shows a simple overload, but more complex variants exist, and similar overloads exist for async retry policies.)
 
 A simple jitter can be achieved by adding a randomly-varying extra delay to the wait before retrying:
 
@@ -25,8 +25,8 @@ Random jitterer = new Random();
 Policy
   .Handle<HttpResponseException>() // etc
   .WaitAndRetry(5,  
-      retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt))  // exponential back-off
-                    + TimeSpan.FromMilliseconds(jitterer.Next(0, 1000)) // plus some jitter
+      retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt))  // exponential back-off: 2, 4, 8 etc
+                    + TimeSpan.FromMilliseconds(jitterer.Next(0, 1000)) // plus some jitter: up to 1 second
   );
 ```
 
