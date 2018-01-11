@@ -12,7 +12,7 @@ Transient faults are errors whose cause is expected to be a temporary condition 
 
 [Retry](Retry) allows callers to retry operations in the expectation that many faults are transient and may self-correct: the operation may succeed if retried, possibly after a short delay.  
 
-[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](Retry#exponential-backoff) and [jitter](Retry#jitter) refine this by scheduling retries to prevent them becoming sources of further load or spikes.
+[Waiting between retries](https://github.com/App-vNext/Polly#wait-and-retry) allows faults time to self-correct. Practices such as [exponential backoff](Retry#exponential-backoff) and [jitter](Retry-with-jitter) refine this by scheduling retries to prevent them becoming sources of further load or spikes.
 
 ### Circuit-Breaker
 
