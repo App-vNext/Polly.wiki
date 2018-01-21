@@ -57,7 +57,7 @@ When a `.HandleResult<TResult>(...)` clause is used, the generic `Policy<TResult
 RetryPolicy<HttpResponseMessage> httpRetryPolicy = Policy
     .HandleResult<HttpResponseMessage> // executions will now be bound to HttpResponseMessage
         (r => r.StatusCode == HttpStatusCode.InternalServerError) // and you can handle return results directly with the policy
-    .Or<HttpResponseException>() // as well as exceptions
+    .Or<HttpRequestException>() // as well as exceptions
     .WaitAndRetryAsync(new[] { 
         TimeSpan.FromSeconds(1), 
         TimeSpan.FromSeconds(2), 
