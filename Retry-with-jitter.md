@@ -2,7 +2,7 @@
 
 A well-known retry strategy is [exponential backoff](Retry#exponential-backoff), allowing retries to be made initially quickly, but then at progressively longer intervals: for example, after 2, 4, 8, 15, then 30 seconds.
 
-In very high-throughput scenarios, however, it can also be beneficial to add jitter to wait-and-retry strategies, to prevent retries bunching into further spikes of load.
+In high-throughput scenarios, it can also be beneficial to add jitter to wait-and-retry strategies, to prevent retries bunching into further spikes of load.
 
 ## The problem
 
