@@ -1,12 +1,12 @@
 # DISCUSSION PROPOSAL: Polly eventing and metrics architecture 
 
-**Version:** 0.7
+**Version:** 0.8
 
 **Authors/Contributors:** Dylan Reisenberger [@reisenberger](https://github.com/reisenberger) 
 
 **Thanks also to**: [@lakario](https://github.com/lakario); [@ankitbko](https://github.com/ankitbko); [@seanfarrow](https://github.com/seanfarrow); [@tomkerkhove](https://github.com/tomkerkhove) whose earlier ideas, comments and  prototypes have already influenced this.
 
-**Date:** 28 October 2017
+**Date:** 26 January 2018
 
 **Status:** *Proposals for discussion.* 
 
