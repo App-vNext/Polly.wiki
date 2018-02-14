@@ -2,7 +2,7 @@ Today's cloud-based, microservice-based or internet-of-things applications often
 
 Such systems can be unavailable or unreachable due to transient faults such as network problems and timeouts, or subsystems being offline, under load or otherwise non-responsive.  
 
-The [resilience policies offered by Polly](https://github.com/App-vNext/Polly#resilience-policies) provide a range of **reactive** strategies for dealing with transient faults and **proactive** strategies for promoting resilience and stability.  
+The [resilience policies offered by Polly](https://github.com/App-vNext/Polly#resilience-policies) provide a range of **reactive** strategies for dealing with transient faults and **preemptive** and **proactive** strategies for promoting resilience and stability.  
 
 ## Handling transient faults with retry and circuit-breaker
 
@@ -35,6 +35,10 @@ When faults exceed the threshold, the circuit breaks (opens).  While open, calls
 After a configured period, the circuit moves to a half-open state, where the next call will be treated as a trial to determine the downstream system's health.  On the basis of this trial call, the breaker decides whether to close the circuit (resume normal operation) or break again.
 
 The analogy is with a circuit-breaker in electrical wiring: significant faults will 'trip' the circuit, protecting systems governed by the circuit.  
+
+### Fallback
+
+A *fallback(Fallback) policy* defines how your the operation should react if, despite retries - or because of a broken circuit - the underlying operation fails.  Like retry and circuit-breaker, a fallback policy is reactive in that it responds to defined faults.  Fallback policies can be used to provide a substitute, pre-canned response for failed calls, or for more complex remedial action.
 
 ## Promoting resilience through a proactive, stability-oriented approach
 
@@ -93,5 +97,7 @@ Anything that reduces network traffic and overall call duration increases resili
 Caching can be used with multiple caches - in-memory/local caches and distributed caches - in combination.  Polly CachePolicy supports multiple caches in the same call, using [PolicyWrap](PolicyWrap).
 
 ### Fallback
+
+Although Fallback policy has been covered earlier, as it is rightly a reactive policy, it's worth revisiting now that we have considered all the other resilience options.  
 
 However well resilience-engineered your system, failures will happen.  [Fallback](Fallback) means defining what you will do when that happens: plan for failure, rather than leave it to have unpredictable effects on your system.
