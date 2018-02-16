@@ -78,19 +78,26 @@ Some systems specify how long to wait before retrying, as part of the fault resp
 
 This can be handled by using the `WaitAndRetry/Forever/Async(...)` overloads with a `sleepDurationProvider` which takes the handled fault/exception as an input parameter. 
 
-## Other uses for Retry 
+## Retry to refresh authorization
 
-While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  Another common pattern is to maintain authorisation against a third-party system, where that authorisation periodically lapses.  
+A retry policy can be used to maintain authorisation against a third-party system, where that authorisation periodically lapses.  For example:
 
 ```csharp
 var authorisationEnsuringPolicy = Policy
-  .Handle<SomeAuthorizationException>()
-  .Retry(1, onRetry: (e, i) => RefreshAuthorization());
+    .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.Unauthorized) 
+    .RetryAsync(
+       retryCount: 1, // Consider how many retries. If auth lapses and you have valid credentials, one should be enough; too many tries can cause some auth systems to blacklist. 
+       onRetry: (e, i) => FooRefreshAuthorization(), 
+      /* more configuration */); 
 
-authorisationEnsuringPolicy.Execute(() => DoSomethingThatRequiresAuthorization());
+var response = authorisationEnsuringPolicy.ExecuteAsync(ct => DoSomethingThatRequiresAuthorization(...), cancellationToken);
 ```
 
 If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](PolicyWrap).
+
+## Other uses 
+
+While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  
 
 ## Thread-safety
 
