@@ -72,7 +72,7 @@ Policy
 
 In very high throughput scenarios it can be beneficial to [add jitter to wait-and-retry strategies](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter), to prevent retries bunching into further spikes of load.
 
-## When the response specifies how long to wait before retrying
+## RetryAfter: When the response specifies how long to wait
 
 Some systems specify how long to wait before retrying, as part of the fault response returned.  For example, Azure CosmosDB [sends a 429 response code (too many requests) with a `x-ms-retry-after-ms` header](https://docs.microsoft.com/en-us/azure/cosmos-db/performance-tips#429), indicating exactly how many milliseconds the caller should wait before retrying.  This is in turn expressed back to calling code by the Azure SDK by throwing a [DocumentClientException with a RetryAfter property](https://docs.microsoft.com/en-us/dotnet/api/microsoft.azure.documents.documentclientexception.retryafter?view=azure-dotnet#Microsoft_Azure_Documents_DocumentClientException_RetryAfter).  
 
