@@ -15,6 +15,7 @@
 1. [[Cache]]
    - [[Implementing new cache providers]]
    - [[Implementing cache serializers]]
+   - [[Anonymising and de timestamping cached data]]
 1. [[Fallback]]
 1. [[PolicyWrap]]
 1. [[NoOp]]
