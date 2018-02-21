@@ -18,6 +18,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[Cache]]
    - [[Implementing new cache providers]]
    - [[Implementing cache serializers]]
+   - [[Anonymising and de timestamping cached data]]
 1. [[Fallback]]
 1. [[PolicyWrap]]
 1. [[NoOp]]
