@@ -8,12 +8,12 @@ This can be useful for anonymising content stored in the cache, and ensuring tha
 
 A typical example might be if using `CachePolicy` in a call returning `HttpResponseMessage`.  You may in this case want to:
 
-##### Personal data or any data varying with the requester
+#### Personal data or any data varying with the requester:
 
 + **anonymize** before caching: remove any header information you consider personal to or varying with the original requester (eg Cookie; User-Agent and others); 
-+ **re-personalize** (re-create corresponding headers relevant to the later requester) when re-serving an item from cache.  
++ **re-personalize** (re-create corresponding headers relevant to the later requester) after retrieving the anonymised version from cache.  
 
-##### Timestamps
+#### Timestamps:
 
 + **de-timestamp**: remove timestamps before storing in the cache; 
 + **re-timestamp** with current time when returning items from cache
@@ -23,5 +23,5 @@ A typical example might be if using `CachePolicy` in a call returning `HttpRespo
 The simple implementation for this is to make an `ICacheItemSerializer<HttpResponseMessage, HttpResponseMessage>`:
 
 + the `Serialize(...)` method should anonymise and strip timestamps
-+ the `Deserialize(...)` method should re-personalise and re-timestamp.
++ the `Deserialize(...)` method should re-timestamp and re-personalize where possible (some re-personalisation may have to remain with calling code, which has access to further personal context from the `HttpRequestMessage`)
 
