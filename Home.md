@@ -23,6 +23,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[PolicyWrap]]
 1. [[NoOp]]
 1. [[PolicyRegistry]]
+   - [[Dynamic reconfiguration during running]]
 1. [[Asynchronous action execution]]
 1. [[Handling InnerExceptions and AggregateExceptions]]
 1. [[Keys and Context Data]]
