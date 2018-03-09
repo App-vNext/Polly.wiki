@@ -46,7 +46,7 @@ Exponential backoff can be achieved by configuring waits-between-retries manuall
 
 ```csharp
 Policy
-  .Handle<DivideByZeroException>()
+  .Handle<SomeExceptionType>()
   .WaitAndRetry(new[]
   {
     TimeSpan.FromSeconds(1),
@@ -62,7 +62,7 @@ or by calculation:
 
 ```csharp
 Policy
-  .Handle<DivideByZeroException>()
+  .Handle<SomeExceptionType>()
   .WaitAndRetry(3, retryAttempt => 
     TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)) 
   );
