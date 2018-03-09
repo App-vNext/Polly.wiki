@@ -76,7 +76,7 @@ In very high throughput scenarios it can be beneficial to [add jitter to wait-an
 
 Some systems specify how long to wait before retrying, as part of the fault response returned.  For example, Azure CosmosDB [sends a 429 response code (too many requests) with a `x-ms-retry-after-ms` header](https://docs.microsoft.com/en-us/azure/cosmos-db/performance-tips#429), indicating exactly how many milliseconds the caller should wait before retrying.  This is in turn expressed back to calling code by the Azure SDK by throwing a [DocumentClientException with a RetryAfter property](https://docs.microsoft.com/en-us/dotnet/api/microsoft.azure.documents.documentclientexception.retryafter?view=azure-dotnet#Microsoft_Azure_Documents_DocumentClientException_RetryAfter).  
 
-This can be handled by using the `WaitAndRetry/Forever/Async(...)` overloads with a `sleepDurationProvider` which takes the handled fault/exception as an input parameter. 
+This can be handled by using the `WaitAndRetry/Forever/Async(...)` overloads with a `sleepDurationProvider` which takes the handled fault/exception as an input parameter ([example overload](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615-L616)). 
 
 ## Retry to refresh authorization
 
