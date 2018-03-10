@@ -37,7 +37,14 @@ _prototyping started, discussion transitioning to development_
 
 _next after high-priority items_
 
-No items.
+## Circuit-breaker customisation
+
+Several user requests concern refining circuit-breaker behaviour:
+
++ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
++ distributed circuit breaker [#287](https://github.com/App-vNext/Polly/issues/287)
+
+Polly v6.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
 
 # Lower priority at present
 
