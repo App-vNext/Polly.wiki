@@ -138,7 +138,7 @@ Discussion in our Slack channel [around here](https://pollytalk.slack.com/archiv
 
 _See also important alternative below re RetryAfter_
 
-### RetryAfter as an alternative to Rate-Limit Policy
+### Honouring RetryAfter as an alternative to Rate-Limit Policy
 
 Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg CosmosDB, and many of the cognitive services.  
 
