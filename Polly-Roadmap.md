@@ -61,7 +61,7 @@ Policy
 
 ## Remove split between sync and async policies
 
-A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
+A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome.
 
 This would likely be implemented in combination with the syntax refresh above.  This is a large piece of work requiring a major time investment.
 
@@ -73,15 +73,15 @@ _not currently in line for active development_
 
 Consider introducing configuration-provider interfaces and/or POCOs such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).  
 
-The original intention of the suggestion was that these POCOs might describe the numeric configuration parameters of a policy, such as 'number of consecutive faults before breaking'.  This in turn would allow external configuration sources to be mapped to these POCOs, allowing the creation of configuration-helper plugins for various configuration sources.
+The original intention was that these POCOs might describe the numeric configuration parameters of a policy, such as 'number of consecutive faults before breaking'.  This in turn would allow external configuration sources to be mapped to these POCOs, allowing the creation of configuration-helper plugins for various configuration sources.
 
 _Assessment_: This would be simple for policies whose key configuration details are numeric, such as circuit-breakers and bulkheads.  
 
-A challenge would be policies offering configurations which are far from purely numeric.  `WaitAndRetry()`, for instance, has two key use cases which define waits between retries as dynamic functions: [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter).  These could be parameterized in the numeric parameters defining the exponential backoff and jitter.  However `WaitAndRetry` still offers purely dynamic `Func<int, TimeSpan>` option and `IEnumerable<TimeSpan>` options which are not definable at all through numeric parameters; so a retry configuration POCO could only ever provide partial coverage of the available retry options. 
+A challenge would be policies offering configurations which are far from purely numeric.  `WaitAndRetry()`, for instance, has two key use cases which define waits between retries as dynamic functions: [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter).  These could be parameterized in the numeric parameters defining the exponential backoff and jitter.  However `WaitAndRetry` still offers purely dynamic `Func<int, TimeSpan>` option and `IEnumerable<TimeSpan>` options which are not definable at all through numeric parameters; a retry configuration POCO mapped to a config source could only ever provide partial coverage of the available retry options. 
 
 Timeout policy also falls in this category as it has an entirely dynamic `Func<TimeSpan>` configuration option.
 
-_Current view:_ This is low priority for the Polly team's time (given the deeper resilience challenges where that time can be invested).  It is relatively easy for users to develop links to their own configuration sources for the subset of Polly options they choose to use. _Moved to inactive._
+_Current view:_ Low priority for the Polly team's time (as against deeper resilience challenges where that time can be invested).  It is relatively easy for users to develop links to their own configuration sources for the subset of Polly options they choose to use. _Moved to inactive._
 
 ## Failover Policy
 
@@ -102,14 +102,13 @@ TResult result = failoverPolicy.Execute<TProvider, TResult>(Func<TProvider, TRes
 failoverPolicy.Execute<TProvider>(Action<TProvider> action);
 ```
 
-Athough one configuration overload specifies `IEnumerable<TProvider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection - supporting for example a set of providers that are dynamically scaling horizontally.  Equally, this can be an infinite enumerable, looping back to the start when it hits the end, if desired.
+Athough one configuration overload specifies `IEnumerable<TProvider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection.  Equally, this can be an infinite enumerable, looping back to the start when it hits the end, if desired.
 
 `FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
-_Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` means such a policy might not integrate easily with other (single-generic) policies in a `PolicyWrap`.  
+_Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available throughout a `PolicyWrap`, for when `FailoverPolicy` might be used within a `PolicyWrap`.
 
-+ Polly v5.1, which [makes `Context` available throughout Policy execution](http://www.thepollyproject.org/2017/05/04/putting-the-context-into-polly/), can provide a solution.  The `TProvider` parameter can be carried on the `Context`.
-+ The approach discussed in [#271](https://github.com/App-vNext/Polly/issues/271) for introducing input parameters to Polly executions could also provide a path to introducing the `TProvider` input parameter.
+The [`PollyExecutable`s proposed for Polly v6](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems. They open up the path for Execute methods taking strongly-typed input parameters.  And the executable instance representing an execution with a strongly-typed input paramater, can be passed all through a PolicyWrap.
 
 _Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
