@@ -64,7 +64,7 @@ _awaiting/seeking development resource, or evaluating importance_
 
 The number of overloads available to configure policies and execute actions can cause confusion.  
 
-A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below could reduce the burden.
+A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
 
 ```csharp
 // Syntax under consideration
@@ -75,6 +75,8 @@ Policy
   .OnRetry(ex, timespan => ...)
   .Execute(...);
 ```
+
+Policies however should probably remain immutable once used: see discussion in [#281](https://github.com/App-vNext/Polly/issues/281)
 
 ## Remove split between sync and async policies
 
@@ -109,9 +111,9 @@ Athough one configuration overload specifies `IEnumerable<TProvider> providers`,
 
 `FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
 
-_Implementation consideration_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available throughout a `PolicyWrap`, for when `FailoverPolicy` might be used within a `PolicyWrap`.
+_Implementation_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available for other policies in a `PolicyWrap` in which a `FailoverPolicy` featured.
 
-The [`PollyExecutable`s proposed for Polly v6](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems. They open up the path for Execute methods taking strongly-typed input parameters.  And the executable instance representing an execution with a strongly-typed input paramater, can be passed all through a PolicyWrap.
+The [`PollyExecutable`s proposed for Polly v6](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v6.
 
 _Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
