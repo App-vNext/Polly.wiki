@@ -41,19 +41,6 @@ _prototyping started, discussion transitioning to development_
 
 _next after high-priority items_
 
-## Consider introducing configuration-provider interfaces and/or POCOs
-
-Introduce configuration-provider interfaces such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).
-
-## Dynamic reconfiguration during running
-
-Dynamic reconfiguration during running would make for easier in-production tweaking of systems for stability/optimum operation, especially once metrics/dashboarding expose real-time operation.
-
-Two approaches to dynamic reconfiguration have been considered:
-
-1. Introduce the **configuration-provider interfaces** described above.  Policies could then become dynamically reconfigurable by coding configuration providers backed by updatable configuration sources, as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829).  _Note:_ This leads to **mutable policy instances**. Questions arise then such as how to ensure updates of configuration are atomic; and the effect of dynamic reconfiguration on executions mid-flight at the time of update.
-2.  (_already available_). Treat [PolicyRegistry](PolicyRegistry) as a [dynamic store of policies](Dynamic-reconfiguration-during-running).  Pull policies from the registry at call sites. Use events to update policies in the registry on a change in the underlying configuration source.  _Note:_ With this approach individual **policy instances remain immutable.**
-
 ## Refresh syntax to reduce the number of overloads
 
 The number of overloads available to configure policies and execute actions can cause confusion.  A possible mitigation could be extending the fluent syntax to step 2, policy configuration, eg:
@@ -79,6 +66,20 @@ No items.
 # Inactive
 
 _not currently in line for active development_
+
+## Consider introducing configuration-provider interfaces and/or POCOs
+
+Consider introducing configuration-provider interfaces and/or POCOs such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).  
+
+The original intention of the suggestion was that these POCOs might describe the numeric configuration parameters of a policy, such as 'number of consecutive faults before breaking'.  This in turn would allow external configuration sources to be mapped to these POCOs, allowing the creation of configuration-helper plugins for various configuration sources.
+
+_Assessment_: This would be simple for policies whose key configuration details are numeric, such as circuit-breakers and bulkheads.  
+
+A challenge would be policies offering configurations which are far from purely numeric.  `WaitAndRetry()`, for instance, has two key use cases which define waits between retries as dynamic functions: [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter).  These could be parameterized in the numeric parameters defining the exponential backoff and jitter.  However `WaitAndRetry` still offers purely dynamic `Func<int, TimeSpan>` option and `IEnumerable<TimeSpan>` options which are not definable at all through numeric parameters; so a retry configuration POCO could only ever provide partial coverage of the available retry options. 
+
+Timeout policy also falls in this category as it has an entirely dynamic `Func<TimeSpan>` configuration option.
+
+_Current view:_ This is low priority for the Polly team's time (given the deeper resilience challenges where that time can be invested).  It is relatively easy for users to develop links to their own configuration sources for the subset of Polly options they choose to use. _Moved to inactive._
 
 ## Failover Policy
 
@@ -111,6 +112,7 @@ _Implementation consideration_: The double-generic nature of the method `.Execut
 _Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
 _The following existing issues describe possibilities in the meantime: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
+
 ## Rate-limit Policy
 
 A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
@@ -143,6 +145,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_February 2018_: dynamic reconfiguration during running
 
 _November 2017_: numerous small enhancements including durations to wait in wait and retry, based on error response.
 
