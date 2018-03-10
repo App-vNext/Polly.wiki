@@ -41,9 +41,17 @@ _prototyping started, discussion transitioning to development_
 
 _next after high-priority items_
 
+No items.
+
+# Lower priority at present
+
+_awaiting/seeking development resource, or evaluating importance_
+
 ## Refresh syntax to reduce the number of overloads
 
-The number of overloads available to configure policies and execute actions can cause confusion.  A possible mitigation could be extending the fluent syntax to step 2, policy configuration, eg:
+The number of overloads available to configure policies and execute actions can cause confusion.  
+
+A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below could reduce the burden.
 
 ```csharp
 // Syntax under consideration
@@ -55,13 +63,7 @@ Policy
   .Execute(...);
 ```
 
-**EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome!
-
-# Lower priority at present
-
-_awaiting/seeking development resource, or evaluating importance_
-
-No items.
+**EDIT**: A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now also exists: comment welcome!
 
 # Inactive
 
