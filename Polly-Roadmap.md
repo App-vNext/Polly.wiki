@@ -30,10 +30,6 @@ The planned architecture envisages three layers:
 
 The layered architecture is intended to allow users to push metrics to any dashboard (eg AppInsights; Influx; Prometheus), including users writing their own plugins for custom dashboards if desired.
 
-An open question is at what point to ship those events/metrics 'off box'? (off the original host of the app).  Should the Polly metrics infrastructure take a view about whether aggregation of raw events into metrics should take place on the original box or not?
-
-There is a choice of format for shipping metrics/events off-box. Various event data formats exist, including [Reactive Streams](http://www.reactive-streams.org/); a cross-platform standard could facilitate interop to non .NET dashboards.
-
 _prototyping started, discussion transitioning to development_
 
 
