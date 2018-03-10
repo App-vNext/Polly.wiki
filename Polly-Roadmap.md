@@ -37,6 +37,16 @@ _prototyping started, discussion transitioning to development_
 
 _next after high-priority items_
 
+## Ability to execute delegates taking strongly-typed input parameters
+
+This proposes execute overloads giving the ability to execute delegates taking input parameters, without using closures, as discussed in [#271](https://github.com/App-vNext/Polly/issues/271#issuecomment-315565304): 
+
+```csharp
+TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
+```
+
+Polly v6.0 plans to deliver this.
+
 ## Circuit-breaker customisation
 
 Several user requests concern refining circuit-breaker behaviour:
