@@ -8,11 +8,11 @@ In high-throughput scenarios, it can also be beneficial to add jitter to wait-an
 
 Consider a given call path experiencing hundreds of calls per second where the underlying system suddenly fails. A fixed-progression exponential backoff can still generate peaks of load.  
 
-If the underlying system fails at time _t_, for example, and you have a fixed-progression backoff strategy generating retries after 2, 4, 8, 15 and 30 second intervals, you can expect to generate further specific jumps in load at _t + 2_, _t + 6_, _t + 14_ etc.  
+If the underlying system fails at time _t_, for example, and you have a fixed-progression backoff strategy generating retries after 2, 4, 8, 15 and 30 second intervals, you can expect to generate further specific jumps in load at _t + 2_, _t + 6_, _t + 14_ etc (or similar; if calls are timing out, real-world timings will be affected by the timeout).  
 
 [Jitter is a decorrelation strategy](https://brooker.co.za/blog/2015/03/21/backoff.html) which adds randomness to retry intervals to spread out load and thus avoid spikes.
 
-Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible, and jitter is easy to implement with existing overloads which allow you to dynamically calculate the duration to wait before retrying. 
+Jitter is not provided as an in-built configuration overload within Polly, as a number of different jitter strategies are possible, and jitter is relatively easy to implement with existing overloads which allow you to dynamically calculate the duration to wait before retrying. 
 
 ## Simple jitter
 
