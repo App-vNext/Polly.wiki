@@ -69,8 +69,7 @@ A possible mitigation could be splitting up the fluent syntax of step 2, policy 
 ```csharp
 // Syntax under consideration
 Policy
-  .Handle<HttpException>()
-  .Or<WebException>()
+  .Handle<HttpRequestException>()
   .Retry(3, i => TimeSpan.FromSeconds(Math.Pow(2,i)))
   .OnRetry(ex, timespan => ...)
   .Execute(...);

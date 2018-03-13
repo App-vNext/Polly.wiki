@@ -20,7 +20,7 @@ For example, you might define one retry policy to apply for all calls to a given
 ``` csharp
 public class SubsystemGateway()
 {
-    var retryPolicy = Policy.Handle<HttpException>().Retry(3);
+    var retryPolicy = Policy.Handle<HttpRequestException>().Retry(3);
 
     public SomeResult PlaceCallA()
     {
@@ -45,7 +45,7 @@ In the below example, the shared circuit-breaker means if multiple CallA failure
 ``` csharp
 public class SubsystemGateway()
 {
-    var breaker = Policy.Handle<HttpException>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
+    var breaker = Policy.Handle<HttpRequestException>().CircuitBreaker(5, TimeSpan.FromSeconds(10));
 
     public SomeResult PlaceCallA()
     {

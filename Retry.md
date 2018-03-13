@@ -4,11 +4,11 @@
 
 ```csharp
 RetryPolicy retry = Policy
-  .Handle<HttpException>()
+  .Handle<HttpRequestException>()
   .Retry(3);
 ```
 
-The above example will create a retry policy which will retry up to three times, an action which fails with an exception handled by the Policy.
+The above example will create a retry policy which will retry up to three times if an action fails with an exception handled by the Policy.
 
 _For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see https://github.com/App-vNext/Polly#retry._
 

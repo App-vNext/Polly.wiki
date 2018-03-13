@@ -8,14 +8,14 @@ _For_ rationale - _why use a circuit breaker? - see the general discussion of [t
 
 ```csharp
 CircuitBreakerPolicy breaker = Policy
-  .Handle<HttpException>()
+  .Handle<HttpRequestException>()
   .CircuitBreaker(
     exceptionsAllowedBeforeBreaking: 2, 
     durationOfBreak: TimeSpan.FromMinutes(1)
   );
 ```
 
-The above example will create a circuit-breaker which would break after two consecutive exceptions of the handled type (`HttpException`) are thrown by actions executed through the policy.  The circuit would remain broken for 1 minute.  
+The above example will create a circuit-breaker which would break after two consecutive exceptions of the handled type (`HttpRequestException`) are thrown by actions executed through the policy.  The circuit would remain broken for 1 minute.  
 
 _For full circuit-breaker syntax and overloads, see https://github.com/App-vNext/Polly#circuit-breaker._
 
