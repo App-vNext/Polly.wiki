@@ -46,34 +46,38 @@ Throws:
 
 `TimeoutStrategy.Optimistic` assumes delegates you execute support [co-operative cancellation](https://msdn.microsoft.com/en-us/library/dd997364.aspx) (ie honor `CancellationToken`s).  
 
-The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses its trust in the executed delegate to honor cancellation, to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, for optimistic timeout to work:
+The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses the fact that the executed delegate honors cancellation to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, and the executed delegate must honor that token:
 
 ```
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 HttpResponseMessage httpResponse = await _timeoutPolicy
-    .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), CancellationToken.None));
-    // You must execute a delgate which responds to a CancellationToken input parameter (as above).
-    // In this case, CancellationToken.None is passed into the execution, as you have no independent cancellation control you wish to add to the cancellation provided by TimeoutPolicy.
+    .ExecuteAsync(
+        async ct => await httpClient.GetAsync(requestEndpoint, ct), // Execute a delegate which responds to a CancellationToken input parameter.
+        CancellationToken.None // CancellationToken.None here indicates have no independent cancellation control you wish to add to the cancellation provided by TimeoutPolicy.
+    );
 ```
 
 You can also combine your own `CancellationToken` (perhaps to carry independent cancellation signalled by the user). For example:
 
 ```
 CancellationTokenSource userCancellationSource = new CancellationTokenSource();
-// userCancellationSource perhaps hooked up to the user clicking a 'cancel' button
+// userCancellationSource perhaps hooked up to the user clicking a 'cancel' button, or other independent cancellation
 
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 
 HttpResponseMessage httpResponse = await _timeoutPolicy
-    .ExecuteAsync(async ct => await httpClient.GetAsync(requestEndpoint, ct), userCancellationSource.Token));
-    // GetAsync(...) will be cancelled when either the timeout occurs, or the userCancellationSource is signalled.
+    .ExecuteAsync(
+        async ct => await httpClient.GetAsync(requestEndpoint, ct), 
+        userCancellationSource.Token
+        );
+    // GetAsync(...) will be cancelled when either the timeout occurs, or userCancellationSource is signalled.
 ```
 
 We recommend using optimistic timeout wherever possible, as it consumes less resource.  Optimistic timeout is the default.  
 
 ### Pessimistic timeout
 
-`TimeoutStrategy.Pessimistic` recognises that there are cases where you need to execute delegates which have no in-built timeout, and do not honor cancellation.   
+`TimeoutStrategy.Pessimistic` recognises that there are cases where you need to execute delegates which have no in-built timeout, and do not honor cancellation.  
 
 `TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
 
