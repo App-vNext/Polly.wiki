@@ -31,7 +31,7 @@ Every single call through a Polly policy carries an instance of `Context` with i
 
 ## ExecutionKey
 
-_Considering renaming this_ `OperationKey`, `CallSiteKey` _or_ `UsageKey` from v6.0.  _Perhaps a clearer representation of its function, and more clearly distinguished from_ `ExecutionGuid`.  See [#426](https://github.com/App-vNext/Polly/issues/426).
+_Proposed to rename this_ `OperationKey` from v6.0.  _Perhaps a clearer representation of its function, and more clearly distinguished from_ `ExecutionGuid`.  See [#426](https://github.com/App-vNext/Polly/issues/426).  Other options: `CallSiteKey` _or_ `UsageKey`.
 
 | Key type | ExecutionKey |
 | --- | --- |
@@ -45,7 +45,7 @@ _Considering renaming this_ `OperationKey`, `CallSiteKey` _or_ `UsageKey` from v
 
 ## ExecutionGuid
 
-_Propose renaming this_ `CorrelationId` from v6.0.  See [#426](https://github.com/App-vNext/Polly/issues/426).
+_Proposed to rename this_ `CorrelationId` from v6.0.  See [#426](https://github.com/App-vNext/Polly/issues/426).
 
 | Key type | ExecutionGuid |
 | --- | --- |
