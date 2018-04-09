@@ -160,4 +160,32 @@ Instead, Polly's [interfaces](Polly-and-interfaces) group what is common to non-
 
 At the base class level, `IsPolicy` is a marker interface, signifying 'this is some kind of policy'.  <br/>`IsPolicy` contains what is common to the base classes `Policy` and `Policy<TResult>`.
 
+## When you hold a non-generic policy but need a generic policy
 
+Some policies naturally define in the non-generic form, as they are not reactive to results:
+
+```
+IAsyncPolicy timeout = Policy.TimeoutAsync(10);
+```
+
+Policy consumers may however sometimes _require_ a generic policy.  `HttpClientFactory` in ASP.NET Core 2.1, for example, configures policies for use with `HttpClient` calls.  All these policies govern executions returning `HttpResponseMessage`, so the configuration overloads only accept generic policies `IAsyncPolicy<HttpResponseMessage>`.
+
+From Polly v5.9.0, Polly offers helper extension methods to facilitate the conversion:
+
+```
+// non-generic ISyncPolicy -> ISyncPolicy<TResult>
+ISyncPolicy timeout = Policy.Timeout(10);
+ISyncPolicy<TResult> genericVersion = timeout.AsPolicy<TResult>();
+
+// non-generic IAsyncPolicy -> IAsyncPolicy<TResult>
+IAsyncPolicy timeout = Policy.TimeoutAsync(10);
+IAsyncPolicy<HttpResponseMessage> httpTimeout = timeout.AsAsyncPolicy<HttpResponseMessage>();
+```
+
+Note that all policies can be defined _natively_ in the generic form.  For instance, the `TimeoutPolicy` above can be defined:
+
+```
+IAsyncPolicy<HttpResponseMessage> httpTimeout = Policy.TimeoutAsync<HttpResponseMessage>(10);
+```
+
+The helper method `.AsAsyncPolicy<HttpResponseMessage>()` exists simply for those times when you already have an `IAsyncPolicy` in hand.
