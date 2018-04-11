@@ -29,25 +29,25 @@ Every single call through a Polly policy carries an instance of `Context` with i
 | How specified? | extension method `.WithPolicyKey(string policyKey)` on `Policy`; set-once-only enforced |
 | How  exposed? |  `Policy.PolicyKey`; exposed to execution as `Context.PolicyKey` |
 
-## ExecutionKey
+## OperationKey
 
-_Proposed to rename this_ `OperationKey` from v6.0.  _Perhaps a clearer representation of its function, and more clearly distinguished from_ `ExecutionGuid`.  See [#426](https://github.com/App-vNext/Polly/issues/426).  Other options: `CallSiteKey` _or_ `UsageKey`.
+Renamed `OperationKey` from v5.9.  Prior, was `ExecutionKey`.  See [#426](https://github.com/App-vNext/Polly/issues/426).  
 
-| Key type | ExecutionKey |
+| Key type | OperationKey |
 | --- | --- |
 | Description / Purpose | A unique key for each _call site usage_ of a policy.  (A single policy instance may be re-used in multiple code locations (see [wiki](Some-policy-patterns))). |
 | Primary use | Used by `CachePolicy` as the cache key for the given execution |
 | Additional use | Include in emitted events/stats/logging, to indicate _where_ policy in use |
 | Default if not set | null |
 | Behaviour in PolicyWrap | Takes value passed by any preceding policy in the wrap |
-| How  specified? | by passing a `new Context(executionKey)` with the Execute call |
-| How  exposed? | `Context.ExecutionKey` |
+| How  specified? | by passing a `new Context(operationKey)` with the Execute call |
+| How  exposed? | `Context.OperationKey` |
 
-## ExecutionGuid
+## CorrelationId
 
-_Proposed to rename this_ `CorrelationId` from v6.0.  See [#426](https://github.com/App-vNext/Polly/issues/426).
+Renamed `CorrelationId` from v5.9.  Prior, was `ExecutionGuid`.  See [#426](https://github.com/App-vNext/Polly/issues/426).
 
-| Key type | ExecutionGuid |
+| Key type | CorrelationId |
 | --- | --- |
 | Description / Purpose | A unique GUID for each _invocation_ through a policy |
 | Primary use | Distinguish individual calls through the policy, so that stats-interpreting code can distinguish calls in multi-threaded environment |
@@ -55,7 +55,7 @@ _Proposed to rename this_ `CorrelationId` from v6.0.  See [#426](https://github.
 | Default if not set | `Guid.NewGuid()` |
 | Behaviour in PolicyWrap | Takes value passed by any preceding policy in the wrap |
 | How specified? | not for the user to specify - generated randomly by each call to Execute |
-| How exposed? | `Context.ExecutionGuid` |
+| How exposed? | `Context.CorrelationId` |
 
 # Usage 
 
@@ -67,23 +67,23 @@ var policy = Policy
     .Handle<DataAccessException>()
     .Retry(3, onRetry: (exception, retryCount, context) =>
        {
-           logger.Error($"Retry {retryCount} of {context.PolicyKey} at {context.ExecutionKey}, due to: {exception}.");
+           logger.Error($"Retry {retryCount} of {context.PolicyKey} at {context.OperationKey}, due to: {exception}.");
        })
     .WithPolicyKey("MyDataAccessPolicy");
 
-// Identify call sites with an ExecutionKey, by passing in a Context
+// Identify call sites with an OperationKey, by passing in a Context
 var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails"));
 
 // "MyDataAccessPolicy" -> context.PolicyKey 
-// "GetCustomerDetails  -> context.ExecutionKey
+// "GetCustomerDetails  -> context.OperationKey
 
 
-// Pass additional custom information from call site into execution context 
+// Pass additional custom information from call site into the context
 var policy = Policy
     .Handle<DataAccessException>()
     .Retry(3, onRetry: (exception, retryCount, context) =>
        {
-           logger.Error($"Retry {retryCount} of {context.PolicyKey} at {context.ExecutionKey}, getting {context["Type"]} of id {context["Id"]}, due to: {exception}.  ExecutionGuid: {context.ExecutionGuid}");
+           logger.Error($"Retry {retryCount} of {context.PolicyKey} at {context.OperationKey}, getting {context["Type"]} of id {context["Id"]}, due to: {exception}.  CorrelationId: {context.CorrelationId}");
        })
     .WithPolicyKey("MyDataAccessPolicy");
 
