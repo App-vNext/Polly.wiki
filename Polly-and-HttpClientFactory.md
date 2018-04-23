@@ -1,0 +1,239 @@
+# Using Polly with HttpClient factory from ASPNET Core 2.1
+
+**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call.
+
+## What is HttpClient factory?
+
+From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient factory is a factory that [simplifies the management and usage of `HttpClient`](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) in three ways. It:
+
++ allows you to name and configure logical `HttpClient`s. For instance, you may configure a client that is pre-configured to access the github API;
+
++ manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) problems);
+
++ provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, or resilience with Polly.
+
+The [Microsoft early announcement](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) speaks more to these topics, and [Steve Gordon](https://github.com/stevejgordon/)'s pair of blog posts ([1](https://www.stevejgordon.co.uk/introduction-to-httpclientfactory-aspnetcore); [2](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore)) are also an excellent read for deeper background and some great worked examples.
+
+## Using Polly with IHttpClientFactory
+
+### Step 1 Reference the latest ASPNET Core 2.1 packages
+
+Have your project grab the latest ASPNET Core 2.1 packages from nuget.  You'll typically need the AspNetCore metapackage, and the extension package `Microsoft.Extensions.Http.Polly`.
+
+    <Project Sdk="Microsoft.NET.Sdk.Web">
+      <PropertyGroup>
+        <TargetFramework>netcoreapp2.1</TargetFramework>
+      </PropertyGroup>
+
+      <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.App" Version="2.1.0-preview2-final" />
+        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="2.1.0-preview2-final" />
+      </ItemGroup>
+  
+    </Project>
+
+_Note_: later versions of these packages may be available when you read this.
+
+### Step 2 Configure a client with Polly policies, in Startup
+
+#### Define a named `HttpClient` configuration
+
+In your standard `Startup.ConfiguresServices(...)` method, start by configuring a named client as below: 
+
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddHttpClient("GitHub", client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+        });
+
+        // ...
+    }
+
+(We've used magic strings for clarity, but of course you can draw those from config.)
+
+We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [Microsoft post](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  These include using typed clients if you prefer that.
+
+#### Fluently extend that client configuration with Polly policies
+
+To apply Polly policies, you simply extend the above example with some fluent configuration:
+
+        services.AddHttpClient("GitHub", client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+        })
+        .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        }));
+
+The overload `.AddTransientHttpErrorPolicy(...)` is one of a number of options, which we'll look at after covering the basics.
+
+### Step 3 Consuming the configured HttpClient
+
+For completeness, here's an example of consuming the configured `HttpClient`.  For a named client (as the above example), take an `IHttpClientFactory` by dependency injection at the usage site, and use the factory to obtain an `HttpClient` configured to the specification you defined in `Startup`:
+
+    public class MyController : Controller
+    {
+        private readonly IHttpClientFactory _httpClientFactory;
+ 
+        public MyController(IHttpClientFactory httpClientFactory)
+        {
+            _httpClientFactory = httpClientFactory;
+        }
+ 
+        public Task<IActionResult> SomeAction()
+        {
+            var client = _httpClientFactory.CreateClient("GitHub");
+            return Ok(await client.GetStringAsync("/someapi"));
+        }
+    }
+
+Again, [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) and [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx)'s blogs give richer examples, including if you prefer typed clients.
+
+## How are the Polly policies applied?
+
+The policy or policies configured on your `HttpClient` are applied to outbound calls as [Polly-oriented `DelegatingHandler`s](https://github.com/aspnet/HttpClientFactory/blob/dev/src/Microsoft.Extensions.Http.Polly/PolicyHttpMessageHandler.cs).  
+
+This means they will be applied to all outgoing calls through that configured `HttpClient`.
+
+If you've tried to hand-craft retries outside calls to `HttpClient.DoSomethingAsync(...)` in the past, you may have discovered that an `HttpRequestMessage` cannot be reused once sent (doing so raises an `InvalidOperationException`).  The `DelegatingHandler` approach avoids this problem.
+
+## Configuring the Polly policies: richer options
+
+### What is `.AddTransientHttpErrorPolicy(...)`?
+
+The example in Step 2 above used a new convenience method, `.AddTransientHttpErrorPolicy(...)`.  This configures a policy to handle errors typical of Http calls:
+
++ Network failures (`System.Net.Http.HttpRequestException`)
++ HTTP 5XX status codes (server errors)
++ HTTP 408 status code (request timeout)
+
+This is a convenience option, but not mandatory.  If it doesn't suit your needs - which you should think through - you can still use any Polly policy.
+
+### Using any policy configured via the traditional Polly syntax
+
+Overloads are available taking any `IAsyncPolicy<HttpResponseMessage>`, so you can define and apply any kind of policy:
+
+        var retryPolicy = Policy.Handle<HttpRequestException>()
+            .OrResult<HttpResponseMessage>(response => MyCustomResponsePredicate(response))
+            .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        }));
+
+        services.AddHttpClient("GitHub", client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+        })
+        .AddPolicyHandler(retryPolicy);
+
+As well as Polly's _reactive_ policies (such as retry and circuit-breaker), this means you can also use _proactive_ policies such as timeout:
+
+        var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);
+
+        services.AddHttpClient(/* etc */)
+            .AddPolicyHandler(timeoutPolicy);
+
+All calls through `HttpClient` return an `HttpResponseMessage`, so the policies configured must be of type `IAsyncPolicy<HttpResponseMessage>`.  Non-generic policies `IAsyncPolicy` can also be converted to `IAsyncPolicy<HttpResponseMessage>` with a simple convenience method:
+
+        var timeoutPolicy = Policy.TimeoutAsync(10);
+
+        services.AddHttpClient(/* etc */)
+            .AddPolicyHandler(timeoutPolicy.AsAsyncPolicy<HttpResponseMessage>());
+
+### Extending the convenience `.AddTransientHttpErrorPolicy(...)` definition
+
+The definition of errors handled by `.AddTransientHttpErrorPolicy(...)` is also available via a Polly extension package, Polly.Extensions.Http ([github](https://github.com/App-vNext/Polly.Extensions.Http); [nuget](https://www.nuget.org/packages/Polly.Extensions.Http)).  
+
+Using this allows you to take the base definition (`System.Net.Http.HttpRequestException`, HTTP 5XX, HTTP 408) and extend on it.  For example, the policy configured below would handle status code 429 additionally:
+
+    using Polly.Extensions.Http; // Assuming installed via nuget: Polly.Extensions.Http or Polly.Extensions.Http-Signed
+
+    // ..
+
+    var policy = HttpPolicyExtensions
+      .HandleTransientHttpError()
+      .OrResult(response => (int)response.StatusCode == 429) // RetryAfter
+      .WaitAndRetryAsync(/* etc */)
+
+
+
+### Applying multiple policies
+
+All overloads for configuring policies can also be chained to apply multiple policies:
+
+        services.AddHttpClient(/* etc */)
+            .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+            {
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(10)
+            }))
+            .AddTransientHttpErrorPolicy(builder => builder.CircuitBreakerAsync(
+                exceptionsAllowedBeforeBreaking: 3,
+                durationOfBreak: TimeSpan.FromSeconds(30)
+            );
+
+#### What order are multiple policies applied in?
+
+When you configure multiple policies (as in the above example), the policies are applied to the call from outer (first-configured) to inner (last-configured) order.  
+
+In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker.  This ordering was chosen because the circuit-breaker may change state in any period (1, 5 or 10 seconds) that the retry policy is waiting between retries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
+
+#### How does this compare to `PolicyWrap`?
+
+For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap), configuring multiple policies with the pattern shown above is entirely equivalent to using a `PolicyWrap`.  All the [usage recommendations in the `PolicyWrap` wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap#usage-recommendations) apply.
+
+
+## Use Case: Applying timeouts
+
+`HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And what about Polly's `TimeoutPolicy`? 
+
++ `HttpClient.Timeout` will apply as an _overall timeout_ to the entire call through `HttpClient`, including all retries.
++ To apply a _timeout-per-try_, use a Polly `TimeoutPolicy` inside a `RetryPolicy`.
+
+In this case, you would probably want the retry policy to retry if each individual retry timed out.  To do this, make the retry policy handle the `TimeoutRejectedExecption` which Polly's timeout policy throws.  
+
+This example uses the Polly.Extensions.Http package described earlier, to extend the convenience error set (`HttpRequestException`, HTTP 5XX, and HTTP 408) with extra handling:
+
+    using Polly.Extensions.Http;
+
+    var retryPolicy = HttpPolicyExtensions
+        .HandleTransientHttpError()
+        .Or<TimeoutRejectedException>() // thrown by Polly's TimeoutPolicy if the inner execution times out
+        .WaitAndRetryAsync(new[]
+            {
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(10)
+            });
+
+    var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);  
+
+    serviceCollection.AddHttpClient(/* etc */)
+        .AddPolicyHandler(retryPolicy)
+        .AddPolicyHandler(timeoutPolicy);
+
+
+## Use Case: scoping of CircuitBreakers
+
+Policies applied to a named `HttpClient` configuration are shared across all calls through that `HttpClient`.  
+
+For the stateful policy circuit-breaker, this means that all calls through a named `HttpClient` configured with a circuit-breaker will share the same circuit state.  
+
+This usually plays well with `HttpClient`s configured via HttpClient factory, because those `HttpClient`s typically define a common `BaseAddress`, meaning all calls are to some endpoint on that same `BaseAddress`.  This means that we might reasonably expect that if one endpoint on that `BaseAddress` is unavailable, others will be too.  The scoping then plays well: if calls to one endpoint through that `HttpClient` configuration break the circuit, the circuit will also be broken for others.
+
+If, however, this 'shared' scoping of the circuit-breaker is not what you desire, define separate 
+named `HttpClient` instances where you want to define separate circuit-breakers.
+
+# Going forward
+
+Going forward, Polly v6 will provide logging integrated with HttpClient factory, so that policies applied to clients configured via HttpClientFactory will log, out-of-the-box, to any loggers that may be configured on the named `HttpClient` instance.
