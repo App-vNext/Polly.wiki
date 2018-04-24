@@ -1,6 +1,6 @@
 # Using Polly with HttpClient factory from ASPNET Core 2.1
 
-**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call.
+**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among a number of other benefits).
 
 ## What is HttpClient factory?
 
@@ -10,7 +10,7 @@ From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient fact
 
 + manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) problems);
 
-+ provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, or resilience with Polly.
++ provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, service discovery, or resilience with Polly.
 
 The [Microsoft early announcement](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) speaks more to these topics, and [Steve Gordon](https://github.com/stevejgordon/)'s pair of blog posts ([1](https://www.stevejgordon.co.uk/introduction-to-httpclientfactory-aspnetcore); [2](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore)) are also an excellent read for deeper background and some great worked examples.
 
@@ -51,7 +51,7 @@ In your standard `Startup.ConfiguresServices(...)` method, start by configuring 
         // ...
     }
 
-(We've used magic strings for clarity, but of course you can draw those from config.)
+(We've used magic strings for clarity, but of course you can obtain those from config.)
 
 We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [Microsoft post](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  These include using typed clients if you prefer that.
 
