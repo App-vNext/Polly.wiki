@@ -24,6 +24,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[NoOp]]
 1. [[PolicyRegistry]]
    - [[Dynamic reconfiguration during running]]
+1. [[Polly and HttpClientFactory]]
 1. [[Asynchronous action execution]]
 1. [[Handling InnerExceptions and AggregateExceptions]]
 1. [[Keys and Context Data]]
