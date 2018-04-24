@@ -1,6 +1,6 @@
 # Using Polly with HttpClient factory from ASPNET Core 2.1
 
-**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among a number of other benefits).
+**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among other benefits).
 
 ## What is HttpClient factory?
 
@@ -8,7 +8,7 @@ From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient fact
 
 + allows you to name and configure logical `HttpClient`s. For instance, you may configure a client that is pre-configured to access the github API;
 
-+ manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) problems);
++ manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) aspects);
 
 + provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, service discovery, or resilience with Polly.
 
