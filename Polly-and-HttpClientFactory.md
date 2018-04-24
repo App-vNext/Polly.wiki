@@ -186,7 +186,7 @@ All overloads for configuring policies can also be chained to apply multiple pol
 
 When you configure multiple policies (as in the above example), the policies are applied to the call from outer (first-configured) to inner (last-configured) order.  
 
-In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker, which in turn makes the underlying http call.  This ordering was chosen because the circuit-breaker may change state in of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
+In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker, which in turn makes the underlying http call.  This ordering was chosen because the circuit-breaker may change state in one of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
 
 #### How does this compare to `PolicyWrap`?
 
