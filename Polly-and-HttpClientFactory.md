@@ -93,11 +93,11 @@ For completeness, here's an example of consuming the configured `HttpClient`.  F
         }
     }
 
-Again, [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) and [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx)'s blogs give richer examples, including if you prefer typed clients.
+Again, [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore)'s and [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx)'s blogs give richer examples, including if you prefer typed clients.
 
 ## How are the Polly policies applied?
 
-The policy or policies configured on your `HttpClient` are applied to outbound calls as [Polly-oriented `DelegatingHandler`s](https://github.com/aspnet/HttpClientFactory/blob/dev/src/Microsoft.Extensions.Http.Polly/PolicyHttpMessageHandler.cs).  
+The policy or policies configured on your `HttpClient` are applied to outbound calls by [Polly-oriented `DelegatingHandler`s](https://github.com/aspnet/HttpClientFactory/blob/dev/src/Microsoft.Extensions.Http.Polly/PolicyHttpMessageHandler.cs).  
 
 This means they will be applied to all outgoing calls through that configured `HttpClient`.
 
@@ -153,14 +153,14 @@ All calls through `HttpClient` return an `HttpResponseMessage`, so the policies 
 
 The definition of errors handled by `.AddTransientHttpErrorPolicy(...)` is also available via a Polly extension package, Polly.Extensions.Http ([github](https://github.com/App-vNext/Polly.Extensions.Http); [nuget](https://www.nuget.org/packages/Polly.Extensions.Http)).  
 
-Using this allows you to take the base definition (`HttpRequestException`, HTTP 5XX, HTTP 408) and extend on it.  For example, the policy configured below would handle status code 429 additionally:
+Using this allows you to take the base specification of errors to handle (`HttpRequestException`, HTTP 5XX, HTTP 408) and extend it.  For example, the policy configured below would handle status code 429 additionally:
 
     using Polly.Extensions.Http; // Assuming installed via nuget: Polly.Extensions.Http or Polly.Extensions.Http-Signed
 
     // ..
 
     var policy = HttpPolicyExtensions
-      .HandleTransientHttpError()
+      .HandleTransientHttpError() // HttpRequestException, 5XX and 408
       .OrResult(response => (int)response.StatusCode == 429) // RetryAfter
       .WaitAndRetryAsync(/* etc */)
 
@@ -184,9 +184,17 @@ All overloads for configuring policies can also be chained to apply multiple pol
 
 #### What order are multiple policies applied in?
 
-When you configure multiple policies (as in the above example), the policies are applied to the call from outer (first-configured) to inner (last-configured) order.  
+When you configure multiple policies (as in the above example), the policies are applied to each call from outer (first-configured) to inner (last-configured) order.  
 
-In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker, which in turn makes the underlying http call.  This ordering was chosen because the circuit-breaker may change state in one of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
+In the above example, the call will:
+
+1. first be placed through the (outer) retry policy, which will in turn:
+2. place the call through the (inner) circuit-breaker, which in turn:
+3. makes the underlying http call.  
+
+This ordering was chosen because the circuit-breaker may change state in one of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit is re-checked as part of the action of making a retry.
+
+The above example applies two policies (retry and circuit-breaker), but any number is possible.  A common useful combination might be to apply a retry, a circuit-breaker, and a timeout-per-try (see below).
 
 #### How does this compare to `PolicyWrap`?
 
@@ -195,12 +203,12 @@ For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Poll
 
 ## Use Case: Applying timeouts
 
-`HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And what about Polly's `TimeoutPolicy`? 
+`HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And where does Polly's `TimeoutPolicy` fit? 
 
-+ `HttpClient.Timeout` will apply as an _overall timeout_ to the entire call through `HttpClient`, including all retries.
-+ To apply a _timeout-per-try_, have the `RetryPolicy` wrap a Polly `TimeoutPolicy`.
++ `HttpClient.Timeout` will apply as an _overall timeout_ to each entire call through `HttpClient`, including all tries and waits between retries.
++ To apply a _timeout-per-try_, configure a `RetryPolicy` before a Polly `TimeoutPolicy`.
 
-In this case, you may want the retry policy to retry if any individual try timed out.  To do this, make the retry policy handle the `TimeoutRejectedExecption` which Polly's timeout policy throws.  
+In this case, you may want the retry policy to retry if any individual try timed out.  To do this, make the retry policy handle the `TimeoutRejectedException` which Polly's timeout policy throws.  
 
 This example uses the Polly.Extensions.Http package described earlier, to extend the convenience error set (`HttpRequestException`, HTTP 5XX, and HTTP 408) with extra handling:
 
@@ -208,7 +216,7 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
 
     var retryPolicy = HttpPolicyExtensions
         .HandleTransientHttpError()
-        .Or<TimeoutRejectedException>() // thrown by Polly's TimeoutPolicy if the inner execution times out
+        .Or<TimeoutRejectedException>() // thrown by Polly's TimeoutPolicy if the inner call times out
         .WaitAndRetryAsync(new[]
             {
                 TimeSpan.FromSeconds(1),
@@ -216,25 +224,29 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
                 TimeSpan.FromSeconds(10)
             });
 
-    var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);  
+    var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10); // Timeout for an individual try
 
-    serviceCollection.AddHttpClient(/* etc */)
-        .AddPolicyHandler(retryPolicy)
-        .AddPolicyHandler(timeoutPolicy);
+    serviceCollection.AddHttpClient("GitHub", client =>
+    {
+        client.BaseAddress = new Uri("https://api.github.com/");
+        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+        client.Timeout = TimeSpan.FromSeconds(60) // Overall timeout across all tries
+    })
+    .AddPolicyHandler(retryPolicy)
+    .AddPolicyHandler(timeoutPolicy);
 
 
-## Use Case: scoping of CircuitBreakers
+## Use Case: scoping CircuitBreakers and Bulkheads
 
 Policies applied to a named `HttpClient` configuration are shared across all calls through that `HttpClient` configuration.  
 
-For the stateful policy [circuit breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker), this means that all calls through a named `HttpClient` configured with a circuit-breaker will share the same circuit state.  
+For the stateful policy [circuit breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker), this means that all calls through a named `HttpClient` configured with a circuit-breaker will share that same circuit state.  
 
-This usually plays well with `HttpClient`s configured via HttpClient factory, because those `HttpClient`s typically define a common `BaseAddress`, meaning all calls are to some endpoint on that same `BaseAddress`.  This means that we might reasonably expect that if one endpoint on `BaseAddress` is unavailable, others will be too.  The scoping then plays well: if calls to one endpoint through that `HttpClient` configuration break the circuit, the circuit will also be broken for others.
+This usually plays well with `HttpClient`s configured via HttpClient factory, because those `HttpClient`s typically define a common `BaseAddress`, meaning all calls are to some endpoint on that same `BaseAddress`.  In that case, we might expect that if one endpoint on `BaseAddress` is unavailable, others will be too.  The scoping then plays well: if calls to one endpoint through that `HttpClient` configuration break the circuit, the circuit will also be broken for others.
 
-If, however, this 'shared' scoping of the circuit-breaker is not what you desire, define separate 
-named `HttpClient` instances and configure each with a separate circuit-breaker policy instance.
+If, however, this 'shared' scoping of the circuit-breaker is not appropriate for your scenario, define separate named `HttpClient` instances and configure each with a separate circuit-breaker policy instance.
 
-The same consideration applies if you use Polly's other stateful policy, [`Bulkhead`](https://github.com/App-vNext/Polly/wiki/Bulkhead)
+The same consideration applies if you use Polly's other stateful policy, [`Bulkhead`](https://github.com/App-vNext/Polly/wiki/Bulkhead): with a Bulkhead policy applied to a named `HttpClient` configuration, the Bulkhead capacity will be shared across all calls placed through that `HttpClient`.
 
 # Going forward
 
