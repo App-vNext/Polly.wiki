@@ -192,6 +192,8 @@ In the above example, the call will:
 2. place the call through the (inner) circuit-breaker, which in turn:
 3. makes the underlying http call.  
 
+![multiplepolicyhttpmessagehandlers](https://user-images.githubusercontent.com/9608723/39209461-b9d004ec-47fd-11e8-8e16-0a378a9ee871.PNG)
+
 This ordering was chosen because the circuit-breaker may change state in one of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit is re-checked as part of the action of making a retry.
 
 The above example applies two policies (retry and circuit-breaker), but any number is possible.  A common useful combination might be to apply a retry, a circuit-breaker, and a timeout-per-try (see below).
