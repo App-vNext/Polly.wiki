@@ -153,7 +153,7 @@ All calls through `HttpClient` return an `HttpResponseMessage`, so the policies 
 
 The definition of errors handled by `.AddTransientHttpErrorPolicy(...)` is also available via a Polly extension package, Polly.Extensions.Http ([github](https://github.com/App-vNext/Polly.Extensions.Http); [nuget](https://www.nuget.org/packages/Polly.Extensions.Http)).  
 
-Using this allows you to take the base definition (`System.Net.Http.HttpRequestException`, HTTP 5XX, HTTP 408) and extend on it.  For example, the policy configured below would handle status code 429 additionally:
+Using this allows you to take the base definition (`HttpRequestException`, HTTP 5XX, HTTP 408) and extend on it.  For example, the policy configured below would handle status code 429 additionally:
 
     using Polly.Extensions.Http; // Assuming installed via nuget: Polly.Extensions.Http or Polly.Extensions.Http-Signed
 
@@ -186,7 +186,7 @@ All overloads for configuring policies can also be chained to apply multiple pol
 
 When you configure multiple policies (as in the above example), the policies are applied to the call from outer (first-configured) to inner (last-configured) order.  
 
-In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker.  This ordering was chosen because the circuit-breaker may change state in any period (1, 5 or 10 seconds) that the retry policy is waiting between retries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
+In the above example, the call will be placed first through the (outer) retry policy, which will in turn place the call through the (inner) circuit-breaker, which in turn makes the underlying http call.  This ordering was chosen because the circuit-breaker may change state in of those periods (1, 5 or 10 seconds) when the retry policy is waiting between tries.  The circuit-breaker is configured 'inside' the retry, so that the circuit state is re-checked as part of the action of making a retry.
 
 #### How does this compare to `PolicyWrap`?
 
@@ -200,7 +200,7 @@ For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Poll
 + `HttpClient.Timeout` will apply as an _overall timeout_ to the entire call through `HttpClient`, including all retries.
 + To apply a _timeout-per-try_, use a Polly `TimeoutPolicy` inside a `RetryPolicy`.
 
-In this case, you would probably want the retry policy to retry if each individual retry timed out.  To do this, make the retry policy handle the `TimeoutRejectedExecption` which Polly's timeout policy throws.  
+In this case, you may want the retry policy to retry if any individual try timed out.  To do this, make the retry policy handle the `TimeoutRejectedExecption` which Polly's timeout policy throws.  
 
 This example uses the Polly.Extensions.Http package described earlier, to extend the convenience error set (`HttpRequestException`, HTTP 5XX, and HTTP 408) with extra handling:
 
@@ -225,14 +225,16 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
 
 ## Use Case: scoping of CircuitBreakers
 
-Policies applied to a named `HttpClient` configuration are shared across all calls through that `HttpClient`.  
+Policies applied to a named `HttpClient` configuration are shared across all calls through that `HttpClient` configuration.  
 
-For the stateful policy circuit-breaker, this means that all calls through a named `HttpClient` configured with a circuit-breaker will share the same circuit state.  
+For the stateful policy [circuit breaker](https://github.com/App-vNext/Polly/wiki/Circuit-Breaker), this means that all calls through a named `HttpClient` configured with a circuit-breaker will share the same circuit state.  
 
-This usually plays well with `HttpClient`s configured via HttpClient factory, because those `HttpClient`s typically define a common `BaseAddress`, meaning all calls are to some endpoint on that same `BaseAddress`.  This means that we might reasonably expect that if one endpoint on that `BaseAddress` is unavailable, others will be too.  The scoping then plays well: if calls to one endpoint through that `HttpClient` configuration break the circuit, the circuit will also be broken for others.
+This usually plays well with `HttpClient`s configured via HttpClient factory, because those `HttpClient`s typically define a common `BaseAddress`, meaning all calls are to some endpoint on that same `BaseAddress`.  This means that we might reasonably expect that if one endpoint on `BaseAddress` is unavailable, others will be too.  The scoping then plays well: if calls to one endpoint through that `HttpClient` configuration break the circuit, the circuit will also be broken for others.
 
 If, however, this 'shared' scoping of the circuit-breaker is not what you desire, define separate 
-named `HttpClient` instances where you want to define separate circuit-breakers.
+named `HttpClient` instances and configure each with a separate circuit-breaker policy instance.
+
+The same consideration applies if you use Polly's other stateful policy, [`Bulkhead`](https://github.com/App-vNext/Polly/wiki/Bulkhead)
 
 # Going forward
 
