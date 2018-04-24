@@ -198,7 +198,7 @@ For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Poll
 `HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And what about Polly's `TimeoutPolicy`? 
 
 + `HttpClient.Timeout` will apply as an _overall timeout_ to the entire call through `HttpClient`, including all retries.
-+ To apply a _timeout-per-try_, use a Polly `TimeoutPolicy` inside a `RetryPolicy`.
++ To apply a _timeout-per-try_, have the `RetryPolicy` wrap a Polly `TimeoutPolicy`.
 
 In this case, you may want the retry policy to retry if any individual try timed out.  To do this, make the retry policy handle the `TimeoutRejectedExecption` which Polly's timeout policy throws.  
 
