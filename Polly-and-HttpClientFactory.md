@@ -250,6 +250,6 @@ If, however, this 'shared' scoping of the circuit-breaker is not appropriate for
 
 The same consideration applies if you use Polly's other stateful policy, [`Bulkhead`](https://github.com/App-vNext/Polly/wiki/Bulkhead): with a Bulkhead policy applied to a named `HttpClient` configuration, the Bulkhead capacity will be shared across all calls placed through that `HttpClient`.
 
-# Going forward
+# Roadmap
 
-Going forward, Polly v6 will provide logging integrated with HttpClient factory, so that policies applied to clients configured via HttpClient factory will log, out-of-the-box, to any loggers that may be configured on the named `HttpClient` instance.
+Going forward, Polly v6 and a future ASPNET Core release intend to integrate policy logging with HttpClient factory, so that policies applied to clients configured via HttpClient factory will log - with no extra user configuration needed - to the same loggers used by the `HttpClient` instance.
