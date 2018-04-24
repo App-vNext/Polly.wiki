@@ -1,6 +1,6 @@
 # Using Polly with HttpClient factory from ASPNET Core 2.1
 
-**TL;DR** HttpClientFactory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among other benefits).
+**TL;DR** HttpClient factory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among other benefits).
 
 ## What is HttpClient factory?
 
@@ -252,4 +252,4 @@ The same consideration applies if you use Polly's other stateful policy, [`Bulkh
 
 # Going forward
 
-Going forward, Polly v6 will provide logging integrated with HttpClient factory, so that policies applied to clients configured via HttpClientFactory will log, out-of-the-box, to any loggers that may be configured on the named `HttpClient` instance.
+Going forward, Polly v6 will provide logging integrated with HttpClient factory, so that policies applied to clients configured via HttpClient factory will log, out-of-the-box, to any loggers that may be configured on the named `HttpClient` instance.
