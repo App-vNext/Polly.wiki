@@ -232,7 +232,7 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
     {
         client.BaseAddress = new Uri("https://api.github.com/");
         client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
-        client.Timeout = TimeSpan.FromSeconds(60) // Overall timeout across all tries
+        client.Timeout = TimeSpan.FromSeconds(60); // Overall timeout across all tries
     })
     .AddPolicyHandler(retryPolicy)
     .AddPolicyHandler(timeoutPolicy);
