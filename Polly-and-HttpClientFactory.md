@@ -10,7 +10,7 @@ From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient fact
 
 + manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) aspects);
 
-+ provides configurable logging via (`ILogger`) for all requests and responses performed by clients created with the factory;
++ provides configurable logging (via `ILogger`) for all requests and responses performed by clients created with the factory;
 
 + provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, service discovery, or resilience with Polly.
 
