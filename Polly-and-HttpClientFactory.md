@@ -4,11 +4,13 @@
 
 ## What is HttpClient factory?
 
-From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient factory is a factory that [simplifies the management and usage of `HttpClient`](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) in three ways. It:
+From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient factory is a factory that [simplifies the management and usage of `HttpClient`](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) in four ways. It:
 
 + allows you to name and configure logical `HttpClient`s. For instance, you may configure a client that is pre-configured to access the github API;
 
 + manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) aspects);
+
++ provides configurable logging via (ILogger) for all requests and responses performed by clients created with the factory;
 
 + provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, service discovery, or resilience with Polly.
 
