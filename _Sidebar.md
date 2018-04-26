@@ -27,7 +27,6 @@
 1. [[Keys and Context Data]]
 1. [[Non generic and generic policies]]
 1. [[Polly and interfaces]]
-1. [[Polly and HttpClientFactory]]
 1. [[Some policy patterns]]
 1. [[Debugging with Polly in Visual Studio]]
 1. [[Unit-testing with Polly]]
