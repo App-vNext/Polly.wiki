@@ -18,8 +18,8 @@ The following existing implementations are available via separate nuget packages
 
 | Package  | Description | Supported targets|
 | :------------ |:------------- |------------- |
-| `Polly.Caching.MemoryCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.memorycache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.MemoryCache))</sub>|An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
-|`Polly.Caching.IDistributedCache`<br/><sub>([nuget](nuget.org/packages/polly.caching.idistributedcache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.IDistributedCache))</sub> | Supports any implementation of  .NET Core's [`IDistributedCache`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.caching.distributed.idistributedcache), including the [Redis implementation and SQL-server-based implementations that Microsoft provides](https://docs.microsoft.com/en-us/aspnet/core/performance/caching/distributed). | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+| `Polly.Caching.MemoryCache`<br/><sub>([nuget](https://nuget.org/packages/polly.caching.memorycache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.MemoryCache))</sub>|An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+|`Polly.Caching.IDistributedCache`<br/><sub>([nuget](https://nuget.org/packages/polly.caching.idistributedcache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.IDistributedCache))</sub> | Supports any implementation of  .NET Core's [`IDistributedCache`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.caching.distributed.idistributedcache), including the [Redis implementation and SQL-server-based implementations that Microsoft provides](https://docs.microsoft.com/en-us/aspnet/core/performance/caching/distributed). | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 
 New cache providers can also be implemented against the [easy to fulfil `ISyncCacheProvider` and `IAsyncCacheProvider` interfaces](Implementing-new-cache-providers).
 
@@ -153,7 +153,7 @@ The following existing serializers are available for use with Polly policies:
 
 | Package  | Description | Supported targets|
 | :------------ |:------------- |------------- |
-| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](https://nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
 
 [See here](Implementing-cache-serializers#using-a-serializer-with-the-polly-cachepolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
 
