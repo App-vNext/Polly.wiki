@@ -239,7 +239,6 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
     .AddPolicyHandler(retryPolicy)
     .AddPolicyHandler(timeoutPolicy);
 
-
 ## Use Case: scoping CircuitBreakers and Bulkheads
 
 Policies applied to a named `HttpClient` configuration are shared across all calls through that `HttpClient` configuration.  
@@ -251,6 +250,23 @@ This usually plays well with `HttpClient`s configured via HttpClient factory, be
 If, however, this 'shared' scoping of the circuit-breaker is not appropriate for your scenario, define separate named `HttpClient` instances and configure each with a separate circuit-breaker policy instance.
 
 The same consideration applies if you use Polly's other stateful policy, [`Bulkhead`](https://github.com/App-vNext/Polly/wiki/Bulkhead): with a Bulkhead policy applied to a named `HttpClient` configuration, the Bulkhead capacity will be shared across all calls placed through that `HttpClient`.
+
+## Use Case: CachePolicy
+
+It is possible to use a Polly CachePolicy in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) determines the cache key to use from the `Polly.Context`.  It is possible to set that on an `HttpRequestMessage request` that will be used for an `HttpClient` call, using the extension method:
+
+    request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
+
+(Add `using Polly;` to access the extension method.)
+
+There are however a number of considerations around using Polly CachePolicy at this low-level, in a `DelegatingHandler`: 
+
++ Caching with  Polly CachePolicy in a DelegatingHandler caches at the `HttpResponseMessage` level.
++ The `HttpResponseMessage` can contain `HttpContent` which behaves like a stream - you can only read it once.  This can mean that when CachePolicy retrieves it from cache the second time, the stream cannot be re-read, unless you additionally reinitialise the stream pointer.
++ If that Http call is getting content from a downstream web service, you are likely deserializing that to some local type.  Caching at the `HttpResponseMessage` implies subsequent cache hits repeat the read-stream and deserialize-content operations, which is unnecessary from a perf perspective. 
++ **TL;DR** It may be more appropriate to cache at a level higher-up.  For example, cache the _results_ of stream-reading and deserializing to the local type your app uses.
+
+
 
 # Roadmap
 
