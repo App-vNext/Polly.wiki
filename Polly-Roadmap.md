@@ -171,7 +171,7 @@ The roadmap is published for transparency and to solicit community input, but is
 
 # Features delivered from previous Roadmaps
 
-_April 2018_: [integration to IHttpClientFactory](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1) for ASPNET Core 2.1
+_April 2018_: [integration to IHttpClientFactory](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#use-polly-based-handlers) for ASPNET Core 2.1
 
 _February 2018_: dynamic reconfiguration during running
 
