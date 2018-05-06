@@ -12,7 +12,7 @@ _may be under active development, may be found in an upcoming release_
 
 ## Emit events, aggregate metrics to dashboards
 
-**In dev now for v6.x**
+**In dev now for v7.x**
 
 _New fuller proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
 
@@ -45,7 +45,7 @@ This proposes execute overloads giving the ability to execute delegates taking i
 TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
 ```
 
-Polly v6.0 plans to deliver this.
+Polly v7.0 plans to deliver this.
 
 ## Circuit-breaker customisation
 
@@ -54,7 +54,7 @@ Several user requests concern refining circuit-breaker behaviour:
 + refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
 + distributed circuit breaker [#287](https://github.com/App-vNext/Polly/issues/287)
 
-Polly v6.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
+Polly v7.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
 
 # Lower priority at present
 
@@ -112,7 +112,7 @@ Athough one configuration overload specifies `IEnumerable<TProvider> providers`,
 
 _Implementation_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available for other policies in a `PolicyWrap` in which a `FailoverPolicy` featured.
 
-The [`PollyExecutable`s proposed for Polly v6](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v6.
+The [`PollyExecutable`s proposed for Polly v7](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v7.
 
 _Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
