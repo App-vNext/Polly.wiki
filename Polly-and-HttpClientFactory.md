@@ -227,9 +227,9 @@ For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Poll
 
 ### Selecting policies dynamically
 
-Other overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dynamically based on the request.
+Overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dynamically based on the request.
 
-One use case for this is to handle endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
+One use case for this is to apply different policy behaviour for endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
 
     var retryPolicy = HttpPolicyExtensions
         .HandleTransientHttpError()
@@ -245,7 +245,7 @@ One use case for this is to handle endpoints which are not [**idempotent**](http
         // Select a policy based on the request: retry for Get requests, noOp for other http verbs.
         .AddPolicyHandler(request => request.Method == HttpMethod.Get ? retryPolicy : noOpPolicy);
 
-The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp); this simply executes the underlying call 'as is', without adding any additional policy behaviour.
+The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behaviour.
 
 ## Use Case: Applying timeouts
 
