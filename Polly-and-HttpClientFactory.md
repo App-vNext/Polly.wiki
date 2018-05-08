@@ -180,7 +180,7 @@ The definition of errors handled by `.AddTransientHttpErrorPolicy(...)` is also 
 
 Using this allows you to take the base specification of errors to handle (`HttpRequestException`, HTTP 5xx, HTTP 408) and extend it.  For example, the policy configured below would handle status code 429 additionally:
 
-    using Polly.Extensions.Http; // Assuming installed via nuget: Polly.Extensions.Http or Polly.Extensions.Http-Signed
+    using Polly.Extensions.Http; // After installing the nuget package: Polly.Extensions.Http
 
     // ..
 
@@ -251,7 +251,7 @@ The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoO
 
 Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) as a central store for policies you might reuse in multiple places in your application.  Overloads of `.AddPolicyHandler(...)` exist allowing you to select a policy from the registry.
 
-The following example registers a PolicyRegistry with the `IServiceCollection`, adds some policies to the registry, and then defines two logical clients using different policies from the registry.
+The following example registers a `PolicyRegistry` with the `IServiceCollection`, adds some policies to the registry, and then defines two logical clients using different policies from the registry.
 
     var registry = services.AddPolicyRegistry();
 
@@ -267,7 +267,7 @@ The following example registers a PolicyRegistry with the `IServiceCollection`, 
         .AddPolicyHandlerFromRegistry("defaultretrystrategy")
         .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
 
-More complex use cases for PolicyRegistry include dynamically updating the policies in your PolicyRegistry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
+More complex use cases for `PolicyRegistry` include dynamically updating the policies in your registry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
 
 ## Use Case: Applying timeouts
 
