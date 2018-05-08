@@ -276,19 +276,32 @@ The same consideration applies if you use Polly's other stateful policy, [`Bulkh
 
 ## Use Case: CachePolicy
 
-It is possible to use a Polly CachePolicy in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) determines the cache key to use from the `Polly.Context`.  It is possible to set that on an `HttpRequestMessage request` that will be used for an `HttpClient` call, using the extension method:
+Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) can be used in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly CachePolicy determines the cache key to use from the `Polly.Context`. This can be set on an `HttpRequestMessage request` by using an extension method:
 
     request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
 
 (Add `using Polly;` to access the extension method.)
 
-There are however a number of considerations around using Polly CachePolicy at this low-level, in a `DelegatingHandler`: 
+Some additional considerations flow from the fact that caching with Polly CachePolicy in a `DelegatingHandler` caches at the `HttpResponseMessage` level.
 
-+ Caching with  Polly CachePolicy in a DelegatingHandler caches at the `HttpResponseMessage` level.
-+ The `HttpResponseMessage` can contain `HttpContent` which behaves like a stream - you can only read it once.  This can mean that when CachePolicy retrieves it from cache the second time, the stream cannot be re-read, unless you additionally reinitialise the stream pointer.
-+ If that Http call is getting content from a downstream web service, you are likely deserializing that to some local type.  Caching at the `HttpResponseMessage` implies subsequent cache hits repeat the read-stream and deserialize-content operations, which is unnecessary from a perf perspective. 
-+ **TL;DR** It may be more appropriate to cache at a level higher-up.  For example, cache the _results_ of stream-reading and deserializing to the local type your app uses.
+### Is caching at the `HttpResponseMessage` level the right fit?
 
-## Roadmap
+If the `HttpResponseMessage` is the end content you wish to re-use (perhaps to re-serve in whole or in part), then caching at the `HttpResponseMessage` level may be a good fit.
+
+In cases such as calling to a webservice to obtain some serialized data which will then be deserialized to some local types in your  app, `HttpResponseMessage` may not be the optimal granularity for caching.
+
+In these cases, caching at the `HttpResponseMessage` level implies subsequent cache hits repeat the stream-read and deserialize-content operations, which is unnecessary from a performance perspective. 
+
+It may be more appropriate to cache at a level higher-up - for example, cache the _results_ of stream-reading and deserializing to the local types in your app.
+
+### Considerations when caching `HttpResponseMessage`
+
++ The `HttpResponseMessage` can contain `HttpContent` which behaves like a forward-only stream - you can only read it once.  This can mean that when CachePolicy retrieves it from cache the second time, the stream cannot be re-read unless you also reinitialise the stream pointer.  
+
++ Consider [de-personalisation and timestamping](https://github.com/App-vNext/Polly/wiki/Anonymising-and-de-timestamping-cached-data).  Personal information (if any) and timestamps from a cached result may not be appropriate to re-supply to later requesters.
+
++ Exercise care to only cache 200 OK responses.  Consider using code such as `response.EnsureSuccessStatusCode();` to ensure that only successful responses pass to the cache policy.
+
+# IHttpClientFactory and Polly Roadmap
 
 Going forward, Polly vNext and a future ASPNET Core release intend to integrate policy logging with HttpClient factory, so that policies applied to clients configured via HttpClient factory will log - with no extra user configuration needed - to the same loggers used by the `HttpClient` instance.
