@@ -78,7 +78,7 @@ This example creates a policy which will handle typical transient faults, retryi
 
 The overload `.AddTransientHttpErrorPolicy(...)` is one of a number of options, which we'll look at after covering the basics.
 
-### Step 3 Consuming the configured HttpClient
+### Step 3 Consume the configured HttpClient
 
 For completeness, here's an example of consuming the configured `HttpClient`.  For a named client (as the above example), take an `IHttpClientFactory` by dependency injection at the usage site. Then use that factory to obtain an `HttpClient` configured to the specification you defined in `Startup`:
 
@@ -189,8 +189,6 @@ Using this allows you to take the base specification of errors to handle (`HttpR
       .OrResult(response => (int)response.StatusCode == 429) // RetryAfter
       .WaitAndRetryAsync(/* etc */);
 
-
-
 ### Applying multiple policies
 
 All overloads for configuring policies can also be chained to apply multiple policies:
@@ -227,6 +225,27 @@ The above example applies two policies (retry and circuit-breaker), but any numb
 
 For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap), configuring multiple policies with the pattern shown above is entirely equivalent to using a `PolicyWrap`.  All the [usage recommendations in the `PolicyWrap` wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap#usage-recommendations) apply.
 
+### Selecting policies dynamically
+
+Other overloads of `.AddPolicyHandler(...)` exist, allowing you to select policies dynamically based on the request.
+
+One use case for this can be to handle endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be (the only safe approach is to know the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for others:
+
+    var retryPolicy = HttpPolicyExtensions
+        .HandleTransientHttpError()
+        .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        });
+    var noOpPolicy = Policy.NoOpAsync().AsAsyncPolicy<HttpResponseMessage>();
+
+    services.AddHttpClient(/* etc */)
+        // Select a policy based on the request: retry for Get requests, noOp for other http verbs.
+        .AddPolicyHandler(request => request.Method == HttpMethod.Get ? retryPolicy : noOpPolicy);
+
+The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp); this simply executes the underlying call 'as is', without adding any additional policy behaviour.
 
 ## Use Case: Applying timeouts
 
