@@ -160,7 +160,7 @@ This example demonstrates `.AddPolicyHandler(...)` to add a policy where we code
     services.AddHttpClient(/* etc */)
         .AddPolicyHandler(retryPolicy);
 
-As well as Polly's _reactive_ policies (such as retry and circuit-breaker), these overloads mean you can also use _proactive_ policies such as timeout:
+As well as Polly's [**reactive** policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#handling-transient-faults-with-retry-and-circuit-breaker) (such as retry and circuit-breaker), these overloads mean you can also use [**proactive** policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#promoting-resilience-through-a-proactive-stability-oriented-approach) such as timeout:
 
     var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);
 
