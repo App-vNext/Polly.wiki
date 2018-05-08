@@ -227,9 +227,9 @@ For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Poll
 
 ### Selecting policies dynamically
 
-Other overloads of `.AddPolicyHandler(...)` exist, allowing you to select policies dynamically based on the request.
+Other overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dynamically based on the request.
 
-One use case for this can be to handle endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be (the only safe approach is to know the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for others:
+One use case for this is to handle endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
 
     var retryPolicy = HttpPolicyExtensions
         .HandleTransientHttpError()
