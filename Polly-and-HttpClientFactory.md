@@ -247,6 +247,28 @@ One use case for this is to apply different policy behaviour for endpoints which
 
 The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behaviour.
 
+### Selecting policies from a PolicyRegistry
+
+Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) as a central store for policies you might reuse in multiple places in your application.  Overloads of `.AddPolicyHandler(...)` exist allowing you to select a policy from the registry.
+
+The following example registers a PolicyRegistry with the `IServiceCollection`, adds some policies to the registry, and then defines two logical clients using different policies from the registry.
+
+    var registry = services.AddPolicyRegistry();
+
+    registry.Add("defaultretrystrategy", 
+        HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */));
+    registry.Add("defaultcircuitbreaker", 
+        HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */));
+
+    services.AddHttpClient(/* etc */)
+        .AddPolicyHandlerFromRegistry("defaultretrystrategy");
+        
+    services.AddHttpClient(/* etc */)
+        .AddPolicyHandlerFromRegistry("defaultretrystrategy")
+        .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
+
+More complex use cases for PolicyRegistry include dynamically updating the policies in your PolicyRegistry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
+
 ## Use Case: Applying timeouts
 
 `HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And where does Polly's `TimeoutPolicy` fit? 
