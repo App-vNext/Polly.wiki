@@ -157,6 +157,7 @@ While the above presents one typical ordering and a fully-fledged strategy, `Pol
 You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap.  This is particularly useful for setting different handling strategies for different faults, as part of the overall strategy for a given call site.
 
 + You might retry more times or with shorter delay for one kind of exception, than another. 
++ You might have one retry policy for typical transient faults; and a separate retry policy for a special case such as reauthentication; or honouring 429 RetryAfter headers.
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
 + You can provide different fallback values/messages for different handled faults.
 
