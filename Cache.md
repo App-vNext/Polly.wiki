@@ -126,7 +126,7 @@ This allows you to define a central cache policy that will use varying ttls in d
 
 If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
 
-`TResult result = await cache.ExecuteAsync(async () => await getFooAsync(), new Context("FooKey")); // "FooKey" is the cache key to use in this execution.`
+`TResult result = await cache.ExecuteAsync(async context => await getFooAsync(), new Context("FooKey")); // "FooKey" is the cache key to use in this execution.`
 
 If `context.ExecutionKey` is not specified (no `Context` is passed to the execution, or `context.ExecutionKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
 
@@ -141,7 +141,7 @@ If `context.ExecutionKey` is not specified (no `Context` is passed to the execut
      Guid guid = ... // from somewhere
      Context policyExecutionContext = new Context("GetResource-");
      policyExecutionContext["guid"] = guid.ToString();
-     TResult result = await cache.ExecuteAsync(async () => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
+     TResult result = await cache.ExecuteAsync(async context => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
 
 `ICacheKeyStrategy cacheKeyStrategy`: is available as a parameter in some overloads, for more complex funcs.
 
