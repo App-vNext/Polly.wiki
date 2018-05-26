@@ -8,7 +8,7 @@ The following table summarises the target platforms supported by different versi
 | .NET&nbsp;Standard&nbsp;1.1 | [5.0.3](https://www.nuget.org/packages/Polly/5.0.3) via  .Net&nbsp;Standard&nbsp;1.0 (upward compatible) | [Current](https://www.nuget.org/packages/polly) |
 | .NET&nbsp;Standard&nbsp;1.0 | [5.0.3](https://www.nuget.org/packages/Polly/5.0.3)  | [5.1.0](https://www.nuget.org/packages/Polly/5.1.0) |
 | .NET&nbsp;Framework&nbsp;4.5 | [1.0.0](https://www.nuget.org/packages/Polly/1.0.0)  | [Current](https://www.nuget.org/packages/polly)&nbsp;(via&nbsp;.Net&nbsp;Standard);<br/>[5.9.0](https://www.nuget.org/packages/Polly/5.9.0)&nbsp;(as&nbsp;dedicated&nbsp;target) |
-| .NET&nbsp;Framework&nbsp;4.0<br/>with Async support | [4.2.2](https://www.nuget.org/packages/Polly.Net40Async/5.9.0)  | [5.9.0](https://www.nuget.org/packages/Polly.Net40Async/5.9.0)|
+| .NET&nbsp;Framework&nbsp;4.0<br/>with Async support | [4.2.2](https://www.nuget.org/packages/Polly.Net40Async/4.2.2)  | [5.9.0](https://www.nuget.org/packages/Polly.Net40Async/5.9.0)|
 | .NET&nbsp;Framework&nbsp;4.0 | [1.0.0](https://www.nuget.org/packages/Polly/1.0.0)  | [5.9.0](https://www.nuget.org/packages/Polly/5.9.0)|
 | .NET&nbsp;Framework&nbsp;3.5 | [1.0.0](https://www.nuget.org/packages/Polly/1.0.0)  | [4.3.0](https://www.nuget.org/packages/Polly/4.3.0) |
-| Various PCL targets | [2.0.0](https://www.nuget.org/packages/Polly/5.0.3)  | [Current](https://www.nuget.org/packages/polly)&nbsp;(via&nbsp;.Net&nbsp;Standard);<br/>[4.3.0](https://www.nuget.org/packages/Polly/4.3.0)&nbsp;(as&nbsp;dedicated&nbsp;PCL&nbsp;target) |
+| Various PCL targets | [2.0.0](https://www.nuget.org/packages/Polly/2.0.0)  | [Current](https://www.nuget.org/packages/polly)&nbsp;(via&nbsp;.Net&nbsp;Standard);<br/>[4.3.0](https://www.nuget.org/packages/Polly/4.3.0)&nbsp;(as&nbsp;dedicated&nbsp;PCL&nbsp;target) |
