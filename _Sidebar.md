@@ -6,6 +6,7 @@
    - [[Git Workflow]]
    - [[Fix your line endings!]]
 1. [[Transient fault handling and proactive resilience engineering]]
+1. [[Supported targets]]
 1. [[Retry]]
    - [[Retry with jitter]]
 1. [[Circuit Breaker]]
