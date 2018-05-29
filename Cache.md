@@ -116,7 +116,7 @@ This allows you to define a central cache policy that will use varying ttls in d
 
 #### ResultTtl
 
-`ResultTtl`: specifies a function that should be used to calculate the `ttl`, based on the `TResult` item to be cached.  This is useful for example in scenarios where a call obtains an authorisation token, and the call result also tells you how long that token is valid for. 
+`ResultTtl`: specifies a function that will be used to calculate the `ttl` based on the `TResult` item to be cached.  This is useful in any scenario where the result indicates (perhaps via a header) how long the result should be cached for.  An example can be where a call obtains an authorisation token and the call result also tells you how long that token is valid. 
 
 `ResultTtl(Func<TResult, Ttl>)`: specifies a function to calculate the Ttl based on the `TResult` item being cached.
 
