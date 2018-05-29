@@ -36,6 +36,8 @@ New cache providers can also be implemented against the [easy to fulfil `ISyncCa
 
 ## Syntax
 
+### Defining CachePolicy
+
 ```csharp
 CachePolicy cache = Policy
   .Cache(ISyncCacheProvider cacheProvider
@@ -70,6 +72,18 @@ CachePolicy<TResult> cache = Policy
   .CacheAsync<TResult>(IAsyncCacheProvider<TResult> cacheProvider, /* etc */);
 
 ```
+
+### Using CachePolicy
+
+Like any other policy, a CachePolicy may be re-used across multiple call sites.  Specify the key to be used for caching for the particular execution by passing a `Context` instance in to the execution: the `OperationKey` (prior v6: `ExecutionKey`) on the `Context` instance is the key that will be used for caching.
+
+```csharp
+TResult result = await cachePolicy.ExecuteAsync(context => getFoo(), new Context("FooKey"));
+```
+
+The above pattern assumes you are using the [default CacheKeyStrategy](#default-cachekeystrategy-if-none-specified).  
+
+You can also specify a [custom cache key strategy](#cachekeystrategy-optional) when configuring the policy, to vary this behaviour.
 
 ## Parameters
 
@@ -124,18 +138,20 @@ This allows you to define a central cache policy that will use varying ttls in d
 
 ### Default cacheKeyStrategy (if none specified)
 
-If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `ExecutionKey` property on the execution `Context`, ie `context.ExecutionKey`.  For example:
+If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `OperationKey` property on the execution `Context`, ie `context.OperationKey`.  For example:
 
 `TResult result = await cache.ExecuteAsync(async context => await getFooAsync(), new Context("FooKey")); // "FooKey" is the cache key to use in this execution.`
 
-If `context.ExecutionKey` is not specified (no `Context` is passed to the execution, or `context.ExecutionKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
+If `context.OperationKey` is not specified (no `Context` is passed to the execution, or `context.OperationKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
+
+_Prior v6, `OperationKey` was named `ExecutionKey`_.
 
 ### cacheKeyStrategy (optional)
 
 `Func<Context, string> cacheKeyStrategy`: allows the specification of a custom strategy for using a more specific cache key in the execution.  For instance, to cache items obtained through the execution by some guid:
 
      // configuration
-     CachePolicy cache = Policy.CacheAsync(cacheProvider, TimeSpan.FromMinutes(5), context => context.ExecutionKey + context["guid"]);
+     CachePolicy cache = Policy.CacheAsync(cacheProvider, TimeSpan.FromMinutes(5), context => context.OperationKey + context["guid"]);
 
      // usage, elsewhere
      Guid guid = ... // from somewhere
@@ -219,7 +235,7 @@ The internal operation of `CachePolicy` is thread-safe: multiple calls may safel
 
 Serializer instances may be re-used across multiple `CachePolicy`s and call sites.
 
-When reusing policies, use differing `ExecutionKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use differing `OperationKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.  
 
 # Implementing cache providers and serializers
 
