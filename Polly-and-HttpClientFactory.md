@@ -18,9 +18,9 @@ The [Microsoft early announcement](https://blogs.msdn.microsoft.com/webdev/2018/
 
 ## Using Polly with IHttpClientFactory
 
-### Step 1 Reference the latest ASPNET Core 2.1 packages
+### Step 1 Reference the ASPNET Core 2.1 packages
 
-Have your project grab the latest ASPNET Core 2.1 packages from nuget.  You'll typically need the AspNetCore metapackage, and the extension package `Microsoft.Extensions.Http.Polly`.
+Have your project grab the ASPNET Core 2.1 packages from nuget.  You'll typically need the AspNetCore metapackage, and the extension package `Microsoft.Extensions.Http.Polly`.
 
     <Project Sdk="Microsoft.NET.Sdk.Web">
       <PropertyGroup>
@@ -28,8 +28,8 @@ Have your project grab the latest ASPNET Core 2.1 packages from nuget.  You'll t
       </PropertyGroup>
 
       <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.App" Version="2.1.0-preview2-final" />
-        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="2.1.0-preview2-final" />
+        <PackageReference Include="Microsoft.AspNetCore.App" Version="2.1.0" />
+        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="2.1.0" />
       </ItemGroup>
   
     </Project>
