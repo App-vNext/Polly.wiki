@@ -27,7 +27,7 @@ or equivalently:
 ```csharp
 fallback.Wrap(waitAndRetry).Wrap(breaker).Execute(action);
 ``` 
-
+All `PolicyWrap` instances must contain two or more policies.
 
 ## Operation
 
