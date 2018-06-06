@@ -8,7 +8,7 @@ From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient fact
 
 + allows you to name and configure logical `HttpClient`s. For instance, you may configure a client that is pre-configured to access the github API;
 
-+ manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [dont-dispose-it-too-often](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [dont-use-only-a-singleton](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) aspects);
++ manages the lifetime of `HttpClientMessageHandler`s to avoid some of the pitfalls associated with managing `HttpClient` yourself (the [disposing-it-too-often-can-cause-socket-exhaustion](https://aspnetmonsters.com/2016/08/2016-08-27-httpclientwrong/) but also [only-using-a-singleton-can-miss-DNS-updates](http://byterot.blogspot.co.uk/2016/07/singleton-httpclient-dns.html) aspects);
 
 + provides configurable logging (via `ILogger`) for all requests and responses performed by clients created with the factory;
 
