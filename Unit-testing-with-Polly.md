@@ -17,7 +17,7 @@ Polly now defines a [`NoOpPolicy`](NoOp) specifically for this scenario.  `NoOpP
 
 An understandable desire after introducing Polly to a project, is to want to check the Polly policy does what it says on the tin.  If I configure `.Retry(3)` (maybe even with a nice exponential backoff), it would be nice to have an integration test checking it really works, right?
 
-No-one's going to stop you coding these tests, and it's a good exercise to satisfy yourself you understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v5.6, the Polly codebase has [around 1600 tests per nuget target](https://github.com/App-vNext/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
+No-one's going to stop you coding these tests, and it's a good exercise to satisfy yourself you understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v6.0, the Polly codebase has [around 1700 tests per nuget target](https://github.com/App-vNext/Polly/tree/master/src/Polly.SharedSpecs).  Have a browse - tests are grouped by policy, and named by what they do. 
  
 ## [3] I want to unit-test that I've configured Polly policies to achieve my desired resilience strategy
 
