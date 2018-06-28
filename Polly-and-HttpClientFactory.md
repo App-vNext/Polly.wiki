@@ -144,7 +144,7 @@ In the `builder => builder` clause you can choose [any reactive policy from Poll
 
 ### Using any policy configured via the traditional Polly syntax
 
-Overloads are also available taking any `IAsyncPolicy<HttpResponseMessage>`, so you can define and apply any kind of policy.  
+Overloads are also available taking any `IAsyncPolicy<HttpResponseMessage>`, so you can define and apply any kind of policy: you specify both the _what_ to handle and _how_ to handle.
 
 This example demonstrates `.AddPolicyHandler(...)` to add a policy where we coded our own specification of faults to handle:
 
