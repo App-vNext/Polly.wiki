@@ -168,7 +168,7 @@ Other policy types can also be used more than once in a wrap:
 
 ### PolicyWrap with `ExecuteAndCapture()`
 
-[From Polly v5.3.0](https://github.com/App-vNext/Polly/issues/267), `.ExecuteAndCapture(...)` on a `PolicyWrap` indicates that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the wrap handled it.   
+`.ExecuteAndCapture(...)` on a `PolicyWrap` indicates that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the wrap handled it.   
 
 ## Properties
 
