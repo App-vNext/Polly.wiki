@@ -66,6 +66,10 @@ Policy<UserAvatar>
     });
 ```
 
+## FallbackPolicy with ExecuteAndCapture()
+
+Note that `.ExecuteAndCapture/Async(...)` captures whether the overall execution result is one that would have been considered a failure by the policy.  Therefore, if your `FallbackPolicy` replaces a failure result with one that would be considered a _success_ (as many fallback policies do - the "graceful degrade" pattern), then `.ExecuteAndCapture/Async(...)` will naturally report `PolicyResult.Outcome == OutcomeType.Success`.
+
 ## Thread safety and policy reuse
 
 ### Thread safety
