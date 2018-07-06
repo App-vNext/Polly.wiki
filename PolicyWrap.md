@@ -168,7 +168,7 @@ Other policy types can also be used more than once in a wrap:
 
 ### PolicyWrap with `ExecuteAndCapture()`
 
-`.ExecuteAndCapture(...)` on a `PolicyWrap` indicates that a given exception or result was handled by the `PolicyWrap` if the outermost policy in the wrap handled it.   
+`.ExecuteAndCapture(...)` on a `PolicyWrap` captures whether the final outcome of the execution is one considered a fault by the outermost policy in the wrap.
 
 ## Properties
 
