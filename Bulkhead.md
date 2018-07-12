@@ -10,7 +10,7 @@ When a process begins to fault, it can build up a large number of requests, all 
 
 In a variant, a faulted downstream system can lead to a 'backing up' of large numbers of requests in its consumers.  If ungoverned, these 'backed-up' calls can in turn consume all resources in the consumer, leading to a _cascading failure_ upstream. 
 
-A **bulkhead** is a portion of a ship which can be isolated from others, such that if it fails (holes), the whole ship does not sink.  
+A **bulkhead** is a wall within a ship which separates one compartment from another, such that damage to one compartment does not cause the whole ship to sink.
 
 Similarly, a **bulkhead isolation policy** assigns operations to constrained resource pools, such that one faulting channel of actions cannot swamp all resource (threads/CPU/whatever) in a system, bringing down other operations with it.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.
 
