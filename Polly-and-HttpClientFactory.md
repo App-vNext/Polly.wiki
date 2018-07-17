@@ -225,6 +225,10 @@ The above example applies two policies (retry and circuit-breaker), but any numb
 
 For those familiar with Polly's [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap), configuring multiple policies with the pattern shown above is entirely equivalent to using a `PolicyWrap`.  All the [usage recommendations in the `PolicyWrap` wiki](https://github.com/App-vNext/Polly/wiki/PolicyWrap#usage-recommendations) apply.
 
+#### Combining PolicyHttpMessageHandler with other DelegatingHandlers
+
+Likewise, if you combine PolicyHttpMessageHandler with other DelegatingHandlers, consider whether the policy handlers should be ['inside' or 'outside' the other delegating handlers in the middleware pipeline you construct](https://www.stevejgordon.co.uk/httpclientfactory-aspnetcore-outgoing-request-middleware-pipeline-delegatinghandlers).   The sequence in which DelegatingHandlers are applied corresponds to the sequence you configure them in after the `.AddHttpClient(/* etc */)` call.
+
 ### Selecting policies dynamically
 
 Overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dynamically based on the request.
