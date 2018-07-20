@@ -35,7 +35,7 @@ The circuit initially starts closed.  When the circuit is closed:
 
 + The circuit-breaker executes actions placed through it, measuring the faults and successes of those actions.
 + If the faults exceed a certain threshold, the circuit will break (open).  
-   - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown a handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
+   - The original Polly CircuitBreaker will break after N _consecutive_ actions executed through the policy have thrown any handled exception, where N is the `int exceptionsAllowedBeforeBreaking` the policy was configured with.  
    - The AdvancedCircuitBreaker breaks on proportion of failures: see [Advanced Circuit Breaker](Advanced-Circuit-Breaker).
 + For the action causing the circuit to trip, the original exception is rethrown, but the circuit state transitions to:
 
