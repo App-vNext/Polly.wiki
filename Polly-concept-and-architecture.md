@@ -130,7 +130,7 @@ The syntax overloads for reactive policies such as retry are thus [extension met
 
 ### SystemClock
 
-Polly [abstracts the system clock](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Utilities/SystemClock.cs).  Unit tests which would otherwise incur time delays - for example, waiting the relevant duration until a broken circuit transitions from closed to half-open state - instead [manipulate the abstracted clock](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.SharedSpecs/CircuitBreaker/CircuitBreakerSpecs.cs#L216), allowing these tests to run without the equivalent real-time delay.
+Polly [abstracts the system clock](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Utilities/SystemClock.cs).  Unit tests which would otherwise incur time delays - for example, waiting the relevant duration until a broken circuit transitions from open to half-open state - instead [manipulate the abstracted clock](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.SharedSpecs/CircuitBreaker/CircuitBreakerSpecs.cs#L216), allowing these tests to run without the equivalent real-time delay.
 
 ### TimedLock
 
