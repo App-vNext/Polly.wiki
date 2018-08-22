@@ -2,7 +2,7 @@
 
 `ICacheItemSerializer<TResult, TSerialized>` was introduced into Polly to allow `CachePolicy` to serialize values to storage formats required by individual cache providers.  However, serializers can also be used for manipulating data on the way in to and out of cache, without necessarily transforming the format.  
 
-This can be useful for anonymising content stored in the cache, and ensuring that content served from cache does not present incorrect timestamps.
+This can be useful for anonymising content stored in the cache, and ensuring that content served from cache does not present incorrect timestamps _if these aspects are important to you or if there is any danger of them leaking to the consumer_.  
 
 ## Example: `HttpResponseMessage`
 
