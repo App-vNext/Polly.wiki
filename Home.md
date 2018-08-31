@@ -27,6 +27,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
    - [[Dynamic reconfiguration during running]]
 1. [[Polly and HttpClientFactory]]
 1. [[Asynchronous action execution]]
+   - [[Avoid-compiler-gotchas-mixing-sync-and-async-execution]]
 1. [[Handling InnerExceptions and AggregateExceptions]]
 1. [[Keys and Context Data]]
 1. [[Non generic and generic policies]]
