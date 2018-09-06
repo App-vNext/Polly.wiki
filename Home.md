@@ -29,6 +29,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[Asynchronous action execution]]
    - [[Avoid compiler gotchas mixing sync and async execution]]
 1. [[Handling InnerExceptions and AggregateExceptions]]
+1. [[Statefulness of policies]]
 1. [[Keys and Context Data]]
 1. [[Non generic and generic policies]]
 1. [[Polly and interfaces]]
