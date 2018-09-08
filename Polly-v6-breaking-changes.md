@@ -3,8 +3,8 @@
 | Change | Summary rationale | 
 | --- | --- | 
 | Rationalise `Execute()`/ `ExecuteAsync()` overloads | Reduce the number of overloads; standardise to build a more consistent overload set going forward | 
-| Rename `ExecutionKey` as `OperationKey` | Better communicate purpose; reduce confusion with similar-named key. | 
-| Rename `ExecutionGuid` as `CorrelationId` | Better communicate purpose; reduce confusion with similar-named key. | 
+| Rename `ExecutionKey` as `OperationKey` | Better communicate purpose; reduce confusion with similar-named key | 
+| Rename `ExecutionGuid` as `CorrelationId` | Better communicate purpose; reduce confusion with similar-named key | 
 | Publish Polly as strong-named only | Avoid diamond-dependency conflicts in the market going forward |
 | Upgrade [supported targets](Supported-targets) | Modernise |
 
@@ -22,7 +22,7 @@ As well as taking the delegate to execute, Polly `Execute()`/ `ExecuteAsync()` o
 | `CancellationToken` | a `CancellationToken`, when you want to pass a token to control cancellation of the policy or the executing delegate |
 
 
-In Polly v5,  [some overloads existed](https://github.com/App-vNext/Polly/blob/72f59a19d8b8302d58688a9905957f09ef7f125b/src/Polly.Shared/Policy.Async.ExecuteOverloads.cs#L43) where the `Context context` or `CancellationToken` parameters were passed but not used as input parameters to the `Func<Task> action` executed:
+In Polly v5,  [some overloads existed](https://github.com/App-vNext/Polly/blob/72f59a19d8b8302d58688a9905957f09ef7f125b/src/Polly.Shared/Policy.Async.ExecuteOverloads.cs#L43) where the `Context context` or `CancellationToken` parameters were passed but not used as input parameters to the delegate executed:
 
     Task ExecuteAsync(Func<Task> action, Context context)
 
@@ -96,7 +96,7 @@ Switch packages as follows:
 
 | Old  package used | New package to use | 
 | --- | --- | 
-| Polly-Signed | Polly | 
-| Polly | Polly | 
+| Polly-Signed | [Polly](https://www.nuget.org/packages/Polly) | 
+| Polly | [Polly](https://www.nuget.org/packages/Polly) | 
 
 Both non-strong-named DLLs and strong-named DLLs can reference strong-named DLLs, so whether your project uses strong-naming or not, you will be able to reference the new Polly v6 strong-named packages.
