@@ -34,3 +34,4 @@
 1. [[Debugging with Polly in Visual Studio]]
 1. [[Unit-testing with Polly]]
 1. [[Polly concept and architecture]]
+1. [[Polly v6 breaking changes]]
