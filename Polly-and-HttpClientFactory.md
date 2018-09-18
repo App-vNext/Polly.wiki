@@ -140,7 +140,7 @@ Using `.AddTransientHttpErrorPolicy(...)` pre-configures _what_ the policy handl
 
 In the `builder => builder` clause you can choose [any reactive policy from Polly's offerings](https://github.com/App-vNext/Polly#step-2--specify-how-the-policy-should-handle-those-faults): a  retry strategy (as in the above example), circuit-breaker or fallback policy.
 
-`.AddTransientHttpErrorPolicy(...)` is a convenience option, but not mandatory.  If it doesn't suit your needs - which you should think through - you can still use any Polly policy.
+The choice in `.AddTransientHttpErrorPolicy(...)` to handle `HttpRequestException`, HTTP 5xx, HTTP 408 is a convenience option, but not mandatory.  If that error filter doesn't suit your needs - which you should think through - you can extend the definition of errors to handle, or build an entirely bespoke Polly policy.
 
 ### Using any policy configured via the traditional Polly syntax
 
@@ -346,6 +346,63 @@ It may be more appropriate to cache at a level higher-up - for example, cache th
 + Consider [de-personalisation and timestamping](https://github.com/App-vNext/Polly/wiki/Anonymising-and-de-timestamping-cached-data).  Personal information (if any) and timestamps from a cached result may not be appropriate to re-supply to later requesters.
 
 + Exercise care to only cache 200 OK responses.  Consider using code such as `response.EnsureSuccessStatusCode();` to ensure that only successful responses pass to the cache policy.  Or you can use a custom `ITtlStrategy` as [described here](https://github.com/App-vNext/Polly/issues/498#issuecomment-420805788).
+
+## Use Case: Exchanging information between policy execution and calling code
+
+An execution-scoped instance of the class `Polly.Context` travels with every execution through a Polly policy. The role of this class is to provide context and to allow the exchange of information between the pre-execution, mid-execution, and post-execution phases.
+
+For executions through `HttpClient`s configured with Polly via HttpClientFactory, you can use the extension method [`HttpRequestMessage.SetPolicyExecutionContext(context)`](https://github.com/aspnet/HttpClientFactory/blob/release/2.2/src/Microsoft.Extensions.Http.Polly/HttpRequestMessageExtensions.cs#L48), prior to execution, to set the `Polly.Context` that will be used with the Http call.  [`Context` has dictionary-semantics](https://github.com/App-vNext/Polly/blob/837c5e9c6738b4c4a6241917c385e47d0972b950/src/Polly.Shared/Context.Dictionary.cs), allowing you to pass any arbitrary data.
+
+    var context = new Polly.Context();
+    context["MyCustomData"] = foo;
+
+    HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+    request.SetPolicyExecutionContext(context); 
+
+    var response = await client.SendAsync(request, cancellationToken);
+
+Polly passes that `Context` instance as an input parameter to any delegate hooks such as `onRetry` configured on the policy. For example, the `HttpClient` may have been pre-configured with a policy:
+
+
+    var retryPolicy = HttpPolicyExtensions
+        .HandleTransientHttpError()
+        .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        },
+        onRetryAsync: async (outcome, timespan, retryCount, ctx) => {
+            /* Do something with ctx["MyCustomData"] */
+            // ...
+        });
+
+Delegate hooks may also set information on Context:
+
+    var retryPolicy = HttpPolicyExtensions
+        .HandleTransientHttpError()
+        .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        },
+        onRetryAsync: async (outcome, timespan, retryCount, ctx) => {
+            ctx["RetriesInvoked"] = retryCount;
+            // ...
+        });
+
+And this information can be read from the context after execution:
+
+    var response = await client.SendAsync(request, cancellationToken);
+    
+    var context = response.RequestMessage?.GetPolicyExecutionContext(); // (if not already held in a local variable)
+    if (context?.TryGetValue("RetriesInvoked", out int? retriesNeeded) ?? false)
+    {
+        // Do something with int? retriesNeeded
+    }
+
+Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.GetPolicyExecutionContext(Context)` to set a context prior to execution.
 
 # IHttpClientFactory and Polly Roadmap
 
