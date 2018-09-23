@@ -221,6 +221,28 @@ See [guidance on ordering the available policy types in a wrap](PolicyWrap#order
 
 If an execution returning `void` is placed through a `CachePolicy`, caching operation is silently bypassed (there is no result to cache) rather than an exception thrown.  This allows for a `CachePolicy` to be included in a `PolicyWrap` which might sometimes be used for `TResult`-returning executions, sometimes for `void`-returning, without exceptions being thrown. 
 
+### Caching responses only selectively
+
+There can be occasions where you want to cache only certain responses of the execution and not others.  A typical case is when a CachePolicy governs executions returning `HttpResponseMessage` and you want to cache only when `HttpResponseMessage.StatusCode == HttpStatusCode.OK`.
+
+This can be achieved by using a [`ResultTtl`](ResultTtl) strategy which returns a `Ttl` representing `TimeSpan.Zero` as the ttl for items you do not wish to cache:
+
+
+    Func<Context, HttpResponseMessage, Ttl> cacheOnly200OKfilter =
+        (context, result) => new Ttl(
+            timeSpan: result.StatusCode == HttpStatusCode.OK ? TimeSpan.FromMinutes(5) : TimeSpan.Zero, 
+            slidingExpiration: true
+        );
+
+    IAsyncPolicy<HttpResponseMessage> cacheOnly200OKpolicy = 
+        Policy.CacheAsync<HttpResponseMessage>(
+            cacheProvider: /* the cache provider you are using */,
+            ttlStrategy: new ResultTtl(cacheOnly200OKfilter),
+            onCacheError: /* whatever cache error logging */
+        ); // (or other richer CacheAsync overload taking an ITtlStrategy ttlStrategy)
+
+When the `ITtlStrategy` returns `TimeSpan.Zero` as the ttl, the policy does not put the item in the cache with zero ttl; it does not call put on the cache at all.
+
 ## Thread safety and policy reuse
 
 ### Thread safety
