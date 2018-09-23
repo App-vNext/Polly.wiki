@@ -225,7 +225,7 @@ If an execution returning `void` is placed through a `CachePolicy`, caching oper
 
 There can be occasions where you want to cache only certain responses of the execution and not others.  A typical case is when a CachePolicy governs executions returning `HttpResponseMessage` and you want to cache only when `HttpResponseMessage.StatusCode == HttpStatusCode.OK`.
 
-This can be achieved by using a [`ResultTtl`](ResultTtl) strategy which returns a `Ttl` representing `TimeSpan.Zero` as the ttl for items you do not wish to cache:
+This can be achieved by using a [`ResultTtl`](Cache#resultttl) strategy which returns a `Ttl` representing `TimeSpan.Zero` as the ttl for results you do not wish to cache:
 
 
     Func<Context, HttpResponseMessage, Ttl> cacheOnly200OKfilter =
@@ -241,7 +241,7 @@ This can be achieved by using a [`ResultTtl`](ResultTtl) strategy which returns 
             onCacheError: /* whatever cache error logging */
         ); // (or other richer CacheAsync overload taking an ITtlStrategy ttlStrategy)
 
-When the `ITtlStrategy` returns `TimeSpan.Zero` as the ttl, the policy does not put the item in the cache with zero ttl; it does not call put on the cache at all.
+When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that item to the cache.
 
 ## Thread safety and policy reuse
 
