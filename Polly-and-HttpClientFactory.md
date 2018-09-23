@@ -345,7 +345,7 @@ It may be more appropriate to cache at a level higher-up - for example, cache th
 
 + Consider [de-personalisation and timestamping](https://github.com/App-vNext/Polly/wiki/Anonymising-and-de-timestamping-cached-data).  Personal information (if any) and timestamps from a cached result may not be appropriate to re-supply to later requesters.
 
-+ Exercise care to only cache 200 OK responses.  Consider using code such as `response.EnsureSuccessStatusCode();` to ensure that only successful responses pass to the cache policy.  Or you can use a custom `ITtlStrategy` as [described here](https://github.com/App-vNext/Polly/issues/498#issuecomment-420805788).
++ Exercise care to only cache 200 OK responses.  Consider using code such as `response.EnsureSuccessStatusCode();` to ensure that only successful responses pass to the cache policy.  Or you can use a custom `ITtlStrategy` as [described here](https://github.com/App-vNext/Polly/wiki/Cache#caching-responses-only-selectively).
 
 ## Use Case: Exchanging information between policy execution and calling code
 
