@@ -56,7 +56,7 @@ In your standard `Startup.ConfigureServices(...)` method, start by configuring a
 
 (We've used magic strings for clarity, but of course you can obtain those from config.)
 
-We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  These include using typed clients if you prefer that.
+We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  To keep the examples in this post simple, we've used named clients, but the links above cover how to use typed clients, which offer the usual advantages of strong-typing.
 
 #### Fluently extend that client configuration with Polly policies
 
@@ -402,7 +402,7 @@ And this information can be read from the context after execution:
         // Do something with int? retriesNeeded
     }
 
-Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.GetPolicyExecutionContext(Context)` to set a context prior to execution.
+Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.SetPolicyExecutionContext(Context)` to set a context prior to execution.
 
 # IHttpClientFactory and Polly Roadmap
 
