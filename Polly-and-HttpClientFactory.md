@@ -104,7 +104,7 @@ Again, [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typ
 
 ## How are the Polly policies applied?
 
-The policy or policies configured on your `HttpClient` are applied to outbound calls by [Polly-based `DelegatingHandler`s](https://github.com/aspnet/HttpClientFactory/blob/dev/src/Microsoft.Extensions.Http.Polly/PolicyHttpMessageHandler.cs).  
+The policy or policies configured on your `HttpClient` are applied to outbound calls by [Polly-based `DelegatingHandler`s](https://github.com/aspnet/HttpClientFactory/blob/0677ac9f1e3efeb7557291ed42c726c60bde9c93/src/Microsoft.Extensions.Http.Polly/PolicyHttpMessageHandler.cs).  
 
 This means the policies will be applied to all outgoing calls through that configured `HttpClient`.
 
