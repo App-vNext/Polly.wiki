@@ -209,7 +209,8 @@ All delegates above take as input parameters the execution `Context` and the `st
 No exceptions due to caching operations are thrown. If the underlying `cacheProvider` throws an exception during a cache operation:
 
 + the exception is passed to the relevant `onCacheError`, `onCacheGetError` or `onCachePutError` delegate, if configured.
-+ the execution continues.  For example, if the underlying `cacheProvider` throws while checking if the cache contained a value for the given key, the execution treats this as a cache-miss, and calls the delegate passed to `.Execute(...)`.        
++ the execution continues.  For example, if the underlying `cacheProvider` throws while checking if the cache contained a value for the given key, the execution treats this as a cache-miss, and calls the delegate passed to `.Execute(...)`.  
+  - In other words, the execution intentionally swallows the exception after having passed the exception to `onCacheError`, `onCacheGetError` or `onCachePutError` for (say) logging.  This is so that caching in itself can never bring the application down.  
 
 ## Usage recommendations
 
