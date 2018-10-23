@@ -244,6 +244,12 @@ This can be achieved by using a [`ResultTtl`](Cache#resultttl) strategy which re
 
 When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that item to the cache.
 
+### Caching `default(TResult)` for value types
+
+Cache policies do not cache result values of `default(TResult)`.  This is by analogy with [the convention in .NET that a cache returning `null` means no value was found](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.caching.memorycache.get) for that key in the cache.  
+
+This behaviour may change in a future version of Polly as it is problematic for value types: it prevents caching `default(TResult)` for value types (for which `default(TResult) != null`).  At present, to ensure that you can cache `default(TResult)` for a value-type, you can change the type of the execution to `TResult?`.
+
 ## Thread safety and policy reuse
 
 ### Thread safety
