@@ -2,7 +2,7 @@
 
 _This page describes the operation of the original Polly CircuitBreaker and general circuit-breaker concepts.  An AdvancedCircuitBreaker is also available from Polly v4.2+, described [here](Advanced-Circuit-Breaker)._
 
-_For_ rationale - _why use a circuit breaker? - see the general discussion of [transient fault handling](Transient-fault-handling%3A-why-Retry-and-Circuit-Breaker%3F)._
+_For_ rationale - _why use a circuit breaker? - see the general discussion of [transient fault handling](Transient-fault-handling-and-proactive-resilience-engineering)._
 
 ## Syntax
 
