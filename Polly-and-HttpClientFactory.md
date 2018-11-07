@@ -54,9 +54,9 @@ In your standard `Startup.ConfigureServices(...)` method, start by configuring a
         // ...
     }
 
-(We've used magic strings for clarity, but of course you can obtain those from config.)
+(We've used magic strings for clarity, but of course you can obtain those from config or declare them once as consts.)
 
-We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  To keep the examples in this post simple, we've used named clients, but the links above cover how to use typed clients, which offer the usual advantages of strong-typing.
+We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  To keep the examples in this post shorter, we've used [named clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#named-clients), but the documentation and blogs above also cover how to use [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients), which offer the advantages of strong-typing and allowing you to build call overloads focused on your specific needs.
 
 #### Fluently extend that client configuration with Polly policies
 
@@ -272,6 +272,32 @@ The following example registers a `PolicyRegistry` with the `IServiceCollection`
         .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
 
 More complex use cases for `PolicyRegistry` include dynamically updating the policies in your registry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
+
+## Configuring policies to use services registered with DI, such as ILogger&lt;T&gt;
+
+You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose policy hooks access an `ILogger<T>` configured with DI.
+
+An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy which can resolve services from `IServiceProvider` when the policy is created.
+
+Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays best with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
+
+    services.AddHttpClient<MyServiceHttpClient>(/* etc */)
+        .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
+            .WaitAndRetryAsync(new[]
+            {
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(10)
+            },             
+            onRetry: (outcome, timespan, retryAttempt, context) =>
+            {
+                services.GetService<ILogger<MyServiceHttpClient>>()
+                    .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
+            }
+            ));
+
+
+
 
 ## Use Case: Applying timeouts
 
