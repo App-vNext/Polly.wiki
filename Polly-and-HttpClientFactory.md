@@ -351,11 +351,11 @@ The same consideration applies if you use Polly's other stateful policy, [`Bulkh
 
 ## Use Case: CachePolicy
 
-Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) can be used in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly CachePolicy determines the cache key to use from the `Polly.Context`. This can be set on an `HttpRequestMessage request` by using an extension method:
+Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) can be used in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly CachePolicy determines the cache key to use from the `Polly.Context`. This can be set on an `HttpRequestMessage request` by using an extension method:  (add `using Polly;` to access the extension method)  
 
     request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
 
-(Add `using Polly;` to access the extension method.)  Using CachePolicy with HttpClientFactory thus also requires that you use overloads on `HttpClient` which take an `HttpRequestMessage` as an input parameter.
+Using CachePolicy with HttpClientFactory thus also requires that you use overloads on `HttpClient` which take an `HttpRequestMessage` as an input parameter.
 
 Some additional considerations flow from the fact that caching with Polly CachePolicy in a `DelegatingHandler` caches at the `HttpResponseMessage` level.
 
