@@ -355,7 +355,7 @@ Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) can be used
 
     request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
 
-(Add `using Polly;` to access the extension method.)
+(Add `using Polly;` to access the extension method.)  Using CachePolicy with HttpClientFactory thus also requires that you use overloads on `HttpClient` which take an `HttpRequestMessage` as an input parameter.
 
 Some additional considerations flow from the fact that caching with Polly CachePolicy in a `DelegatingHandler` caches at the `HttpResponseMessage` level.
 
