@@ -58,6 +58,8 @@ public static IEnumerable<TimeSpan> DecorrelatedJitter(int maxRetries, TimeSpan 
 }
 ```
 
+**NOTE:** Improvements to this algorithm are being discussed under [issue #530](https://github.com/App-vNext/Polly/issues/530#issuecomment-439594848)
+
 A policy using this strategy can be defined as follows:
 
 ```csharp
