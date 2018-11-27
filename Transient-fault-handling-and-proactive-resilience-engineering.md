@@ -38,7 +38,7 @@ The analogy is with a circuit-breaker in electrical wiring: significant faults w
 
 ### Fallback
 
-A **[Fallback](Fallback) policy** defines how your the operation should react if, despite retries - or because of a broken circuit - the underlying operation fails.  Like retry and circuit-breaker, a fallback policy is reactive in that it responds to defined faults.  Fallback policies can be used to provide a substitute, pre-canned response for failed calls, or for more complex remedial action.
+A **[Fallback](Fallback) policy** defines how the operation should react if, despite retries - or because of a broken circuit - the underlying operation fails.  Like retry and circuit-breaker, a fallback policy is reactive in that it responds to defined faults.  Fallback policies can be used to provide a substitute, pre-canned response for failed calls, or for more complex remedial action.
 
 ## Promoting resilience through a proactive, stability-oriented approach
 
