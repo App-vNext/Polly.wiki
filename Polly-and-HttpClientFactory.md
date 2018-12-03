@@ -108,7 +108,7 @@ The policy or policies configured on your `HttpClient` are applied to outbound c
 
 This means the policies will be applied to all outgoing calls through that configured `HttpClient`.
 
-If you've tried to hand-craft retries outside calls to `HttpClient.DoSomethingAsync(...)` in the past, you may have discovered that an `HttpRequestMessage` passed in cannot be reused once sent (doing so raises an `InvalidOperationException`).  The `DelegatingHandler` approach avoids this problem.
+If you've tried in the past to hand-craft retries outside calls to `HttpClient.SendAsync(...)` which pass in an `HttpRequestMessage`, you may have discovered that the `HttpRequestMessage` passed in cannot be reused once sent (doing so raises an `InvalidOperationException`).  The `DelegatingHandler` approach avoids this problem.
 
 A `DelegatingHandler` is simply middleware for an outbound http call: see [Steve Gordon's third blog post](https://www.stevejgordon.co.uk/httpclientfactory-aspnetcore-outgoing-request-middleware-pipeline-delegatinghandlers) for a great introduction to how delegating handlers work.
 
