@@ -83,15 +83,24 @@ We recommend using optimistic timeout wherever possible, as it consumes less res
 
 What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  The underlying delegate is not magically cancelled - see **What happens to the timed-out delegate?** below.  
 
-#### Additional notes: Pessimistic timeout for sync executions
-
-For synchronous executions, the ability of the calling thread to 'walk away' comes at a cost: the policy will execute the user delegate as a `Task` on a `ThreadPool` thread.  
-
 #### Additional notes: Pessimistic timeout for async executions
 
 For asynchronous executions, the extra resource cost is marginal: no extra threads or executing `Task`s involved.
 
-Note that pessimistic timeout for async executions will not timeout purely _synchronous_ delegates.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits an internal `await` statement).
+Note that pessimistic timeout for async executions will of course not timeout purely _synchronous_ delegates which happen to be labelled async.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits the first internal `await` statement).
+
+#### Additional notes: Pessimistic timeout for sync executions
+
+For synchronous executions, the ability of the calling thread to 'walk away' from an otherwise un-timeout-able action comes at a cost: to allow the current thread to walk away, **the policy executes the user delegate as a `Task` on a `ThreadPool` thread**.  
+
+Because of this cost _we do not recommend pessimistic synchronous TimeoutPolicy in scenarios where the number of concurrent requests handled is potentially high or unbounded_.  In such high/unbounded scenarios that cost (effectively doubling the number of threads used) may be very expensive.
+
+We recommend pessimistic synchronous TimeoutPolicy in conjunction with explicitly limiting the parallelism of calls on that codepath.  Options to control parallelism include:
+
++ using Polly [`BulkheadPolicy`]((https://github.com/App-vNext/Polly/wiki/PolicyWrap)) (which is a parallism-throttle) upstream of the Timout policy
++ using a concurrency-limiting `TaskScheduler` upstream of the Timout policy
++ using a circuit-breaker policy upstream of the TimeoutPolicy, with the circuit-breaker configured to break if too many downstream calls are timing out.  The prevents an excessive number of calls being put through to the downstream system (and blocking threads) when it is timing out
++ any other in-built parallelism controls of the environment of the calling code.
 
 ### What happens to the timed-out delegate? 
 
@@ -101,7 +110,7 @@ A key question with any timeout policy is what to do with the abandoned (timed-o
 
 Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.  
 
-This prevents these tasks disappearing into the ether (remember, with _pessimistic_ executions, we are talking _by definition_ about delegates over which we expect to have no control by cancellation token: they will continue executing until they either belatedly complete or fault).
+This prevents these tasks disappearing into the ether (with _pessimistic_ executions, we are talking _by definition_ about delegates over which we expect to have no control by cancellation token: they will continue executing until they either belatedly complete or fault).
 
 The `task` property of `onTimeout/Async` allows you to clean up gracefully even after these otherwise ungovernable calls.  When they eventually terminate, you can dispose resources, carry out other clean-up, and capture any exception the timed-out task may eventually raise (important, to prevent these manifesting as [`UnobservedTaskException`](https://blogs.msdn.microsoft.com/pfxteam/2011/09/28/task-exception-handling-in-net-4-5/)s):
 
@@ -136,7 +145,7 @@ For optimistic executions, it is assumed the `CancellationToken` will cause the 
 
 This terminates the timed-out task and expresses that termination back to the caller. There is no separate, continuing, walked-away-from task as there was in the pessimistic case. The `Task` parameter passed to `onTimeout/onTimeoutAsync` is therefore intentionally always `null` for optimistic timeout.
 
-(In optimistic timeout, the time-governed work has been executed on the caller's codepath and expresses the full detail of its termination directly back to the caller.  If the cancellation of the timed-out work was additionally expressed to the `onTimeout/onTimeoutAsync` delegate this would cause it to be expressed in two places, leading to ambiguity about where to process or handle its termination.)
+(Another way of understanding this is that in optimistic timeout, the time-governed work is executed on the caller's codepath and thus expresses the full detail of its termination directly back to the caller.  If the cancellation of the timed-out work was additionally expressed to the `onTimeout/onTimeoutAsync` delegate this would cause it to be expressed in two places, leading to ambiguity about where to process or handle its termination.)
 
 ### Further reading
 
