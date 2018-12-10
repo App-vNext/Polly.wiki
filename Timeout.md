@@ -93,14 +93,14 @@ Note that pessimistic timeout for async executions will of course not timeout pu
 
 For synchronous executions, the ability of the calling thread to 'walk away' from an otherwise un-timeout-able action comes at a cost: to allow the current thread to walk away, **the policy executes the user delegate as a `Task` on a `ThreadPool` thread**.  
 
-Because of this cost _we do not recommend pessimistic synchronous TimeoutPolicy in scenarios where the number of concurrent requests handled is potentially high or unbounded_.  In such high/unbounded scenarios that cost (effectively doubling the number of threads used) may be very expensive.
+Because of this cost _we do not recommend pessimistic synchronous TimeoutPolicy in scenarios where the number of concurrent requests handled is potentially high or unbounded_.  In such high/unbounded scenarios, that cost (effectively doubling the number of threads used) may be very expensive.
 
 We recommend pessimistic synchronous TimeoutPolicy in conjunction with explicitly limiting the parallelism of calls on that codepath.  Options to control parallelism include:
 
-+ using Polly [`BulkheadPolicy`]((https://github.com/App-vNext/Polly/wiki/PolicyWrap)) (which is a parallism-throttle) upstream of the Timout policy
-+ using a concurrency-limiting `TaskScheduler` upstream of the Timout policy
++ using Polly [`BulkheadPolicy`]((https://github.com/App-vNext/Polly/wiki/PolicyWrap)) (which is a parallism-throttle) upstream of the Timeout policy
++ using a concurrency-limiting `TaskScheduler` upstream of the Timeut policy
 + using a circuit-breaker policy upstream of the TimeoutPolicy, with the circuit-breaker configured to break if too many downstream calls are timing out.  The prevents an excessive number of calls being put through to the downstream system (and blocking threads) when it is timing out
-+ any other in-built parallelism controls of the environment of the calling code.
++ any other in-built parallelism controls of the calling environment.
 
 ### What happens to the timed-out delegate? 
 
