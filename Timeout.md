@@ -65,7 +65,7 @@ CancellationTokenSource userCancellationSource = new CancellationTokenSource();
 
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 
-HttpResponseMessage httpResponse = await _timeoutPolicy
+HttpResponseMessage httpResponse = await timeoutPolicy
     .ExecuteAsync(
         async ct => await httpClient.GetAsync(requestEndpoint, ct), 
         userCancellationSource.Token
