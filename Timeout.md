@@ -50,7 +50,7 @@ The policy combines a timing-out `CancellationToken` into any passed-in `Cancell
 
 ```
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
-HttpResponseMessage httpResponse = await _timeoutPolicy
+HttpResponseMessage httpResponse = await timeoutPolicy
     .ExecuteAsync(
         async ct => await httpClient.GetAsync(requestEndpoint, ct), // Execute a delegate which responds to a CancellationToken input parameter.
         CancellationToken.None // CancellationToken.None here indicates you have no independent cancellation control you wish to add to the cancellation provided by TimeoutPolicy.
