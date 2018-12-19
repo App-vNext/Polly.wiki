@@ -55,7 +55,7 @@ When the circuit is half-open:
 + the next action will be treated as a trial, to determine the circuit's health.  
   - (Should that action take longer than `durationOfBreak` to return, one additional attempt will be permitted per `durationOfBreak`.)
 + The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  
-  - If this call throws a handled exception, the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  
+  - If this call throws a handled exception, that exception is rethrown, and the circuit transitions immediately back to **open**, and remains open again for the configured timespan.  
   - If the call throws no exception, the circuit transitions back to **closed**.
 
 #### Open/closed semantics
