@@ -23,10 +23,10 @@ When an action is executed through the policy:
 + The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
   - If the action executes successfully, the return value (if relevant) is returned and the policy exits.
   - If the action throws an unhandled exception, it is rethrown and the policy exits: no further tries are made.
-+ If the action throws a handled exception, the policy:
-  - Counts the exception
++ If the action throws a handled exception (or when handling faults: returns a handled fault), the policy:
+  - Counts the exception/fault
   - Checks whether another retry is permitted.  
-    * If not, the exception is rethrown and the policy terminates.
+    * If not, the exception is rethrown (/the fault is returned) and the policy terminates.
     * If another try is permitted, the policy:
       - for wait-and-retry policies, calculates the duration to wait from the supplied sleep duration configuration
       - raises the onRetry delegate (if configured)
