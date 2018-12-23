@@ -145,20 +145,6 @@ Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg C
 
 If you are seeking a Rate-Limit policy in connection with these, be sure to explore the alternative of [Retry policies honouring a 429 RetryAfter response code](https://github.com/App-vNext/Polly/issues/414).  CosmosDB and many cognitive services APIs return 429 responses indicating when a request may be retried.  Polly [already offers WaitAndRetry overloads which can calculate the duration to wait based on the returned result (ie the Retry-After header in this case)](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615).
 
-## Consider introducing configuration-provider interfaces and/or POCOs
-
-Consider introducing configuration-provider interfaces and/or POCOs such as [discussed here](https://github.com/App-vNext/Polly/issues/143#issuecomment-354732829) and [exemplified here](https://github.com/reisenberger/Polly/blob/fa4e8dfb54d79aff480e831a57445978b9205aa4/src/Polly.Shared/CircuitBreaker/IAdvancedCircuitBreakerConfiguration.cs).  
-
-The original intention was that these POCOs might describe the numeric configuration parameters of a policy, such as 'number of consecutive faults before breaking'.  This in turn would allow external configuration sources to be mapped to these POCOs, allowing the creation of configuration-helper plugins for various configuration sources.
-
-_Assessment_: This would be simple for policies whose key configuration details are numeric, such as circuit-breakers and bulkheads.  
-
-A challenge would be policies offering configurations which are far from purely numeric.  `WaitAndRetry()`, for instance, has two key use cases which define waits between retries as dynamic functions: [exponential backoff](https://github.com/App-vNext/Polly/wiki/Retry#exponential-backoff) and [jitter](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter).  These could be parameterized in the numeric parameters defining the exponential backoff and jitter.  However `WaitAndRetry` still offers purely dynamic `Func<int, TimeSpan>` option and `IEnumerable<TimeSpan>` options which are not definable at all through numeric parameters; a retry configuration POCO mapped to a config source could only ever provide partial coverage of the available retry options. 
-
-Timeout policy also falls in this category as it has an entirely dynamic `Func<TimeSpan>` configuration option.
-
-_Current view:_ Low priority for the Polly team's time (as against deeper resilience challenges where that time can be invested).  It is relatively easy for users to develop links to their own configuration sources for the subset of Polly options they choose to use. _Moved to inactive._
-
 # Getting involved!
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
