@@ -55,17 +55,27 @@ _Syntax examples given are sync; comparable async overloads exist for asynchrono
 
 ### Static syntax
 
+#### Static syntax for non-generic policy wrap
+
 ```csharp
 PolicyWrap policyWrap = Policy.Wrap(fallback, cache, retry, breaker, bulkhead, timeout);
+```
+
+#### Static syntax for generic policy wrap
+
+```csharp
+PolicyWrap<TResult> genericPolicyWrap = Policy.Wrap<TResult>(fallback, cache, retry, breaker, bulkhead, timeout);
 ```
 
 ### Instance syntax
 
 ```csharp
-PolicyWrap policyWrap = fallback.Wrap(cache).Wrap(retry).Wrap(breaker).Wrap(bulkhead).Wrap(timeout);
+var policyWrap = fallback.Wrap(cache).Wrap(retry).Wrap(breaker).Wrap(bulkhead).Wrap(timeout);
 // or (functionally equivalent)
-PolicyWrap policyWrap = fallback.Wrap(cache.Wrap(retry.Wrap(breaker.Wrap(bulkhead.Wrap(timeout)))));
+var policyWrap = fallback.Wrap(cache.Wrap(retry.Wrap(breaker.Wrap(bulkhead.Wrap(timeout)))));
 ```
+
+With instance syntax, the compiler can infer generic type parameters for a `PolicyWrap<TResult>` where necessary.
 
 ## `PolicyWrap` characteristics
 
