@@ -62,6 +62,10 @@ To achieve this, it can make sense to have a queue of 'ready punters' (on the pa
 
 For guidance on setting `maxQueuingActions`, see **Configuration recommendations** below. 
 
+### Scoping bulkhead instances
+
+An instance of BulkheadPolicy maintains internal state of the number of operations executing through the bulkhead: you must re-use the same BulkheadPolicy instance for each execution through a call site, not create a fresh instance on each traversal of the code.
+
 ## Interacting with policy operation
 
 ### OnBulkheadRejected
