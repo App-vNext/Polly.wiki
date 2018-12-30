@@ -38,6 +38,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[Unit-testing with Polly]]
 1. [[Polly concept and architecture]]
 1. [[Polly v6 breaking changes]]
+1. [[Polly v7 breaking changes]]
 
 ## Contributing: Git Workflow
 There are certain guidelines you should follow to ensure minimal conflicts with other contributors' work. We want to ensure the code base stays clean, and everyone's happy with each other's commits. To make sure of this, please follow the [Git Workflow](Git-Workflow) guidelines so we're all on the same page :-)
