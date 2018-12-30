@@ -16,7 +16,7 @@ Polly v6 had already reduced the impact of this legacy behaviour by introducing 
 
     IAsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
 
-Polly v7 gives async policies their own concrete base classes, which entirely eliminate the possibility of calling async execute overloads on sync policies (and vice versa).  There are no changes for policies for synchronous executions.
+Polly v7 gives async policies their own concrete base classes. These entirely eliminate the possibility of calling async execute overloads on sync policies (and vice versa).  There are no changes for policies for synchronous executions.
 
 | Configuration overload | Created, Polly to v6 | Creates, from Polly v7 | 
 | --- | --- | --- | 
