@@ -251,6 +251,21 @@ One use case for this is to apply different policy behaviour for endpoints which
 
 The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behaviour.
 
+#### With stateful policies, use as selector, not factory
+
+When using the `.AddPolicyHandler(policySelector: request => ...)` (and similar) overloads on HttpClientClientFactory with [stateful policies such as circuit-breaker and bulkhead](https://github.com/App-vNext/Polly/wiki/Statefulness-of-policies), you must make sure that the `policySelector` does not manufacture a new instance per request, but instead _selects_ a single instance of the circuit-breaker of bulkhead. This is so that the single instance can be statefully reused across requests.  Do not code:
+
+     // BAD CODE (do not use)
+     services.AddHttpClient(/* etc */)
+        .AddPolicyHandler(request => /* some func sometimes returning */ 
+            HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...)) // This will manufacture a new circuit-breaker per request.
+
+Instead:
+
+     var circuitBreaker = HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...);
+     services.AddHttpClient(/* etc */)
+        .AddPolicyHandler(request => /* some func sometimes returning */ circuitBreaker )
+
 ### Selecting policies from a PolicyRegistry
 
 Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) as a central store for policies you might reuse in multiple places in your application.  Overloads of `.AddPolicyHandler(...)` exist allowing you to select a policy from the registry.
