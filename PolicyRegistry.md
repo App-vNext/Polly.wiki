@@ -24,6 +24,12 @@ PolicyRegistry registry = new PolicyRegistry();
 registry.Add("StandardHttpResilience", myStandardHttpResiliencePolicy);
 // Or:
 registry["StandardHttpResilience"] = myStandardHttpResiliencePolicy;
+
+// Or (from Polly v7) with collection initialisation syntax:
+PolicyRegistry registry = new PolicyRegistry()
+{
+    { "StandardHttpResilience", myStandardHttpResiliencePolicy }
+};
 ```
 
 ### Provide the registry to usage sites
@@ -41,7 +47,7 @@ public class MyServiceGateway
 
 Other patterns are of course possible: for example, a `PolicyRegistry` instance could be exposed as a thread-safe singleton, allowing it to be used as an ambient context.
 
-For those who want to enforce separation of registry population (perhaps at startup) from registry usage, an `IReadOnlyPolicyRegistry<in TKey>` interface exists, allowing you to pass a read-only registry to usage sites. 
+For those who want to enforce separation of registry population (typically at startup) from registry usage, an `IReadOnlyPolicyRegistry<TKey>` interface exists, allowing you to pass a read-only registry to usage sites. 
 
 ### Use policies from the registry 
 
@@ -78,12 +84,9 @@ The default implementation is in-memory, backed by `ConcurrentDictionary`.
 
 The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for string keys.
 
-## Implementing an alternative registry with `IPolicyRegistry<in TKey>` 
+## Implementing an alternative registry with `IPolicyRegistry<TKey>` 
 
-Polly also exposes an `IPolicyRegistry<in TKey>` interface.  You may fulfil this interface with your own implementation.  This could be used, for example:
+Polly also exposes an `IPolicyRegistry<TKey>` interface.  You may fulfil this interface with your own implementation.  This could be used, for example:
 
 + to provide an implementation backed by an alternative store
 + to provide an implementation with a compound `TKey` of some kind.
-
-
-
