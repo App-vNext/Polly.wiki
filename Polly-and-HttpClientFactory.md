@@ -253,7 +253,7 @@ The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoO
 
 #### With stateful policies, use as selector, not factory
 
-When using the `.AddPolicyHandler(policySelector: request => ...)` (and similar) overloads on HttpClientClientFactory with [stateful policies such as circuit-breaker and bulkhead](https://github.com/App-vNext/Polly/wiki/Statefulness-of-policies), you must make sure that the `policySelector` does not manufacture a new instance per request, but instead _selects_ a single instance of the circuit-breaker of bulkhead. This is so that the single instance can be statefully reused across requests.  Do not code:
+When using the `.AddPolicyHandler(policySelector: request => ...)` (and similar) overloads on HttpClientClientFactory with [stateful policies such as circuit-breaker and bulkhead](https://github.com/App-vNext/Polly/wiki/Statefulness-of-policies), you must make sure that the `policySelector` does not manufacture a new instance per request, but instead _selects_ a single instance of the circuit-breaker or bulkhead. This is so that the single instance can be statefully reused across requests.  Do not code:
 
      // BAD CODE (do not use)
      services.AddHttpClient(/* etc */)
