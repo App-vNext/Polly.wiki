@@ -72,6 +72,15 @@ Policy
 
 In very high throughput scenarios it can be beneficial to [add jitter to wait-and-retry strategies](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter), to prevent retries bunching into further spikes of load.
 
+## Dynamically adjusting delay-before-retry at runtime
+
+Retry intervals can be adjusted dynamically as the policy runs by:
+
++ using any of the retry overloads which take a `Func<..., TimeSpan> sleepDurationProvider`;
++ using retry overloads which take an `IEnumerable<TimeSpan> sleepDurations` parameter, and using a `yield return` implementation which returns dynamically changing values.
+
+For occasionally tweaking parameters of policies which otherwise remain fairly constant, consider also the [dynamic reconfiguration during runtime](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running) approach suggested via `PolicyWrap`.
+
 ## RetryAfter: When the response specifies how long to wait
 
 Some systems specify how long to wait before retrying as part of the fault response returned.  This is typically expressed as a [`Retry-After` header](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.37) with a 429 response code.  
