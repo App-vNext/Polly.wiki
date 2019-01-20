@@ -3,8 +3,9 @@
 | Change | Summary rationale | 
 | --- | --- | 
 | Clarify the separation of synchronous and asynchronous policies in Polly | Remove ugly runtime exception;<br/>replace with compile-time validation | 
+| Allow cache policies to cache values of type `TResult`. <br/>Changes signature of `ISyncCacheProvider`,  `IAsyncCacheProvider`, and their generic equivalents. | Prior this change it was not possible to cache (for example) `false` of an execution returning a `bool` | 
 
-No deprecations with `[Obsolete]` attributes were published for these changes, because the removed behaviours were runtime exceptions (not valid functionality) in any case.
+No deprecations with `[Obsolete]` attributes were published for the sync/async changes, because the removed behaviours were runtime exceptions (not valid functionality) in any case.
 
 ## Clarify the separation of synchronous and asynchronous policies
 
@@ -73,3 +74,38 @@ or:
 or:
 
     var retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
+
+## Allow cache policies to cache values of type TResult
+
+#### What changed?
+
+The core Polly cache policy code was changed so that it becomes possible to cache values of type `default(TResult)`.
+
+This necessitated changing the signatures of all methods in the following public interfaces:
+
++ `ISyncCacheProvider`
++ `ISyncCacheProvider<TResult>`
++ `IAsyncCacheProvider`
++ `IAsyncCacheProvider<TResult>`
+
+#### Why?
+
+Prior this change it was not possible to cache (for example) `false` of an execution returning a `bool`.  See [#523](https://github.com/App-vNext/Polly/issues/523) for more detail.
+
+#### How to upgrade to v7
+
+##### If you are using cache providers supplied by the Polly team
+
+Cache providers supplied by the Polly team are being updated to align with the changes.  At the time of release you should be able to find updated versions of:
+
++ [Polly.Caching.Memory](https://www.nuget.org/packages/polly.Caching.Memory)
++ [Polly.Caching.Distributed](https://www.nuget.org/packages/Polly.Caching.Distributed)
++ [Polly.Caching.Serialization.Json](https://www.nuget.org/packages/Polly.Caching.Serialization.Json)
+
+##### If you have implemented your own cache-providers
+
+You will need to update for the changes to the cache provider interfaces shown here:
++ [`ISyncCacheProvider` and `ISyncCacheProvider<TResult>`](https://github.com/App-vNext/Polly/pull/559/files#diff-119f20d83a7416b17a0f9005971390ba)
++ [`IAsyncCacheProvider` and `IAsyncCacheProvider<TResult>`](https://github.com/App-vNext/Polly/pull/559/files#diff-13cc3d79bba9e41e1c990c1f0f3db70a)
+
+The changes required are small: to return a `bool` indicating whether an item was found in the cache, rather than using `default(TResult)` to signal that.
