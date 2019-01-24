@@ -44,12 +44,12 @@ If you erroneously combine a synchronous policy with an asynchronous execute ove
 // Synchronous policy
 var policy = Policy
     .Handle<Exception>()
-    .Retry(3); 
+    .Retry(3); // sync policy
 
 // Asynchronous execute overload
-var something = await policy.ExecuteAsync(async () => await DoSomethingAsync());
+var something = await policy.ExecuteAsync(async () => await DoSomethingAsync()); // async execute overload
 ```
 
-then Polly will throw `InvalidOperationException`.
+then Polly (up to v6) will throw `InvalidOperationException`.  From Polly v7, the above example will not even compile.
 
 With Polly as with any other async code in .NET, beware [mixing sync and async code](Avoid-compiler-gotchas-mixing-sync-and-async-execution).
