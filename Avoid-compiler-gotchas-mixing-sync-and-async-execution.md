@@ -11,7 +11,7 @@ var policy = Policy
 var something = await policy.Execute(async () => await DoSomethingAsync());
 ```
 
-The compiler will permit the above code to compile, because `async` is not strictly part of a method signature; the code resolves to compiling a delegate which happens to return `Task<T>`.  Polly additionally cannot throw for any sync/async mismatch, because both the policy (`Retry`) and the execute overload (`Execute`) are synchronous.  
+The compiler will permit the above code to compile, because `async` is not strictly part of a method signature; the code resolves to compiling a delegate which happens to return `Task<T>`.  Polly additionally cannot throw or fail-to-compile for any sync/async mismatch, because both the policy (`Retry`) and the execute overload (`Execute`) are synchronous.  
 
  _Note_ however that the Polly policy will not govern the full asynchronous execution lifecycle of `DoSomethingAsync()` with such code.  
  
