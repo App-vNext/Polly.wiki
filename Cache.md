@@ -246,9 +246,9 @@ When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that i
 
 ### Caching `default(TResult)` for value types
 
-Cache policies do not cache result values of `default(TResult)`.  This is by analogy with [the convention in .NET that a cache returning `null` means no value was found](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.caching.memorycache.get) for that key in the cache.  
+At Polly v6, cache policies do not cache result values of `default(TResult)`,  by analogy with [an original convention from .NET Framework that a cache returning `null` means no value was found for that key in the cache](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.caching.memorycache.get).  An undesirable side effect is that this prevents caching `default(TResult)` for value types (for which `default(TResult) != null`).  At Polly v6, to ensure that you can cache `default(TResult)` for a value-type, change the execution type to `TResult?`.
 
-This behaviour may change in a future version of Polly as it is problematic for value types: it prevents caching `default(TResult)` for value types (for which `default(TResult) != null`).  At present, to ensure that you can cache `default(TResult)` for a value-type, you can change the type of the execution to `TResult?`.
+From Polly v7.0.0 (with cache providers >=v3.0.0), cache policies permit caching `null` and `default(TResult)` for all value and reference types.
 
 ## Thread safety and policy reuse
 
