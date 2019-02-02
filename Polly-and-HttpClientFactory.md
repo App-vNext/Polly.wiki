@@ -417,8 +417,8 @@ Polly passes that `Context` instance as an input parameter to any delegate hooks
             TimeSpan.FromSeconds(5),
             TimeSpan.FromSeconds(10)
         },
-        onRetryAsync: async (outcome, timespan, retryCount, ctx) => {
-            /* Do something with ctx["MyCustomData"] */
+        onRetryAsync: async (outcome, timespan, retryCount, context) => {
+            /* Do something with context["MyCustomData"] */
             // ...
         });
 
@@ -432,8 +432,8 @@ Delegate hooks may also set information on Context:
             TimeSpan.FromSeconds(5),
             TimeSpan.FromSeconds(10)
         },
-        onRetryAsync: async (outcome, timespan, retryCount, ctx) => {
-            ctx["RetriesInvoked"] = retryCount;
+        onRetryAsync: async (outcome, timespan, retryCount, context) => {
+            context["RetriesInvoked"] = retryCount;
             // ...
         });
 
