@@ -294,8 +294,6 @@ You may want to configure a policy which makes use of other services registered 
 
 An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy which can resolve services from `IServiceProvider` when the policy is created.
 
-Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays best with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
-
     services.AddHttpClient<MyServiceHttpClient>(/* etc */)
         .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
             .WaitAndRetryAsync(new[]
