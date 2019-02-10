@@ -6,36 +6,33 @@ Comment on overall direction, new features, prioritisation requests under the [r
 
 If you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas. 
 
-# High Priority
+# Medium priority
 
-_may be under active development, may be found in an upcoming release_
+_may be under active development_
+
+## Circuit-breaker customisation
+
+Several user requests concern refining circuit-breaker behaviour:
+
++ distributed circuit breaker [#287](https://github.com/App-vNext/Polly/issues/287)
++ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
+
+Polly v8.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
 
 ## Emit events, aggregate metrics to dashboards
 
-**In dev now for v7.x**
-
-_New fuller proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
+_Old-ish proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
 
 _Slack channel:_ [Metrics slack channel](https://pollytalk.slack.com/messages/C75LUUM4L)
 
 _Github discussion: [#326](https://github.com/App-vNext/Polly/issues/326)_
 
-With the number of resilience strategies now available in Polly v5, emitting Policy events/statistics, and timings to completion/failure of Policy executions, could be valuable.
-
-The planned architecture envisages three layers:
-
-+ raise raw events from policies
-+ aggregate those events with **Rx** or another strategy, to form relevant metrics/stats
-+ transform those metrics to the format required by any particular dashboard.
-
-The layered architecture is intended to allow users to push metrics to any dashboard (eg AppInsights; Influx; Prometheus), including users writing their own plugins for custom dashboards if desired.
-
-_prototyping started, discussion transitioning to development_
+With the number of resilience strategies now available from Polly v5, emitting Policy events/statistics, and timings to completion/failure of Policy executions, could be valuable.
 
 
-# Medium priority
+# Lower priority at present
 
-_next after high-priority items_
+_awaiting/seeking development resource, or evaluating importance_
 
 ## Ability to execute delegates taking strongly-typed input parameters
 
@@ -44,44 +41,6 @@ This proposes execute overloads giving the ability to execute delegates taking i
 ```csharp
 TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
 ```
-
-Polly v7.0 plans to deliver this.
-
-## Circuit-breaker customisation
-
-Several user requests concern refining circuit-breaker behaviour:
-
-+ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
-+ distributed circuit breaker [#287](https://github.com/App-vNext/Polly/issues/287)
-
-Polly v7.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
-
-# Lower priority at present
-
-_awaiting/seeking development resource, or evaluating importance_
-
-## Refresh syntax to reduce the number of overloads
-
-The number of overloads available to configure policies and execute actions can cause confusion.  
-
-A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
-
-```csharp
-// Syntax under consideration
-Policy
-  .Handle<HttpRequestException>()
-  .Retry(3, i => TimeSpan.FromSeconds(Math.Pow(2,i)))
-  .OnRetry(ex, timespan => ...)
-  .Execute(...);
-```
-
-Policies however should probably remain immutable once used: see discussion in [#281](https://github.com/App-vNext/Polly/issues/281)
-
-## Remove split between sync and async policies
-
-A [partial syntax proposal to address split sync/async policies](https://github.com/App-vNext/Polly/issues/281) now exists: comment welcome.
-
-This would likely be implemented in combination with the syntax refresh above.  This is a large piece of work requiring a major time investment.
 
 # Inactive
 
@@ -112,7 +71,7 @@ Athough one configuration overload specifies `IEnumerable<TProvider> providers`,
 
 _Implementation_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available for other policies in a `PolicyWrap` in which a `FailoverPolicy` featured.
 
-The [`PollyExecutable`s proposed for Polly v7](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v7.
+The [`PollyExecutable`s proposed for Polly v8](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v8.
 
 _Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
 
@@ -145,6 +104,24 @@ Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg C
 
 If you are seeking a Rate-Limit policy in connection with these, be sure to explore the alternative of [Retry policies honouring a 429 RetryAfter response code](https://github.com/App-vNext/Polly/issues/414).  CosmosDB and many cognitive services APIs return 429 responses indicating when a request may be retried.  Polly [already offers WaitAndRetry overloads which can calculate the duration to wait based on the returned result (ie the Retry-After header in this case)](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615).
 
+## Refresh syntax to reduce the number of overloads
+
+The number of overloads available to configure policies and execute actions can cause confusion.  
+
+A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
+
+```csharp
+// Syntax under consideration
+Policy
+  .Handle<HttpRequestException>()
+  .Retry(3, i => TimeSpan.FromSeconds(Math.Pow(2,i)))
+  .OnRetry(ex, timespan => ...)
+  .Execute(...);
+```
+
+Policies however should probably remain immutable once used: see discussion in [#281](https://github.com/App-vNext/Polly/issues/281)
+
+
 # Getting involved!
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
@@ -156,6 +133,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_February 2019_: custom policies.  Polly.Contrib.
 
 _April 2018_: [integration to IHttpClientFactory](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#use-polly-based-handlers) for ASPNET Core 2.1
 
