@@ -46,37 +46,6 @@ TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Ta
 
 _not currently in line for active development_
 
-## Failover Policy
-
-A common resilience strategy is to have failover among a series of possible endpoints or systems to try, for a particular operation.  
-
-The existing [`FallbackPolicy`](Fallback) provides a single fallback for a failed execution.  A `FailoverPolicy` would go further and automate the process of automatic failover among sources in a round-robin fashion: execute against system `A`; if that fails, execute against `B`; if that fails, execute against `C` etc (eventually wrapping back to `A`).
-
-```csharp
-// Possible syntax:
-
-// configuration
-FailoverPolicy failoverPolicy = Policy
-   .Handle<WhateverException>() // These exceptions would cause failover to the next provider
-   .Failover(IEnumerable<TProvider> providers); // OR: .Failover(Func<TProvider> getNextProvider)
- 
-// usage
-TResult result = failoverPolicy.Execute<TProvider, TResult>(Func<TProvider, TResult> func);
-failoverPolicy.Execute<TProvider>(Action<TProvider> action);
-```
-
-Athough one configuration overload specifies `IEnumerable<TProvider> providers`, this need not be a fixed collection.  It is easy to code an `IEnumerable` iterating over a dynamic collection.  Equally, this can be an infinite enumerable, looping back to the start when it hits the end, if desired.
-
-`FailoverPolicy` would also support a method for manually failing to the next endpoint, `.FailOver()`.  Any other metric/trigger you care could thus be used to trigger failover.  For instance, `.FailOver()` could be called from the `onBreak` delegate of a circuit-breaker, to make eg an `AdvancedCircuitBreaker` threshold trigger failing over, in a more automated version of the process described [here](https://github.com/App-vNext/Polly/issues/199#issuecomment-270372477). 
-
-_Implementation_: The double-generic nature of the method `.Execute<TProvider, TResult>(Func<TProvider, TResult> func)` provides a challenge for Polly v5.  Execute methods taking a strongly-typed input parameter do not exist in Polly v5; and even if they were added specifically on `FailoverPolicy`, that would not make them available for other policies in a `PolicyWrap` in which a `FailoverPolicy` featured.
-
-The [`PollyExecutable`s proposed for Polly v8](https://github.com/reisenberger/Polly/commit/a2c2b7bff0b860a131420c8be3ec7808c9b496cc) solve all these problems, making this feature more realistic for v8.
-
-_Moved to lower priority.  The concept fits well with resilience, but other options exist in many cases, such as network load-balancers, cloud traffic-management tools, in-built multi-node-targeting in APIs which connect to third-party systems._ 
-
-_The following existing issues describe possibilities in the meantime: [#199](https://github.com/App-vNext/Polly/issues/199) and [#262](https://github.com/App-vNext/Polly/issues/262)_
-
 ## Rate-limit Policy
 
 A policy to limit the number of calls placed through the policy per timespan.  Useful when calling a third-party system which imposes a rate-limit on its API, provided that rate-limit is known.  Perhaps taking a similar approach (with refinements) to something like [Jack Leitch's RateGate](http://www.jackleitch.net/2010/10/better-rate-limiting-with-dot-net/).
