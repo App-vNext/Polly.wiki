@@ -30,9 +30,11 @@ _(image via https://docs.microsoft.com/en-gb/visualstudio/debugger/managing-exce
 Many have commented that Visual Studio's terminology **user-unhandled** is confusing.  
 
 + It does not mean the exception is unhandled.
-+ It also does not mean your user code won't  handle the exception (once code flow has been allowed to continue, via the debugger controls).
++ It also does not mean your user code won't handle the exception _eventually_ (once code flow has been allowed to continue, via the debugger controls).
 
-Rather, the debugger may break saying an exception is **user-unhandled** _if the exception is **first** handled by non-user code_.  _Reference_: https://blogs.msdn.microsoft.com/visualstudioalm/2015/01/07/understanding-exceptions-while-debugging-with-visual-studio/.
+Rather, the debugger may break saying an exception is **user-unhandled** _if the exception is **first** handled by non-user code_. _Reference_: https://blogs.msdn.microsoft.com/visualstudioalm/2015/01/07/understanding-exceptions-while-debugging-with-visual-studio/.  
+
+By "user-unhandled", the error message is meaning that that particular block of user-code didn't handle the exception before it was allowed to propagate out of that user-code into non-user-code.
 
 ### The debugger breaks by default on 'User-unhandled' exceptions
 
