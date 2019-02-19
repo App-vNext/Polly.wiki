@@ -43,7 +43,7 @@ Throws:
 
 A useful way to envisage the policy is that separate bulkheads place calls into separate thread pools of the defined size.  
 
-This is not however the current implementation.  Instead, as latest Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  
+This is not however the current implementation.  Instead, as Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  Thus, a bulkhead policy is a simple parallelism throttle.  
 
 When a call is placed, the bulkhead policy:
 
