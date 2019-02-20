@@ -86,9 +86,9 @@ Why actively reject calls, when the host might yet have more capacity to service
 
 #### Bulkhead as a trigger for scaling out
 
-While **load shedding** is a strong proactive resilience practice, pre-empting resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.  The key here is to detect the growing load is not in response to faulting calls: load and fault-rate need to be monitored in combination.
+While **load shedding** is a strong proactive resilience practice to pre-empt resource exhaustion, it is not of course the only response to growing load.  Bulkhead utilization or queue size can also be monitored as a trigger for adding capacity - **horizontal scaling** - just as a supermarket might open extra lanes at times of high demand.  The key here is to detect the growing load is not in response to faulting calls: load and fault-rate need to be monitored in combination.
 
-To round up the different aspects of bulkhead with the airline departures hall metaphor: a first response to growing load might be horizontal scaling (open another check-in desk), but if capacity was exhausted (all desks in use) and load still excessive (too many people in the departures hall), it would be preferable to shed load proactively in a planned manner (ask some people to queue on the pavement outside) than have no plan, and risk a potentially more dangerous failure (say, dangerous overcrowding inside the departures hall).
+To round up the different aspects of bulkhead with an airline departures hall metaphor: a first response to growing load might be horizontal scaling (open another check-in desk), but if capacity was exhausted (all desks in use) and load still excessive (too many people in the departures hall), it would be preferable to shed load proactively in a planned manner (ask some people to queue on the pavement outside) than have no plan, and risk a potentially more dangerous failure (say, dangerous overcrowding inside the departures hall).
 
 ### Cache
 
