@@ -50,6 +50,6 @@ var policy = Policy
 var something = await policy.ExecuteAsync(async () => await DoSomethingAsync()); // async execute overload
 ```
 
-then Polly (up to v6) will throw `InvalidOperationException`.  From Polly v7, the above example will not even compile.
+then Polly (up to v6) will throw `InvalidOperationException`.  (From Polly v7, the above example will not compile.)
 
 With Polly as with any other async code in .NET, beware [mixing sync and async code](Avoid-compiler-gotchas-mixing-sync-and-async-execution).
