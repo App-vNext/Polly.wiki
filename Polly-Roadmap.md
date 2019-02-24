@@ -73,11 +73,11 @@ Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg C
 
 If you are seeking a Rate-Limit policy in connection with these, be sure to explore the alternative of [Retry policies honouring a 429 RetryAfter response code](https://github.com/App-vNext/Polly/issues/414).  CosmosDB and many cognitive services APIs return 429 responses indicating when a request may be retried.  Polly [already offers WaitAndRetry overloads which can calculate the duration to wait based on the returned result (ie the Retry-After header in this case)](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615).
 
-## Refresh syntax to reduce the number of overloads
+## Refresh syntax
 
 The number of overloads available to configure policies and execute actions can cause confusion.  
 
-A possible mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
+A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
 
 ```csharp
 // Syntax under consideration
@@ -88,8 +88,9 @@ Policy
   .Execute(...);
 ```
 
-Policies however should probably remain immutable once used: see discussion in [#281](https://github.com/App-vNext/Polly/issues/281)
+Other alternative syntax changes are possible, including the `Action<IPolicyConfiguration>` style; and `IOptions<PolicyParameters>` style.
 
+Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
 
 # Getting involved!
 
