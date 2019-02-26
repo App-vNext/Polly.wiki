@@ -139,6 +139,8 @@ Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
     });
 ```
 
+_Note:_ In the async case of the above code, _do not code_ `await task.ContinueWith(...)`, as that will make the `onTimeoutAsync:` delegate await the completion of the abandoned `task` which the policy has just walked away from ... causing the policy to wait the full execution time of `task` and defeating the timeout.  The async case must just attach the continuation, TPL-style; not `await` it.
+
 #### Optimistic timeout
 
 For optimistic executions, it is assumed the `CancellationToken` will cause the timed-out execution to clean up (if necessary) and then terminate by throwing for cancellation, per standard [co-operative cancellation semantics](https://msdn.microsoft.com/en-us/library/dd997364.aspx).  
