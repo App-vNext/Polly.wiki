@@ -1,63 +1,47 @@
 
-Policy keys and context data are intended to provide supplementary information that can be used to track policy activity and events, in logging and metrics.  (See the [Roadmap](Polly-Roadmap#emit-events-andor-statistics) for metrics proposals.) 
+# What is `Context`?
 
-Every single call through a Polly policy carries an instance of `Context` with it: this carries the values of the keys, for each call.  
-  
-# Available keys
+An execution-scoped instance of the `Polly.Context` class travels with every execution through a Polly policy. 
 
-## PolicyWrapKey
+The role of this class is to provide execution context and to allow the exchange of information between the pre-execution, mid-execution, and post-execution phases.
 
-| Key type | PolicyWrapKey |
-| --- | --- |
-| Description / Purpose | A unique key for each `PolicyWrap` instance.  While `Context.PolicyKey` varies with each policy instance used in a wrap, `Context.PolicyWrapKey` remains constant over the wrap. |
-| Primary use | Include in emitted events/stats/logging, to indicate PolicyWrap in use|
-| Additional use | (forthcoming) Retrieve a Policy Wrap from Registry?  |
-| Default if not set | short-type-name+some-guid-part; null if execution not part of a PolicyWrap |
-| Behaviour in PolicyWrap | Retains own value.  In a nested-wrap, takes value of _outermost_ PolicyWrap in the wrap. |
-| How specified? | extension method `.WithPolicyKey(string policyKey)` on `PolicyWrap`; set-once-only enforced |
-| How exposed? | `PolicyWrap.PolicyKey`; exposed to execution as `Context.PolicyWrapKey` |
+## What information can `Context` carry?
 
-## PolicyKey
+`Context` carries two kinds of information:
 
-| Key type | Policy Key |
-| --- | --- |
-| Description / Purpose | A unique key for an individual configured `Policy` instance |
-| Primary use | Include in emitted events/stats/logging, to indicate policy in use|
-| Additional use | (forthcoming) Retrieve a policy from registry  |
-| Default if not set | short-type-name+some-guid-part  |
-| Behaviour in PolicyWrap | Retains own value |
-| How specified? | extension method `.WithPolicyKey(string policyKey)` on `Policy`; set-once-only enforced |
-| How  exposed? |  `Policy.PolicyKey`; exposed to execution as `Context.PolicyKey` |
++ Values for **pre-defined keys** - these can uniquely identify the policy in use, policywrap in use, execution call site, and a unique correlation-id per execution.
++ **Custom data** - you can add _any_ custom data to `Context`, using Dictionary<string, object> semantics.
 
-## OperationKey
+## Where is `Context` available?
 
-Renamed `OperationKey` from v5.9.  Prior, was `ExecutionKey`.  See [#426](https://github.com/App-vNext/Polly/issues/426).  
+The `context` instance travelling with the execution is available:
 
-| Key type | OperationKey |
-| --- | --- |
-| Description / Purpose | A unique key for each _call site usage_ of a policy.  (A single policy instance may be re-used in multiple code locations (see [wiki](Some-policy-patterns))). |
-| Primary use | Used by `CachePolicy` as the cache key for the given execution |
-| Additional use | Include in emitted events/stats/logging, to indicate _where_ policy in use |
-| Default if not set | null |
-| Behaviour in PolicyWrap | Takes value passed by any preceding policy in the wrap |
-| How  specified? | by passing a `new Context(operationKey)` with the Execute call |
-| How  exposed? | `Context.OperationKey` |
++ before execution (if you define it yourself and pass it in)
++ to the main delegate `.Execute/Async(...)`-d through the policy (when you use an overload taking `Context`)
++ to every delegate hook (`onRetry`, `onBreak` etc)
++ after execution.
 
-## CorrelationId
+It can therefore be used to pass information into executions, get information out of executions, and exchange information among any part of a policy execution.
 
-Renamed `CorrelationId` from v5.9.  Prior, was `ExecutionGuid`.  See [#426](https://github.com/App-vNext/Polly/issues/426).
+# Pre-defined keys on `Context`
 
-| Key type | CorrelationId |
-| --- | --- |
-| Description / Purpose | A unique GUID for each _invocation_ through a policy |
-| Primary use | Distinguish individual calls through the policy, so that stats-interpreting code can distinguish calls in multi-threaded environment |
-| Additional use | . |
-| Default if not set | `Guid.NewGuid()` |
-| Behaviour in PolicyWrap | Takes value passed by any preceding policy in the wrap |
-| How specified? | not for the user to specify - generated randomly by each call to Execute |
-| How exposed? | `Context.CorrelationId` |
+The following four pre-defined keys are available as properties directly on `Context`:
 
-# Usage 
+| Key | Scope (ie unique to) |  How to set? | Default <br/> (if not set) |Purpose|
+| --- | --- | --- | --- | --- |--- |
+| `PolicyWrapKey` |  `PolicyWrap` instance <br/><br/>(in nested wrap, takes outermost specified value)|`policyWrap` `.WithPolicyKey("someValue")`|PolicyWrap-partguid; <br/><br/> or`null` if no PolicyWrap in use|Indicate the `PolicyWrap` in use|
+| `PolicyKey` | `Policy` instance | `policy` `.WithPolicyKey("someValue")`|PolicyType-partguid |Indicate the `Policy` in use|
+| `OperationKey` | call site <br/> (if code specifies it) |pass `new`&nbsp;`Context("someOperationKey")` into the Execute call | `null` |Indicate _where_ the policy in use<br/><br/>Used by `CachePolicy` as the cache key for the execution |
+| `CorrelationId` | an individual execution | not user-settable |a unique guid | Uniquely correlate logs/ metrics for a single execution|
+
+### Changes between Polly &lt;v6 and >=v6 
+
+`OperationKey` was named `ExecutionKey` [prior to v6](https://github.com/App-vNext/Polly/issues/426).
+
+`CorrelationId` was named `ExecutionGuid` [prior to v6](https://github.com/App-vNext/Polly/issues/426).
+
+
+## Using pre-defined keys: examples
 
 ```csharp
 // Identify policies with a PolicyKey, using the WithPolicyKey() extension method
@@ -77,6 +61,28 @@ var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails
 // "MyDataAccessPolicy" -> context.PolicyKey 
 // "GetCustomerDetails  -> context.OperationKey
 
+```
+
+# Using `Context` for custom data
+
+`Context` [has](https://github.com/App-vNext/Polly/blob/02bc9cfe8f0d04ea34c29c0168e1eaed7455ca80/src/Polly.Shared/Context.Dictionary.cs#L11) full `Dictionary<object, string>` semantics.  You can set data on an instance of `Context`
+
+    var context = new Polly.Context();
+    context["MyCustomData"] = foo;
+
+and get it back later, for example within an `onRetry` hook or within the delegate executed:
+
+    var myFooFromElsewhere = context["MyCustomData"];
+
+## Use Case: 
+
+## Use Case: Varying the `ILogger` used within an `onRetry` delegate
+
+A common use of `Context` is to bridge the fact that policies are often defined (including policy callback delegates) on startup; but some information you want to use within the delegate hooks (such as an `ILogger`) might only be available, due to dependency injection, at the call site.
+
+
+
+```csharp
 
 // Pass additional custom information from call site into the context
 var policy = Policy
@@ -89,6 +95,11 @@ var policy = Policy
 
 int id = ... // customer id from somewhere
 var customerDetails = policy.Execute(() => GetCustomer(id), 
-    new Context("GetCustomerDetails", new Dictionary<string, object>() {{"Type","Customer"},{"Id",id}}
+    new Context($"GetCustomer-{Id}", new Dictionary<string, object>() {{"Type","Customer"},{"Id",id}}
     ));
 ```
+
+# Using `Context` with policies configured via `HttpClientFactory`
+
+See the notes in the [Polly with HttpClientFactory page](
+https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-exchanging-information-between-policy-execution-and-calling-code).
