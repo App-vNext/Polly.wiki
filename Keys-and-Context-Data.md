@@ -1,5 +1,5 @@
 
-# What is `Context`?
+# What is `Polly.Context`?
 
 An execution-scoped instance of the `Polly.Context` class travels with every execution through a Polly policy. 
 
@@ -89,12 +89,12 @@ var policy = Policy
     .WithPolicyKey("GetEntitiesPolicy");
 ```
 
-An example call site could pass in extra information like:
+An example call site could pass in extra information (abbreviated example code):
 
 ```csharp
 public class EntityDataAccess<T>
 {
-    private IAsyncPolicy { get; }
+    private IAsyncPolicy Policy { get; }
     
     public EntityDataAccess(IAsyncPolicy policy) { Policy = policy; }
 
@@ -113,7 +113,7 @@ public class EntityDataAccess<T>
 
 ## Example: Varying the `ILogger` used within an `onRetry` delegate
 
-A common use of `Context` is to bridge the fact that policies are often defined (including policy callback delegates) on startup; but some information you want to use within the delegate hooks (such as an `ILogger`) might only be available, due to dependency injection, at time of execution, at the call site.
+A common use of `Context` is to bridge the fact that policies are often defined (including policy callback delegates) on startup; but some information you want to use within the delegate hooks (such as an `ILogger`) might only be available via dependency injection at the call site.
 
 The policy can be pre-defined in `StartUp` to retrieve the information from `context`:
 
@@ -141,7 +141,7 @@ Context context = new Context().WithLogger(logger);
 return await policy.ExecuteAsync(ctx => FooAsync(), context);
 ```
 
-In the above codem, we used some helper methods to make the storage and retrieval of the `ILogger` more concise and robust:
+In the above code, we used some helper methods to make the storage and retrieval of the `ILogger` more concise and robust:
 
 ```csharp
 public static class ContextExtensions
