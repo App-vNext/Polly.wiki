@@ -27,9 +27,9 @@ It can therefore be used to pass information into executions, get information ou
 
 The following four pre-defined keys are available as properties directly on `Context`:
 
-| Key | Scope (ie unique to) |  How to set? | Default <br/> (if not set) |Purpose|
-| --- | --- | --- | --- | --- |--- |
-| `PolicyWrapKey` |  `PolicyWrap` instance <br/><br/>(in nested wrap, takes outermost specified value)|`policyWrap` `.WithPolicyKey("someValue")`|PolicyWrap-partguid; <br/><br/> or`null` if no PolicyWrap in use|Indicate the `PolicyWrap` in use|
+| Key | Scope (ie unique to) | How to set | Default<br/>(if not set) | Purpose |
+| --- | --- | --- | --- | --- |
+| `PolicyWrapKey` |  `PolicyWrap` instance <br/><br/>(in nested wrap, takes outermost specified value)|`policyWrap` `.WithPolicyKey("someValue")`|PolicyWrap-partguid; <br/><br/> or`null` if no PolicyWrap in use|Indicate the `PolicyWrap` in use |
 | `PolicyKey` | `Policy` instance | `policy` `.WithPolicyKey("someValue")`|PolicyType-partguid |Indicate the `Policy` in use|
 | `OperationKey` | call site <br/> (if code specifies it) |pass `new`&nbsp;`Context("someOperationKey")` into the Execute call | `null` |Indicate _where_ the policy in use<br/><br/>Used by `CachePolicy` as the cache key for the execution |
 | `CorrelationId` | an individual execution | not user-settable |a unique guid | Uniquely correlate logs/ metrics for a single execution|
@@ -41,7 +41,7 @@ The following four pre-defined keys are available as properties directly on `Con
 `CorrelationId` was named `ExecutionGuid` [prior to v6](https://github.com/App-vNext/Polly/issues/426).
 
 
-## Using pre-defined keys: examples
+## Example: Using pre-defined keys
 
 ```csharp
 // Identify policies with a PolicyKey, using the WithPolicyKey() extension method
@@ -59,7 +59,7 @@ var policy = Policy
 var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails"));
 
 // "MyDataAccessPolicy" -> context.PolicyKey 
-// "GetCustomerDetails  -> context.OperationKey
+// "GetCustomerDetails" -> context.OperationKey
 
 ```
 
@@ -70,36 +70,102 @@ var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails
     var context = new Polly.Context();
     context["MyCustomData"] = foo;
 
-and get it back later, for example within an `onRetry` hook or within the delegate executed:
+and get it back later anywhere `context` is available - within an `onRetry` hook, within the delegate executed through the policy, after policy execution:
 
     var myFooFromElsewhere = context["MyCustomData"];
 
-## Use Case: 
+## Example: Pass information into an execution to enrich logging
 
-## Use Case: Varying the `ILogger` used within an `onRetry` delegate
-
-A common use of `Context` is to bridge the fact that policies are often defined (including policy callback delegates) on startup; but some information you want to use within the delegate hooks (such as an `ILogger`) might only be available, due to dependency injection, at the call site.
-
-
+Given a policy (abbreviated):
 
 ```csharp
-
-// Pass additional custom information from call site into the context
+// Policy which logs information available from both pre-defined and custom user context data
 var policy = Policy
-    .Handle<DataAccessException>()
-    .Retry(3, onRetry: (exception, retryCount, context) =>
+    .Handle<FooException>()
+    .RetryAsync(3, onRetry: (exception, retryCount, context) =>
        {
            logger.Error($"Retry {retryCount} of {context.PolicyKey} at {context.OperationKey}, getting {context["Type"]} of id {context["Id"]}, due to: {exception}.  CorrelationId: {context.CorrelationId}");
        })
-    .WithPolicyKey("MyDataAccessPolicy");
+    .WithPolicyKey("GetEntitiesPolicy");
+```
 
-int id = ... // customer id from somewhere
-var customerDetails = policy.Execute(() => GetCustomer(id), 
-    new Context($"GetCustomer-{Id}", new Dictionary<string, object>() {{"Type","Customer"},{"Id",id}}
-    ));
+An example call site could pass in extra information like:
+
+```csharp
+public class EntityDataAccess<T>
+{
+    private IAsyncPolicy { get; }
+    
+    public EntityDataAccess(IAsyncPolicy policy) { Policy = policy; }
+
+    public async T GetAsync(int id)
+    {
+        var context = new Context($"GetAsync-{typeof(T).Name}-{Id}", new Dictionary<string, object>() {
+            { "Type" , typeof(T).Name },
+            { "Id" , id }
+            });
+
+        return await Policy.ExecuteAsync(ctx => database.GetAsync(id), context);
+    }
+}
+```
+
+
+## Example: Varying the `ILogger` used within an `onRetry` delegate
+
+A common use of `Context` is to bridge the fact that policies are often defined (including policy callback delegates) on startup; but some information you want to use within the delegate hooks (such as an `ILogger`) might only be available, due to dependency injection, at time of execution, at the call site.
+
+The policy can be pre-defined in `StartUp` to retrieve the information from `context`:
+
+```csharp
+var policy = Policy.Handle<FooException>()
+   .WaitAndRetryAsync(3,
+        retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)),
+        (exception, timeSpan, retryCount, context) =>
+        {
+            var msg = $"Retrying request for {retryCount} " +
+            $"at {context.OperationKey}, " +
+            $"due to: {exception}.";
+
+          var logger = context.GetLogger();
+          logger?.LogWarning(msg);
+    });
+```
+
+And the call site can configure the `ILogger` onto `Context` prior to execution:
+
+```csharp
+// Meanwhile at the call site, given some ILogger logger available by dependency injection
+
+Context context = new Context().WithLogger(logger);
+return await policy.ExecuteAsync(ctx => FooAsync(), context);
+```
+
+In the above codem, we used some helper methods to make the storage and retrieval of the `ILogger` more concise and robust:
+
+```csharp
+public static class ContextExtensions
+{
+    private static readonly string LoggerKey = "LoggerKey";
+
+    public static Context WithLogger(this Context context, ILogger logger)
+    {
+        context[LoggerKey] = logger;
+        return context;
+    }
+
+    public static ILogger GetLogger(this Context context)
+    {
+        if (context.TryGetValue(LoggerKey, out object logger))
+        {
+            return logger as ILogger;
+        }
+        return null;
+    }
+}
 ```
 
 # Using `Context` with policies configured via `HttpClientFactory`
 
-See the notes in the [Polly with HttpClientFactory page](
+See the [Polly with HttpClientFactory page](
 https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-exchanging-information-between-policy-execution-and-calling-code).
