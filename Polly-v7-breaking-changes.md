@@ -109,3 +109,11 @@ You will need to update for the changes to the cache provider interfaces shown h
 + [`IAsyncCacheProvider` and `IAsyncCacheProvider<TResult>`](https://github.com/App-vNext/Polly/pull/559/files#diff-13cc3d79bba9e41e1c990c1f0f3db70a)
 
 The changes required are small: to return a `bool` indicating whether an item was found in the cache, rather than using `default(TResult)` to signal that.
+
+# Dealing with diamond dependencies
+
+[Diamond dependencies](https://docs.microsoft.com/en-us/dotnet/standard/library-guidance/dependencies#diamond-dependencies) can arise if you have a solution which references one version of Polly via one axis/in one project, and another project which references a different version of Polly, perhaps indirectly.  This leads to a so-called diamond-dependency conflict, in which different code is built against different versions of Polly.  Where those versions of Polly differ with breaking changes (eg between v6 and v7), this can cause compilation-time _or run-time_ errors, as only one version of Polly.dll can be included in the built output.
+
+To resolve this, ensure all projects reference the same (usually highest) version of Polly.  Where a project references a lower version of Polly _indirectly_, place a reference to the higher version of Polly at the top-level of that project, and the indirect reference should switch to the higher version too, bringing all versions into line.
+
+See [this issue](https://github.com/App-vNext/Polly/issues/615) for a worked example with Polly v6 and v7, including visual examples of how the direct and indirect references should look.
