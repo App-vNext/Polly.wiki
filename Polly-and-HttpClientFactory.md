@@ -2,6 +2,8 @@
 
 **TL;DR** HttpClient factory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among other benefits).
 
+_Sidenote_: If you experience [diamond dependency conflicts](https://docs.microsoft.com/en-us/dotnet/standard/library-guidance/dependencies#diamond-dependencies) using Polly v7 with HttpClientFactory, follow the [resolution here](https://github.com/App-vNext/Polly/issues/615#issuecomment-471912413).
+
 ## What is HttpClient factory?
 
 From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient factory is a factory that [simplifies the management and usage of `HttpClient`](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) in four ways. It:
