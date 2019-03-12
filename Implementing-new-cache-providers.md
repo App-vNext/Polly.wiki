@@ -6,6 +6,8 @@ Both interfaces are simple to fulfil, to implement a new cache provider.
 
 ## ISyncCacheProvider
 
+_*These interfaces have minor changes for v7: page to be updated!*_
+
     public interface ISyncCacheProvider
     {
         object Get(String key);
@@ -27,6 +29,8 @@ If the cache provider can cache objects of any type, implement the non-generic `
 
 
 ## IAsyncCacheProvider
+
+_*These interfaces have minor changes for v7: page to be updated!*_
 
     public interface IAsyncCacheProvider
     {
