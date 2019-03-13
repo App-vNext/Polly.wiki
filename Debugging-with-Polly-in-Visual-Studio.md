@@ -75,3 +75,10 @@ We have not yet verified whether Visual Studio 2017 reverts to the original beha
 Breaking on a 'first-chance' (or user-unhandled first-chance) exception means that the debugger breaks at the first chance after the exception is thrown (if configured to do so), even if you do have a `try/catch` that will handle that exception later.  
 
 For completeness, an exception _not_ handled by a `try/catch` is known as a 'second-chance' or 'last-chance' exception.  If there is no code handling for 'second-chance' or 'last-chance' exceptions, the debugger [will _always_  break on them](https://blogs.msdn.microsoft.com/visualstudioalm/2015/01/07/understanding-exceptions-while-debugging-with-visual-studio/).  
+
+## Source Link support
+
+From v7.10, Polly supports [Source Link](https://docs.microsoft.com/en-us/dotnet/standard/library-guidance/sourcelink). This means that you can step into Polly code (if useful) as you debug.  To enable this, in Visual Studio, in `Tools -> Options -> Debugging`:
+
++ uncheck `Enable Just my code`
++ check `Enable Source Link support`.
