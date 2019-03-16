@@ -65,7 +65,7 @@ var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails
 
 # Using `Context` for custom data
 
-`Context` [has](https://github.com/App-vNext/Polly/blob/02bc9cfe8f0d04ea34c29c0168e1eaed7455ca80/src/Polly.Shared/Context.Dictionary.cs#L11) full `Dictionary<object, string>` semantics.  You can set data on an instance of `Context`
+`Context` [has](https://github.com/App-vNext/Polly/blob/02bc9cfe8f0d04ea34c29c0168e1eaed7455ca80/src/Polly.Shared/Context.Dictionary.cs#L11) full `Dictionary<string, object>` semantics.  You can set data on an instance of `Context`
 
     var context = new Polly.Context();
     context["MyCustomData"] = foo;
