@@ -13,9 +13,13 @@ Handling inner exceptions can be freely combined with handling non-inner excepti
 
 ## Operation
 
-When the operation executed through the policy throws an `AggregateException`, the policy will check the flattened `InnerExceptions` for matches.
+`.HandleInner<TException>()` matches exceptions at both the top-level (as `.Handle<>()`), and any inner exceptions.
 
-When the operation executed through the policy throws an ordinary (non-aggregate) `Exception`, the policy will recursively check any `InnerException`s for matches.   
+When the operation executed through the policy throws an `AggregateException`, the policy will additionally check the flattened `InnerExceptions` for matches.
+
+When the operation executed through the policy throws an ordinary (non-aggregate) `Exception`, the policy will additionally recursively check any `InnerException`s for matches.   
+
+
 
 ## Communicating matched inner exceptions to calling code
 
