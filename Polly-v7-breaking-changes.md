@@ -117,3 +117,8 @@ The changes required are small: to return a `bool` indicating whether an item wa
 To resolve this, ensure all projects reference the same (usually highest) version of Polly.  Where a project references a lower version of Polly _indirectly_, place a reference to the higher version of Polly at the top-level of that project, and the indirect reference should switch to the higher version too, bringing all versions into line.
 
 See [this issue](https://github.com/App-vNext/Polly/issues/615) for a worked example with Polly v6 and v7, including visual examples of how the direct and indirect references should look.
+
+These procedures work if you have entire control over the build (eg in your visual studio solution), but may not work if either:
+
++ you are referencing third-party nuget packages which have a reference to Polly v6 (and that package does not yet offer a version upgraded for Polly v7)
++ you are using one of the official [ASPNET Core Docker Images](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/net-core-net-framework-containers/official-net-docker-images)
