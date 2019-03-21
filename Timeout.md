@@ -89,7 +89,7 @@ What is meant by timeout in this case is that the caller 'walks away': stops wai
 
 For asynchronous executions, the extra resource cost is marginal: no extra threads or executing `Task`s involved.
 
-Note that pessimistic timeout for async executions will of course not timeout purely _synchronous_ delegates which happen to be labelled async.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits the first internal `await` statement).
+Note that pessimistic timeout for async executions will not timeout purely _synchronous_ delegates which happen to be labelled async.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits the first internal `await` statement).
 
 #### Additional notes: Pessimistic timeout for sync executions
 
