@@ -1,6 +1,6 @@
 # DISCUSSION PROPOSAL: Polly eventing and metrics architecture 
 
-**Version:** 0.8
+**Version:** 0.9
 
 **Authors/Contributors:** Dylan Reisenberger [@reisenberger](https://github.com/reisenberger) 
 
@@ -8,7 +8,7 @@
 
 **Date:** 26 January 2018
 
-**Status:** *Proposals for discussion.* 
+**Status:** *~Proposals for discussion.~* This proposal is now outdated, and will be superseded when time permits.
 
 Comment via this [github issue](https://github.com/App-vNext/Polly/issues/326) or join our [slack channel](https://pollytalk.slack.com/messages/C75LUUM4L/) for metrics updates and discussion.
 
