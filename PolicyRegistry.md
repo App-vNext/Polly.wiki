@@ -1,6 +1,6 @@
 # PolicyRegistry
 
-_available from v5.2 onwards_
+_available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3_
 
 ## Purpose
 
