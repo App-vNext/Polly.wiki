@@ -2,10 +2,10 @@
 1. [[Home]]
 1. [[Polly RoadMap]]
 1. [[DISCUSSION PROPOSAL- Polly eventing and metrics architecture]]
-1. [[Contributing]]
+1. **Contributing**
    - [[Git Workflow]]
    - [[Fix your line endings!]]
-1. *Transient fault handling and proactive resilience engineering*
+1. [[Transient fault handling and proactive resilience engineering]]
 1. [[Supported targets]]
 1. [[Retry]]
    - [[Retry with jitter]]
