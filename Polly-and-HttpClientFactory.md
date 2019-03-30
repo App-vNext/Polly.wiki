@@ -290,6 +290,8 @@ The following example registers a `PolicyRegistry` with the `IServiceCollection`
 
 More complex use cases for `PolicyRegistry` include dynamically updating the policies in your registry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
 
+There are also [more complex overloads on HttpClientFactory](https://github.com/aspnet/Extensions/blob/c38f9c1e04a380870f4ae5b16bbcd7e2e49854b4/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L151-L185) which allow selecting policies from registry dynamically, based on the `HttpRequestMessage`.
+
 ## Configuring policies to use services registered with DI, such as ILogger&lt;T&gt;
 
 You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose policy hooks access an `ILogger<T>` configured with DI.
