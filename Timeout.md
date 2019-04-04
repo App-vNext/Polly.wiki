@@ -91,6 +91,8 @@ For asynchronous executions, the extra resource cost is marginal: no extra threa
 
 Note that pessimistic timeout for async executions will not timeout purely _synchronous_ delegates which happen to be labelled async.  It expects that the executed `async` code conforms to the standard `async` pattern, returning a `Task` representing the continuing execution of that async work (for example when the executed delegate hits the first internal `await` statement).
 
+_Unit tests attempting to demonstrate async timeout policy against a_ `Thread.Sleep(...)` _will fail due to the intentional design choice that async timeout policy is optimised for the majority well-behaved async case, not for the actually-synchronous edge case. To write unit-tests against async timeout policy, test with_ `await Task.Delay(..., cancellationToken)`, _not with_ `Thread.Sleep(...)`.  _Detailed discussion and examples:_ [#318](https://github.com/App-vNext/Polly/issues/318); [#340](https://github.com/App-vNext/Polly/issues/340); [#623](https://github.com/App-vNext/Polly/issues/623).
+
 #### Additional notes: Pessimistic timeout for sync executions
 
 For synchronous executions, the ability of the calling thread to 'walk away' from an otherwise un-timeout-able action comes at a cost: to allow the current thread to walk away, **the policy executes the user delegate as a `Task` on a `ThreadPool` thread**.  
