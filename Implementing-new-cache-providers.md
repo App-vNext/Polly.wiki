@@ -6,7 +6,7 @@ Both interfaces are simple to fulfil, to implement a new cache provider.
 
 ## ISyncCacheProvider
 
-_*These interfaces have minor changes for v7: page to be updated!*_
+To Polly v6:
 
     public interface ISyncCacheProvider
     {
@@ -20,6 +20,20 @@ _*These interfaces have minor changes for v7: page to be updated!*_
         void Put(string key, TResult value, Ttl ttl);
     }
 
+From Polly v7:
+
+    public interface ISyncCacheProvider
+    {
+        (bool, object) TryGet(String key);
+        void Put(string key, object value, Ttl ttl);
+    }
+
+    public interface ISyncCacheProvider<TResult>
+    {
+        (bool, TResult) TryGet(String key);
+        void Put(string key, TResult value, Ttl ttl);
+    }
+
 If the cache provider can only cache objects of a particular type (for example, some cache providers typically cache all items as strings), implement just the generic interface `ISyncCacheProvider<string>`.  
 
 If the cache provider can cache objects of any type, implement the non-generic `ISyncCacheProvider`.  This provider will be able to be used:
@@ -30,7 +44,7 @@ If the cache provider can cache objects of any type, implement the non-generic `
 
 ## IAsyncCacheProvider
 
-_*These interfaces have minor changes for v7: page to be updated!*_
+To Polly v6:
 
     public interface IAsyncCacheProvider
     {
@@ -43,6 +57,22 @@ _*These interfaces have minor changes for v7: page to be updated!*_
         Task<TResult> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
         Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
     }
+
+From Polly v7:
+
+
+    public interface IAsyncCacheProvider
+    {
+        Task<(bool, object)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+        Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    }
+
+    public interface IAsyncCacheProvider<TResult>
+    {
+        Task<(bool, TResult)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+        Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    }
+
 
 Any `await` calls in the implementation should be decorated `.ConfigureAwait(continueOnCapturedContext)`.
 
