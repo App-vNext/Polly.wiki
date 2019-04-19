@@ -4,7 +4,7 @@
 
 Policy v5.2.0 introduces interfaces.
 
-Polly's interfaces are intended to support [`PolicyRegistry`](PolicyRegistry) and to group Policy functionality by the [interface segregation principle](https://en.wikipedia.org/wiki/Interface_segregation_principle).  Polly's interfaces are not intended for coding your own policy implementations against.
+Polly's interfaces are intended to support [`PolicyRegistry`](PolicyRegistry) and to group Policy functionality by the [interface segregation principle](https://en.wikipedia.org/wiki/Interface_segregation_principle).  
 
 ## Execution interfaces and policy-type interfaces
 
@@ -25,8 +25,6 @@ These interfaces define the executions which can be made through a policy via th
 |`ISyncPolicy<TResult>`| for synchronous executions of delegates returning `TResult`|
 |`IAsyncPolicy`| for asynchronous executions returning void; <br/><br/> and for delegates returning any `TResult`, when `HandleResult<TResult>(...)` and `FallbackPolicy<TResult>` are not used.|
 |`IAsyncPolicy<TResult>`| for asynchronous executions of delegates returning `TResult`|
-
-Recent blog posts outline why Polly has [both non-generic and generic policies](http://www.thepollyproject.org/2017/06/07/why-does-polly-offer-both-non-generic-and-generic-policies/) and [separate sync and async policies](http://www.thepollyproject.org/2017/06/09/polly-and-synchronous-versus-asynchronous-policies/).
 
 ## The Policy-type interfaces
 
@@ -65,7 +63,8 @@ The `IsPolicy` interface is an empty marker interface simply denoting that the i
 
 ## Implementing your own policies
 
-It is _not intended_ that the interfaces are used to implement new, custom policies.  Fulfilling all the overloads of (for example) `ISyncPolicy` would be a cumbersome approach; and this is already covered by the abstract base class `Policy`. Custom policies should be implemented by extending the abstract `Policy` and `Policy<TResult>` base classes (to be covered in a future article). 
+It is _not intended_ that the interfaces are used to implement new, custom policies.  Fulfilling all the overloads of (for example) `ISyncPolicy` would be a cumbersome approach. Polly's abstract base class `Policy` already covers this, and provides execution-dispatch which manages [context keys](https://github.com/App-vNext/Polly/wiki/Keys-and-Context-Data) and integration into `PolicyWrap`.  Custom policies should instead be implemented by extending the base classes as described in our [blog series on custom policies](http://www.thepollyproject.org/2019/02/13/introducing-custom-polly-policies-and-polly-contrib-custom-policies-part-i/).
+
 
 ## Other interfaces
 
