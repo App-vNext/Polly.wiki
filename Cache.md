@@ -167,9 +167,9 @@ Some cache providers (such as Redis) store items as specific types (eg `string` 
  
 The following existing serializers are available for use with Polly policies: 
 
-| Package  | Description | Supported targets|
-| :------------ |:------------- |------------- |
-| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](https://nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)|
+| Package  | Description | 
+| :------------ |:------------- |
+| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](https://nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | 
 
 [See here](Implementing-cache-serializers#using-a-serializer-with-the-polly-cachepolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
 
