@@ -96,11 +96,16 @@ Prior this change it was not possible to cache (for example) `false` of an execu
 
 ##### If you are using cache providers supplied by the Polly team
 
-Cache providers supplied by the Polly team are being updated to align with the changes.  At the time of release you should be able to find updated versions of:
+Cache providers supplied by the Polly team have been updated to align with the changes.  This covers:
 
 + [Polly.Caching.Memory](https://www.nuget.org/packages/polly.Caching.Memory)
 + [Polly.Caching.Distributed](https://www.nuget.org/packages/Polly.Caching.Distributed)
 + [Polly.Caching.Serialization.Json](https://www.nuget.org/packages/Polly.Caching.Serialization.Json)
+
+| Version of Polly | Version of cache providers to use |
+| --- | --- | 
+| up to V6 | up to v2 |
+| v7 onwards | v3 onwards |
 
 ##### If you have implemented your own cache-providers
 
