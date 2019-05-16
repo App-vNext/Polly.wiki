@@ -8,11 +8,11 @@ To limit the resources consumable by the governed actions, such that a fault 'st
 
 When a process begins to fault, it can build up a large number of requests, all potentially failing slowly in parallel. If unconstrained, these can chew up ever greater resource (CPU/threads/memory etc) in the host, degrading capability or eventually causing outright failure.
 
-In a variant, a faulted downstream system can lead to a 'backing up' of large numbers of requests in its consumers.  If ungoverned, these 'backed-up' calls can in turn consume all resources in the consumer, leading to a _cascading failure_ upstream. 
+In a variant, a faulted downstream system can lead to a 'backing up' of large numbers of requests in its consumers.  If ungoverned, these 'backed-up' calls can in turn consume all resources in the consumer, leading to a _cascading upstream failure_. 
 
 A **bulkhead** is a wall within a ship which separates one compartment from another, such that damage to one compartment does not cause the whole ship to sink.
 
-Similarly, a **bulkhead isolation policy** assigns operations to constrained resource pools, such that one faulting channel of actions cannot swamp all resource (threads/CPU/whatever) in a system, bringing down other operations with it.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.
+Similarly, a **bulkhead isolation policy** constrains operations, such that one faulting channel of actions cannot swamp all resource (threads/CPU/whatever) in a system, bringing down other operations with it.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.
 
 ## Syntax
 
@@ -43,7 +43,7 @@ Throws:
 
 A useful way to envisage the policy is that separate bulkheads place calls into separate thread pools of the defined size.  
 
-This is not however the current implementation.  Instead, as Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  Thus, a bulkhead policy is a simple parallelism throttle.  
+This is not however the implementation.  Instead, as Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  Thus, a bulkhead policy is a simple parallelism throttle.  
 
 When a call is placed, the bulkhead policy:
 
