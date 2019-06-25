@@ -14,6 +14,8 @@ A **bulkhead** is a wall within a ship which separates one compartment from anot
 
 Similarly, a **bulkhead isolation policy** constrains operations, such that one faulting channel of actions cannot swamp all resource (threads/CPU/whatever) in a system, bringing down other operations with it.  The impact of a faulting system is isolated to the resource-pool to which it is limited; other threads/pools/capacity remain to continue serving other calls.
 
+For further discussion of ways of using Bulkhead policy, see also our [overview discussion on proactive resilience engineering](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#bulkhead).
+
 ## Syntax
 
 ```csharp
