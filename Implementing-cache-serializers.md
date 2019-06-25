@@ -49,6 +49,10 @@ An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>(..
 
 The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
 
+## Other users for `ICacheItemSerializer` 
+
+Serialization/deserialization is just a form of manipulating the content in and out of cache.  It can therefore also be re-purposed for other uses, such as [removing personally-recognisable information](https://github.com/App-vNext/Polly/wiki/Anonymising-and-de-timestamping-cached-data) or [encrypting information on the way in and out of cache](https://github.com/App-vNext/Polly/issues/635).
+
 ## Community contributions
 
-Community contributions of new third-party serializers for Polly will be very welcome.  Let us know, and we can make new providers available to the wider Polly community (with full credit to the original contributors).
+Community contributions of new third-party serializers for Polly are welcome.  Let us know, and we can make new providers available to the wider Polly community via [Polly-Contrib](https://github.com/Polly-Contrib).  The contrib contains a [blank template repo referencing Polly, with build](https://github.com/Polly-Contrib/Polly.Contrib.BlankTemplate), as a suitable starting poitn for a serializer implementation.
