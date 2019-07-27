@@ -48,7 +48,7 @@ Throws:
 
 If the code executed through the policy is your own code, the [recommended pattern](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-cancellation) is to call [`cancellationToken.ThrowIfCancellationRequested()`](https://docs.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken.throwifcancellationrequested) at suitable intervals in the cancellable work.
 
-The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses the fact that the executed delegate honors cancellation to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, and the executed delegate must honor that token:
+The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses the fact that the executed delegate honors cancellation to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, and the executed delegate must honor the token passed in to the lambda expression:
 
 ```
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
