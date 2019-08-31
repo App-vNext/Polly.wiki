@@ -62,7 +62,7 @@ Policy<UserAvatar>
    .Handle<Whatever>()
    .Fallback<UserAvatar>(UserAvatar.Blank, onFallback: (result, context) => 
     {
-        logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: fallback value substituted, due to: {result.Exception}.");
+        logger.Error($"{context.PolicyKey} at {context.OperationKey}: fallback value substituted, due to: {result.Exception}.");
     });
 ```
 
@@ -80,4 +80,4 @@ Note that `.ExecuteAndCapture/Async(...)` captures whether the overall execution
 
 `FallbackPolicy` instances may be re-used across multiple call sites.  
 
-When reusing policies, use an `ExecutionKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  

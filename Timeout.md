@@ -125,12 +125,12 @@ Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
 
             if (t.IsFaulted) 
             {
-                logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
+                logger.Error($"{context.PolicyKey} at {context.OperationKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
             }
             else if (t.IsCanceled)
             {
                // (If the executed delegates do not honour cancellation, this IsCanceled branch may never be hit.  It can be good practice however to include, in case a Policy configured with TimeoutStrategy.Pessimistic is used to execute a delegate honouring cancellation.)  
-               logger.Error($"{context.PolicyKey} at {context.ExecutionKey}: execution timed out after {timespan.TotalSeconds} seconds, task cancelled.");
+               logger.Error($"{context.PolicyKey} at {context.OperationKey}: execution timed out after {timespan.TotalSeconds} seconds, task cancelled.");
             }
             else
             {
@@ -179,4 +179,4 @@ The operation of `TimeoutPolicy` is thread-safe: multiple calls may safely be pl
 
 `TimeoutPolicy` instances may be re-used across multiple call sites.  
 
-When reusing policies, use an `ExecutionKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  

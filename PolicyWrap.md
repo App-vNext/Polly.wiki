@@ -235,4 +235,4 @@ _All the below_ `GetPolicies()` _methods are available from Polly v5.6+._
 
 `PolicyWrap` instances may be re-used across multiple call sites.  
 
-When reusing policies, use an `ExecutionKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  
