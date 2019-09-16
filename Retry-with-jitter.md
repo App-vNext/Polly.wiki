@@ -28,7 +28,7 @@ Policy
   );
 ```
 
-_Note this is an unsophisticated approach simply to demonstrate the principles_. See below for production recommendations.
+Note: the above is an intentionally unsophisticated approach _simply to illustrate the concept_. See below for production recommendations.
 
 ## More complex jitter
 
@@ -38,4 +38,4 @@ The Polly team originally recommended a widely-referenced jitter strategy [descr
 
 We now recommend a [new strategy delivered in Polly.Contrib.WaitAndRetry](https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry#wait-and-retry-with-jittered-back-off).  This provides an overall smoother distribution of jittered retry timings, as shown in the [third-from-bottom graph in this link](https://github.com/App-vNext/Polly/issues/530#issuecomment-441740575).
 
-For configuration and usage see the Polly.Contrib.WaitAndRetry repo.
+For configuration, usage and deeper info, see Polly.Contrib.WaitAndRetry.
