@@ -316,7 +316,7 @@ Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this
             ));
 
 
-
+If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
 
 ## Use Case: Applying timeouts
 
