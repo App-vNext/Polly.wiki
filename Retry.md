@@ -68,6 +68,8 @@ Policy
   );
 ```
 
+The above code demonstrates how to build a common exponential backoff pattern from scratch, but our awesome community also contributed concise helper methods for this and a number of other common wait-and-retry cases: see [Polly.Contrib.WaitAndRetry](https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry/)!
+
 ## Jitter
 
 In very high throughput scenarios it can be beneficial to [add jitter to wait-and-retry strategies](https://github.com/App-vNext/Polly/wiki/Retry-with-jitter), to prevent retries bunching into further spikes of load.
@@ -107,10 +109,6 @@ var response = authorisationEnsuringPolicy.ExecuteAsync(context => DoSomethingTh
 The `FooRefreshAuthorizationAsync(...)` method can obtain a new authorization token and pass it to the delegate executed through the policy using `Polly.Context`.  For a worked example, see [Jerrie Pelser's blog: Refresh a Google Access Token with Polly](https://www.jerriepelser.com/blog/refresh-google-access-token-with-polly/).
 
 If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](PolicyWrap).
-
-## Other uses 
-
-While the original premise of retry policies is to handle transient faults, other uses are possible.  We have heard of retry policies used to make BDD tests more robust (retrying actions that might initially fail only because some page element was yet to load).  
 
 ## Thread-safety
 
