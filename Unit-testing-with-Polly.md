@@ -44,7 +44,7 @@ You can configure these methods on a mock policy, to return or throw faults you 
 
 An understandable desire when introducing Polly to a project is to want to check the Polly policy does what it says on the tin.  If I configure `Policy.Handle<FooException>().Retry(3)`, it would be nice to check it really works, right?
 
-This can be a very valuable way to explore and understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's test wheel_, keep in mind that the Polly codebase already tests its own operation extensively.  (As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/master/src/Polly.Specs).)  
+Writing unit-tests to verify that Polly works can be a very valuable way to explore and understand what Polly does.  But, to allow you to concentrate on delivering your business value rather than reinventing Polly's test wheel, keep in mind that the Polly codebase tests its own operation extensively.  (As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/master/src/Polly.Specs).)  
 
 You can also explore and run the [Polly-samples](https://github.com/App-vNext/Polly-Samples) to see policies working individually, and in combination.
 
