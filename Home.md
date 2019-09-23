@@ -36,6 +36,7 @@ This wiki will cover detailed information about Polly, as well as how to best co
 1. [[Some policy patterns]]
 1. [[Debugging with Polly in Visual Studio]]
 1. [[Unit-testing with Polly]]
+   - [[Unit-testing with Polly - with examples]]
 1. [[Polly concept and architecture]]
 1. [[Polly v6 breaking changes]]
 1. [[Polly v7 breaking changes]]
