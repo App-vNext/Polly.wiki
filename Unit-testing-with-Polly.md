@@ -2,44 +2,51 @@ How to approach unit-testing code wrapped in Polly policies depends what you are
 
 ## [1] I want to unit-test what my code does, independent of Polly policies I apply 
 
-**TL:DR; Polly's [`NoOpPolicy`](NoOp) allows you to stub out Polly, to test your code as if Polly were not in the mix**.
+**TL:DR; Polly's [`NoOpPolicy`](NoOp) allows you to stub out Polly, to test your code as if Polly were not in the mix. Use DI to provide policies to consuming classes; tests can then stub out Polly by injecting `NoOpPolicy` in place of real policies**.
 
-A common situation may be that you have code modules for which you already have unit tests, including success and failure test cases.  You then retro-fit Polly for more robust operation.  How does having the Polly policy in play here affect your existing unit tests?  Do all the tests need adjusting?  How do I test what my code does without Polly 'interfering'?
+A common need is to test the logic of your system-under-test as if Polly were not part of the mix.  
+
+Perhaps you have code modules for which you already had unit tests, including success and failure cases.  You then retro-fit Polly for resilience.  How does having the Polly policy in play affect your existing unit tests?  Do all the tests need adjusting?  How do I test what my code does without Polly 'interfering'?
 
 Suggested strategy: stub out Polly for the purposes of those tests.  This can be facilitated by using dependency injection to pass policies into code.  That could be with a full DI container, or just simple constructor injection or property injection, per preference.  
  
-Polly defines a [`NoOpPolicy`](NoOp) for this scenario.  `NoOpPolicy` does nothing but execute the governed delegate as if Polly was not involved.  In your tests, simply inject `NoOpPolicy` rather than the policies you use in production, and Polly is stubbed out of those tests.
+Polly defines a [`NoOpPolicy`](NoOp) for this scenario.  `NoOpPolicy` does nothing but execute the governed delegate as if Polly was not involved.  In your tests, inject `NoOpPolicy` rather than the policies you use in production, and Polly is stubbed out of those tests.
 
+For examples taking this concept further with [`PolicyRegistry`](PolicyRegistry) or a policy factory, see our [Unit testing with examples page]().
 
-## [2] I want to unit-test that the Polly policies I apply actually do what they say on the tin
+## [2] I want to unit-test that I've configured Polly policies to achieve my desired resilience strategy
 
-**TL:DR; Bear in mind the Polly codebase already tests this for you extensively.**
+**TL;DR: Configure a mock of the underlying system to return faults the policies should handle.  Can be useful as a specification for, and regression check on, the faults you intend to handle.**
 
-An understandable desire after (or before) introducing Polly to a project is to want to check the Polly policy does what it says on the tin.  If I configure `.Retry(3)` (perhaps even with a nice exponential backoff), it would be nice to have an integration test checking it really works, right?
-
-These tests can be of value to satisfy yourself you understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's (test) wheel_, it's worth noting the Polly codebase already tests this for you extensively.  As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/master/src/Polly.Specs).  You can also explore and run the [Polly-samples](https://github.com/App-vNext/Polly-Samples) to see policies working, individually and in combination.
-
-If you do want to write your own integration tests around policies in your project, note the possibility to [manipulate Polly's abstracted `SystemClock`](https://github.com/App-vNext/Polly/wiki/Polly-concept-and-architecture#systemclock).  Where a test would usually incur a delay (for example, waiting the time for a circuit-breaker to transition from open to half-open state), manipulating the abstracted clock can avoid real-time delays.  For insight into how to do this, pull down the codebase and check out how Polly's own unit tests manipulate the clock.
-
-## [3] I want to unit-test that I've configured Polly policies to achieve my desired resilience strategy
-
-**TL;DR: Useful as a specification for, and regression check on, the kinds of scenario you intend Polly to handle.**
-
-Slightly different from [2] above, this angle on testing aims to check you've _configured_ policies to match your desired resilience behaviour, not that Polly policies actually operate as specified.  If somebody changes the configuration, the test provides regression value by failing.  The test can be read as a _specification_ of the resilience behaviour for that piece of code.
+This angle on testing aims to check you've _configured_ policies to match your desired resilience behaviour.  If somebody changes the configuration, the test provides regression value by failing.  The test can be read as a _specification_ of the resilience behaviour for that piece of code.
 
 In this testing approach, you typically stub or mock out the underlying systems called (for instance you might stub out a call to some endpoint to return `TimeoutException`), then check your configured policy does handle that.
 
-## [4] I want to unit-test how my code reacts to results or faults returned by the execution through Polly
+## [3] I want to unit-test how my code reacts to results or faults returned by the execution through Polly
 
 **TL;DR Mock your policies to return or throw particular outcomes, to test how your code responds.**
 
-You may want to test how your code reacts to results or faults returned by an execution through Polly.  For instance, you may want to test how your code reacts to a `BrokenCircuitException` thrown by a circuit-breaker, or a `TimeoutRejectedException` thrown by timeout policy. 
+You may want to test how your code reacts to results or faults returned by an execution through Polly.  For instance, you may want to test how your code reacts if, despite resilience strategies, the execution eventually fails.
 
-To do this, it can be helpful to mock your Polly policy to return particular results or throw particular outcomes on execution.  Dependency injection can facilitate replacing your usual production policy with a mock.
+To do this, it can be helpful to mock your Polly policy to return particular results or throw particular outcomes on execution.  
 
-Polly has [execution interfaces](Polly-and-interfaces) `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>` which facilitate mocking.
+Polly policies all fulfil [execution interfaces](Polly-and-interfaces) (`ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>`). These interfaces describe the `.Execute/Async()` overloads available on policies.  
+
+You can configure these methods on a mock policy, to return or throw faults you want to simulate. 
 
 `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
+
+## [4] I want to unit-test that the Polly policies I apply actually do what they say on the tin
+
+**TL:DR; Bear in mind the Polly codebase already tests this for you extensively.**
+
+An understandable desire when introducing Polly to a project is to want to check the Polly policy does what it says on the tin.  If I configure `Policy.Handle<FooException>().Retry(3)`, it would be nice to check it really works, right?
+
+This can be a very valuable way to explore and understand what Polly does.  But,  _to allow you to concentrate on delivering your business value rather than reinventing Polly's test wheel_, keep in mind that the Polly codebase already tests its own operation extensively.  (As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/master/src/Polly.Specs).)  
+
+You can also explore and run the [Polly-samples](https://github.com/App-vNext/Polly-Samples) to see policies working individually, and in combination.
+
+If you write your own integration tests around policies in your project, note the possibility to [manipulate Polly's abstracted `SystemClock`](https://github.com/App-vNext/Polly/wiki/Polly-concept-and-architecture#systemclock).  Where a test would usually incur a delay (for example, waiting the time for a circuit-breaker to transition from open to half-open state), manipulating the abstracted clock can avoid real-time delays.  For insight into how to do this, pull down the codebase and check out how Polly's own unit tests manipulate the clock.
 
 ### Questions?
 
