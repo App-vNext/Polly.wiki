@@ -83,7 +83,7 @@ With this pattern, tests can stub Polly out of the picture by configuring the po
     };
     var repoToTestWithNoPolly = new Repository<T>(registryReturningNoOpPolicy, ...);
 
-As an alternative to the above, you could use a mocking tool like Moq and inject a `Mock<IReadOnlyPolicyRegistry<string>>` which returns `Policy.NoOpAsync()` for the policy to use.
+As an alternative route to achieving the same end as the above snippet, you could use a mocking tool like Moq and inject a `Mock<IReadOnlyPolicyRegistry<string>>` configured to return `Policy.NoOpAsync()` for the policy to use.
 
 #### Using mock policies in tests, with PolicyRegistry
 
