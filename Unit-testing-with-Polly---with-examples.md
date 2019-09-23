@@ -116,7 +116,7 @@ with consuming classes taking the `IPolicyFactory` by DI:
         // ...
     }
 
-With this pattern, all the strategies previously described for `PolicyRegistry` [can be applied in tests](https://github.com/App-vNext/Polly/issues/685#issuecomment-531408514):
+With this pattern, all the strategies previously described for `PolicyRegistry` can be applied in tests:
 
 + Tests can create a `NoOpPolicyFactory : IPolicyFactory` or `Mock<IPolicyFactory>` whose `CreatePolicy()` method always returns a `NoOpPolicy` - allowing you to stub Polly out of tests.
 + Tests can create a policy factory configured to return instances of `Mock<IAsyncPolicy>`, allowing you to pass mock policies into the system-under-test.
