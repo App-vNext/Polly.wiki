@@ -1,6 +1,6 @@
 How to approach unit-testing code wrapped in Polly policies depends what you are aiming to test.
 
-_This page provides a longer version of our [main unit-testing page](Unit testing with Polly), adding code examples._
+_This page provides a longer version of our [main unit-testing page](Unit-testing-with-Polly), adding code examples._
 
 ## [1] I want to unit-test what my code does, independent of Polly policies I apply 
 
