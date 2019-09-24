@@ -352,6 +352,8 @@ This example uses the Polly.Extensions.Http package described earlier, to extend
     .AddPolicyHandler(retryPolicy)
     .AddPolicyHandler(timeoutPolicy); // We place the timeoutPolicy inside the retryPolicy, to make it time out each try.
 
+Always use TimeoutPolicy's optimistic timeout with HttpClient ([more info](Timeout#Use-optimistic-timeout-with-HttpClient-calls)). (This is the default, so does not need to be explicitly stated - per the code sample above.)
+
 #### If you configure TimeoutPolicy outside RetryPolicy
 
 If you have configured the retry and timeout policy in the other order (configuring timeoutPolicy before, thus outside, the retryPolicy), that TimeoutPolicy will instead act as an overall timeout for the whole operation (just as `HttpClient.Timeout` does), not as a timeout-per-try.  This is a natural consequence of the way multiple policies act as [nested steps in a middleware pipeline](https://www.stevejgordon.co.uk/httpclientfactory-aspnetcore-outgoing-request-middleware-pipeline-delegatinghandlers).

@@ -161,6 +161,10 @@ For a good discussion on walking away from executions you cannot cancel (pessimi
 
 *Every* action which could block a thread, or block waiting for a resource or response, should have a timeout. [[Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it)]. 
 
+### Use optimistic timeout with HttpClient calls
+
+Do not use `TimeoutStrategy.Pessimistic` with calls through `HttpClient`! All `HttpClient` calls exist in versions taking a `CancellationToken`, so co-operative timeout with `TimeoutStrategy.Optimistic` is possible.
+
 ### Combining timeout with retries
 
 For a **timeout-per-try**, place a `TimeoutPolicy` inside a `RetryPolicy` with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
