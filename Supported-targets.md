@@ -2,8 +2,7 @@ The following table summarises the target platforms supported by different versi
 
 | Target platform | Earliest Polly version<br/>with support | Latest Polly version<br/>with support |
 | --- | --- | --- |
-| .NET&nbsp;Standard&nbsp;2.1<br/>for use with IHttpClientFactory | [6.0.1](https://www.nuget.org/packages/Polly/6.0.1) | [Current](https://www.nuget.org/packages/polly) |
-| .NET&nbsp;Standard&nbsp;2.0 (dedicated&nbsp;target) | [6.0.1](https://www.nuget.org/packages/Polly/6.0.1) | [Current](https://www.nuget.org/packages/polly) |
+| .NET&nbsp;Standard&nbsp;2.0 (dedicated&nbsp;target)<br/>for use with IHttpClientFactory | [6.0.1](https://www.nuget.org/packages/Polly/6.0.1) | [Current](https://www.nuget.org/packages/polly) |
 | .NET&nbsp;Standard&nbsp;2.0 | [5.0.3](https://www.nuget.org/packages/Polly/5.0.3) via .Net&nbsp;Standard&nbsp;1.0 (upward compatible) | [Current](https://www.nuget.org/packages/polly) |
 | .NET&nbsp;Standard&nbsp;1.1 | [5.0.3](https://www.nuget.org/packages/Polly/5.0.3) via  .Net&nbsp;Standard&nbsp;1.0 (upward compatible) | [Current](https://www.nuget.org/packages/polly) |
 | .NET&nbsp;Standard&nbsp;1.0 | [5.0.3](https://www.nuget.org/packages/Polly/5.0.3)  | [5.1.0](https://www.nuget.org/packages/Polly/5.1.0) |
