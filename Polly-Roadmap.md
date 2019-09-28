@@ -10,41 +10,6 @@ If you're interested in following and contributing to the development direction 
 
 _may be under active development_
 
-## Circuit-breaker customisation
-
-Several user requests concern refining circuit-breaker behaviour:
-
-+ distributed circuit breaker [#287](https://github.com/App-vNext/Polly/issues/287)
-+ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
-
-Polly v8.0 proposes adding a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
-
-## Emit events, aggregate metrics to dashboards
-
-_Old-ish proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
-
-_Slack channel:_ [Metrics slack channel](https://pollytalk.slack.com/messages/C75LUUM4L)
-
-_Github discussion: [#326](https://github.com/App-vNext/Polly/issues/326)_
-
-With the number of resilience strategies now available from Polly v5, emitting Policy events/statistics, and timings to completion/failure of Policy executions, could be valuable.
-
-
-# Lower priority at present
-
-_awaiting/seeking development resource, or evaluating importance_
-
-## Ability to execute delegates taking strongly-typed input parameters
-
-This proposes execute overloads giving the ability to execute delegates taking input parameters, without using closures, as discussed in [#271](https://github.com/App-vNext/Polly/issues/271#issuecomment-315565304): 
-
-```csharp
-TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
-```
-
-# Inactive
-
-_not currently in line for active development_
 
 ## Rate-limit Policy
 
@@ -91,6 +56,42 @@ Policy
 Other alternative syntax changes are possible, including the `Action<IPolicyConfiguration>` style; and `IOptions<PolicyParameters>` style.
 
 Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
+
+# Lower priority at present
+
+_awaiting/seeking development resource, or evaluating importance_
+
+## Ability to execute delegates taking strongly-typed input parameters
+
+This proposes execute overloads giving the ability to execute delegates taking input parameters, without using closures, as discussed in [#271](https://github.com/App-vNext/Polly/issues/271#issuecomment-315565304): 
+
+```csharp
+TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
+```
+
+## Circuit-breaker customisation
+
+Some user requests concern refining circuit-breaker behaviour:
+
++ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
+
+We could add a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
+
+## Emit events, aggregate metrics to dashboards
+
+_Old-ish proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
+
+_Slack channel:_ [Metrics slack channel](https://pollytalk.slack.com/messages/C75LUUM4L)
+
+_Github discussion: [#326](https://github.com/App-vNext/Polly/issues/326)_
+
+With the number of resilience strategies now available from Polly v5, emitting Policy events/statistics could be valuable.
+
+Timings to completion/failure of Policy executions is now available via [Polly.Contrib.TimingPolicy](https://github.com/Polly-Contrib/Polly.Contrib.TimingPolicy).
+
+# Inactive
+
+_not currently in line for active development_
 
 # Getting involved!
 
