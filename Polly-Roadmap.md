@@ -104,6 +104,10 @@ The roadmap is published for transparency and to solicit community input, but is
 
 # Features delivered from previous Roadmaps
 
+_September 2019_: New jitter formula (via Polly.Contrib.WaitAndRetry)
+
+_September 2019_: Distributed Circuit Breaker (via Polly.Contrib.AzureFunctions.CircuitBreaker)
+
 _February 2019_: Clarified sync/async policy separation.  Added Source Link support.
 
 _February 2019_: custom policies.  Polly.Contrib.  
