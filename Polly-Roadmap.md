@@ -78,7 +78,7 @@ Intellectually, this would be a good place for Polly to end up.  Challenges are:
 + Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).
 + ASPNET Core HttpClientFactory [depends on concrete `PolicyBuilder`](https://github.com/aspnet/Extensions/blob/17b28e83aa85612289e00fa250ec4647cf26bba5/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L187-L236).
   - A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
-  - It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for all projects not built on the newer version of ASPNET Core. 
+  - It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for projects using HttpClientFactory but not built on the newer version of ASPNET Core. 
 
 ## Ability to execute delegates taking strongly-typed input parameters
 
