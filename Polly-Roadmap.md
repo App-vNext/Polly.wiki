@@ -61,6 +61,25 @@ Whatever syntax reconfiguration could be chosen, policies should probably remain
 
 _awaiting/seeking development resource, or evaluating importance_
 
+## Consider moving handle-predicates to instance/interface-configuration style
+
+The existing static `Policy.Handle<FooException>(...)` syntax returning concrete-class `PolicyBuilder` could be replaced with an instance-based style:
+
+    new PolicyBuilder()
+        .Handle<FooException>()
+
+returning an `IPolicyBuilder` interface.
+
+The primary benefit would be easier unit-testing of policy building, as `IPolicyBuilder` can be mocked. The main use case is where handle-clauses of policies (ie the exception types) are driven from external configuration.  Unit-testing styles without mocking are possible, but more indirect.
+
+Intellectually, this would be a good place for Polly end up.  Challenges are:
+
++ The new syntax would be a major breaking change.  Need to weigh benefits against disruption to wider userbase.
++ Using an `IPolicyBuilder` [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).
++ ASPNET Core HttpClientFactory [depends on concrete `PolicyBuilder`](https://github.com/aspnet/Extensions/blob/17b28e83aa85612289e00fa250ec4647cf26bba5/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L187-L236).
+  - A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
+  - It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for all projects not built on the newer version of ASPNET Core. 
+
 ## Ability to execute delegates taking strongly-typed input parameters
 
 This proposes execute overloads giving the ability to execute delegates taking input parameters, without using closures, as discussed in [#271](https://github.com/App-vNext/Polly/issues/271#issuecomment-315565304): 
