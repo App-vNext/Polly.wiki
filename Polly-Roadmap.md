@@ -53,7 +53,7 @@ Policy
   .Execute(...);
 ```
 
-Other alternative syntax changes are possible, including the `Action<IPolicyConfiguration>` style; and `IOptions<PolicyParameters>` style.
+Other alternative syntax changes are possible, including the `Action<IPolicyConfiguration>` style; and `IOptions<PolicyOptions>` style.
 
 Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
 
@@ -69,13 +69,9 @@ This proposes execute overloads giving the ability to execute delegates taking i
 TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
 ```
 
-## Circuit-breaker customisation
+# Inactive
 
-Some user requests concern refining circuit-breaker behaviour:
-
-+ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
-
-We could add a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
+_not currently in line for active development_ (usually due to unavailable developer resource)
 
 ## Emit events, aggregate metrics to dashboards
 
@@ -89,9 +85,13 @@ With the number of resilience strategies now available from Polly v5, emitting P
 
 Timings to completion/failure of Policy executions is now available via [Polly.Contrib.TimingPolicy](https://github.com/Polly-Contrib/Polly.Contrib.TimingPolicy).
 
-# Inactive
+## Circuit-breaker customisation
 
-_not currently in line for active development_
+Some user requests concern refining circuit-breaker behaviour:
+
++ refining the transition out of half-open state [#239](https://github.com/App-vNext/Polly/issues/239); [#254](https://github.com/App-vNext/Polly/issues/254)
+
+We could add a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
 
 # Getting involved!
 
