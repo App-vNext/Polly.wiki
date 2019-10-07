@@ -44,9 +44,14 @@ It does this (per MSDN) so that you still have a chance to _see_ the exception a
 
 However, this behaviour is what can make step-debugging with Polly noisy.  For instance, if you have five retries configured and all fail, step-debugging this will break all six times (first try and five retries) the exception is thrown.     
 
+You have two options to deal with this:
+
++ Change the Visual Studio debugger settings to not break on user-unhandled exceptions (_see section immediately below_)
++ If you control the code where the exception is first thrown, use attributes to tell the debugger not to step through that code (_skip down to the section on attributes_)
+
 ## Taming the Visual Studio debugger
 
-To reduce the noise when step-debugging exceptions handled by a Polly policy, in both Visual Studio 2015 and 2017 you can adjust debugging settings to specify that you do not want to break when a given exception type is 'user-unhandled'.  
+To reduce the noise when step-debugging exceptions handled by a Polly policy, in Visual Studio 2015 onwards, you can adjust debugging settings to specify that you do not want to break when a given exception type is 'user-unhandled'.  
 
 [Follow the instructions here to not break when a specific exception is user-unhandled (ie handled by Polly) in Visual Studio 2015](https://blogs.msdn.microsoft.com/visualstudioalm/2015/02/23/the-new-exception-settings-window-in-visual-studio-2015/), section **Using the Context Menu**
 
@@ -62,13 +67,11 @@ _Image via https://docs.microsoft.com/en-gb/visualstudio/debugger/managing-excep
 
 If for example you are using Polly to handle exceptions thrown by a third-party library or particular `System.*.dll`, you could use Visual Studio's fine control to specify that the debugger should not break when the exception is thrown by that library.  However, if the exception was unexpectedly thrown elsewhere in _your_ code, the debugger would continue to break.
 
-## Earlier VS versions: The `[DebuggerNonUserCode]` attribute
+## The `[DebuggerNonUserCode]` and `[DebuggerStepThrough]` attributes
 
-Another option to smooth debugging in earlier versions of Visual Studio is to specify that certain code is `[DebuggerStepThrough]` or `[DebuggerNonUserCode]`.  One intended effect was that the debugger would not break on exceptions in code marked with these attributes.   Polly's `.Execute(...)` overloads are marked with this attribute for this reason. 
+If you control the code where the exception is being thrown, another way to smooth the debugging experience is to add the `[DebuggerStepThrough]` or `[DebuggerNonUserCode]` attribute to methods where the exception is thrown - this is an alternative to configuring the debugger to continue on so-called user-unhandled exceptions.
 
-As [this issue explored](https://github.com/App-vNext/Polly/issues/185), performance changes in Visual Studio 2015 meant [this no longer worked](https://blogs.msdn.microsoft.com/visualstudioalm/2016/02/12/using-the-debuggernonusercode-attribute-in-visual-studio-2015/#) out of the box - but can be re-enabled with registry hacks.
-
-We have not yet verified whether Visual Studio 2017 reverts to the original behaviour of not breaking on `[DebuggerStepThrough]` or `[DebuggerNonUserCode]`, or still requires the registry hack. 
+Note that way back in Visual Studio 2015, this [behaviour got broken](https://blogs.msdn.microsoft.com/visualstudioalm/2016/02/12/using-the-debuggernonusercode-attribute-in-visual-studio-2015/#), as [this issue explored](https://github.com/App-vNext/Polly/issues/185). It is confirmed working again in Visual Studio 2019.
 
 ## Second-chance and unhandled exceptions
 
