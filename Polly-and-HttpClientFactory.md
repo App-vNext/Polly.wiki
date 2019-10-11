@@ -454,7 +454,3 @@ And this information can be read from the context after execution:
     }
 
 Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.SetPolicyExecutionContext(Context)` to set a context prior to execution.
-
-# IHttpClientFactory and Polly Roadmap
-
-Going forward, Polly vNext and a future ASPNET Core release intend to integrate policy logging with HttpClient factory, so that policies applied to clients configured via HttpClient factory will log - with no extra user configuration needed - to the same loggers used by the `HttpClient` instance.
