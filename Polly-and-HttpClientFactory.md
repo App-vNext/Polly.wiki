@@ -58,7 +58,7 @@ In your standard `Startup.ConfigureServices(...)` method, start by configuring a
 
 (We've used magic strings for clarity, but of course you can obtain those from config or declare them once as consts.)
 
-We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  To keep the examples in this post shorter, we've used [named clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#named-clients), but the documentation and blogs above also cover how to use [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients), which offer the advantages of strong-typing and allowing you to build call overloads focused on your specific needs.
+We'll focus on configuring this with Polly policies, but there are many more options for configuring the named `HttpClient` which you can read about from the [official doco](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1), or [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore) or [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx).  To keep the examples in this post shorter, we've used [named clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#named-clients), but the documentation and blogs above also cover how to use [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients), which offer the advantages of strong-typing and allow you to build overloads on the typed-client focused on your specific needs.
 
 #### Fluently extend that client configuration with Polly policies
 
@@ -387,7 +387,6 @@ For executions through `HttpClient`s configured with Polly via HttpClientFactory
     var response = await client.SendAsync(request, cancellationToken);
 
 Polly passes that `Context` instance as an input parameter to any delegate hooks such as `onRetry` configured on the policy. For example, the `HttpClient` may have been pre-configured with a policy:
-
 
     var retryPolicy = HttpPolicyExtensions
         .HandleTransientHttpError()
