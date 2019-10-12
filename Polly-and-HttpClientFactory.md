@@ -432,14 +432,13 @@ And this information can be read from the context after execution:
 
 Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.SetPolicyExecutionContext(Context)` to set a context prior to execution.
 
-
 ## Configuring policies to use services registered with DI, such as ILogger&lt;T&gt;
 
-You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose policy hooks access an `ILogger<T>` configured with DI.
+You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose callback delegates require an `ILogger<T>` resolved by dependency-injection.
 
 An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy which can resolve services from `IServiceProvider` when the policy is created.
 
-Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays best with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
+Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays well with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
 
     services.AddHttpClient<MyServiceHttpClient>(/* etc */)
         .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
@@ -451,7 +450,7 @@ Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this
             },             
             onRetry: (outcome, timespan, retryAttempt, context) =>
             {
-                services.GetService<ILogger<MyServiceHttpClient>>()
+                services.GetService<ILogger<MyServiceHttpClient>>()?
                     .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
             }
             ));
