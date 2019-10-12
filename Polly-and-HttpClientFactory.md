@@ -464,7 +464,7 @@ which means the logging will be [categorised with](https://docs.microsoft.com/en
 If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
 
 
-## Configuring policies to use an ILogger&lt;T&gt; passed in to the policy
+## Configuring policies to use an ILogger&lt;T&gt; from the call site
 
 The technique in the section above resolves a specific `ILogger<SomeConcreteType>` from `IServiceProvider` at execution time.  
 
