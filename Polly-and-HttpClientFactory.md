@@ -292,32 +292,6 @@ More complex use cases for `PolicyRegistry` include dynamically updating the pol
 
 There are also [more complex overloads on HttpClientFactory](https://github.com/aspnet/Extensions/blob/c38f9c1e04a380870f4ae5b16bbcd7e2e49854b4/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L151-L185) which allow selecting policies from registry dynamically, based on the `HttpRequestMessage`.
 
-## Configuring policies to use services registered with DI, such as ILogger&lt;T&gt;
-
-You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose policy hooks access an `ILogger<T>` configured with DI.
-
-An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy which can resolve services from `IServiceProvider` when the policy is created.
-
-Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays best with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
-
-    services.AddHttpClient<MyServiceHttpClient>(/* etc */)
-        .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
-            .WaitAndRetryAsync(new[]
-            {
-                TimeSpan.FromSeconds(1),
-                TimeSpan.FromSeconds(5),
-                TimeSpan.FromSeconds(10)
-            },             
-            onRetry: (outcome, timespan, retryAttempt, context) =>
-            {
-                services.GetService<ILogger<MyServiceHttpClient>>()
-                    .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
-            }
-            ));
-
-
-If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
-
 ## Use Case: Applying timeouts
 
 `HttpClient` already has a `Timeout` property, but how does this apply when a retry policy is in use?  And where does Polly's `TimeoutPolicy` fit? 
@@ -454,3 +428,30 @@ And this information can be read from the context after execution:
     }
 
 Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.SetPolicyExecutionContext(Context)` to set a context prior to execution.
+
+
+## Configuring policies to use services registered with DI, such as ILogger&lt;T&gt;
+
+You may want to configure a policy which makes use of other services registered for Dependency Injection.  A typical example would be to configure a policy whose policy hooks access an `ILogger<T>` configured with DI.
+
+An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy which can resolve services from `IServiceProvider` when the policy is created.
+
+Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays best with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
+
+    services.AddHttpClient<MyServiceHttpClient>(/* etc */)
+        .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
+            .WaitAndRetryAsync(new[]
+            {
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(10)
+            },             
+            onRetry: (outcome, timespan, retryAttempt, context) =>
+            {
+                services.GetService<ILogger<MyServiceHttpClient>>()
+                    .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
+            }
+            ));
+
+
+If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
