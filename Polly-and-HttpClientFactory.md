@@ -464,20 +464,17 @@ which means the logging will be [categorised with](https://docs.microsoft.com/en
 If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
 
 
-## Configuring policies to use an ILogger&lt;T&gt; from the call site
+## Configuring HttpClientFactory policies to use an ILogger&lt;T&gt; from the call site
 
-The technique in the section above resolves a specific `ILogger<SomeConcreteType>` from `IServiceProvider` at execution time.  
+The technique in the section above resolves an `ILogger<SomeConcreteType>` from `IServiceProvider` at execution time, but the actual category `SomeConcreteType` of `ILogger<SomeConcreteType>` is defined at configuration time, and the technique relies on dynamic creation of policies.
 
-There are two use cases however which that approach does not suit:
+There are two use cases which that approach does not suit:
 
-+ You want to store policies in `PolicyRegistry` (as shown [earlier in this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#selecting-policies-from-a-policyregistry)); _and/or_
-+ You want the category `T` of the logger `ILogger<T>` to be resolved at the call site, not at configuration time.
++ You want to store policies in `PolicyRegistry` (as shown [earlier in this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#selecting-policies-from-a-policyregistry)). These policies are typically created once only during `StartUp`, not dynamically, so do not fit the dynamic technique of creating a new policy which resolves a new `ILogger<T>` at execution time.
 
-For example, if the class executing through the `HttpClient` configured with the policy is `MyFooApi`, then `MyFooApi` might receive an `ILogger<MyFooApi>` in its constructor by dependency injection, and you might want to use that `ILogger<MyFooApi>` for the logging done by the policy's `onRetry` delegate.
++ You want the category `T` of the logger `ILogger<T>` to be resolved at the call site, not at configuration time.  For example, if the class consuming the `HttpClient` configured with the policy is `MyFooApi`, then `MyFooApi` might receive an `ILogger<MyFooApi>` in its constructor by dependency injection, and you might want to use that `ILogger<MyFooApi>` for the logging done by the policy's `onRetry` delegate.
 
-
-
-The solution is to pass the `ILogger<T>` to the policy at the point of execution, using the execution-scoped `Polly.Context`.  The general approach of using `Context` to pass information to a policy at runtime is described in [an earlier section of this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-exchanging-information-between-policy-execution-and-calling-code).  
+Both cases can be solved by passing the `ILogger<T>` to the policy at the point of execution, using the execution-scoped `Polly.Context`.  The general approach of using `Context` to pass information to a policy at execution time is described in [an earlier section of this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-exchanging-information-between-policy-execution-and-calling-code).  
 
 To pass an `ILogger<T>` to a Polly policy via `Polly.Context`, we will first define some helper methods on `Polly.Context`:
 
