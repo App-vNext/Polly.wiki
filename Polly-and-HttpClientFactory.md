@@ -285,7 +285,7 @@ Code:
         { "defaultretrystrategy", HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */) },
         { "defaultcircuitbreaker", HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */) },
     };
-    
+
     services.AddPolicyRegistry(registry);
 
     services.AddHttpClient(/* etc */)
@@ -455,19 +455,27 @@ Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this
             }
             ));
 
+Note that the policy here obtains `ILogger<MyServiceHttpClient>`:
+
+    services.GetService<ILogger<MyServiceHttpClient>>() /* etc */
+
+which means the logging will be [categorised with](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?view=aspnetcore-3.0#log-category) `MyServiceHttpClient`.  If you want the logging to be categorised with the class _consuming_ the policy, and if _multiple_ classes might consume the policy (meaning you do not know `T` for `ILogger<T>` at configuration time), then you can instead use the approach in the section below: pass an `ILogger<T>` to the policy at runtime using `Polly.Context`.
 
 If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
 
 
-## Configuring policies to resolve an ILogger&lt;T&gt; when the policy is stored in PolicyRegistry
+## Configuring policies to use an ILogger&lt;T&gt; passed in to the policy
 
-The technique in the section above creates a policy each execution, in order to be able to resolve at runtime the `ILogger<>` which the policy will use.
+The technique in the section above resolves a specific `ILogger<SomeConcreteType>` from `IServiceProvider` at execution time.  
 
-You may alternatively wish to create the policy only once at startup, and store it in `PolicyRegistry` (as shown [earlier in this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#selecting-policies-from-a-policyregistry)).  However, when you store a policy in `PolicyRegistry`, this fixes aspects such as the `onRetry` callbacks.
+There are two use cases however which that approach does not suit:
 
-A problem then is: How do you make the `onRetry` callback do some logging with an `ILogger<>` resolved at runtime?  You might want to resolve an `ILogger<>` at runtime so that the logging has the context of where the execution is occurring.  
++ You want to store policies in `PolicyRegistry` (as shown [earlier in this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#selecting-policies-from-a-policyregistry)); _and/or_
++ You want the category `T` of the logger `ILogger<T>` to be resolved at the call site, not at configuration time.
 
-For example, if the class executing through the policy is `Foo`, it might receive an `ILogger<Foo>` in its constructor by dependency injection, and you might want to use that `ILogger<Foo>` for the logging done by the `onRetry` delegate of the policy.
+For example, if the class executing through the `HttpClient` configured with the policy is `MyFooApi`, then `MyFooApi` might receive an `ILogger<MyFooApi>` in its constructor by dependency injection, and you might want to use that `ILogger<MyFooApi>` for the logging done by the policy's `onRetry` delegate.
+
+
 
 The solution is to pass the `ILogger<T>` to the policy at the point of execution, using the execution-scoped `Polly.Context`.  The general approach of using `Context` to pass information to a policy at runtime is described in [an earlier section of this documentation](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-exchanging-information-between-policy-execution-and-calling-code).  
 
@@ -493,9 +501,9 @@ To pass an `ILogger<T>` to a Polly policy via `Polly.Context`, we will first def
             return null;
         }
 
-Note that these methods use the base interface `Microsoft.Extensions.Logging.Logger` because the policy's `onRetry` or `onRetryAsync` delegate will not know the generic type `T`.  But the actual instance passed at runtime will still be an `ILogger<T>`.
+Note that these methods use the base interface `Microsoft.Extensions.Logging.Logger` because the policy's `onRetry` or `onRetryAsync` delegate is not generic and will not know the generic type `T`.  But the actual instance passed at runtime will still be an `ILogger<T>`.
 
-Configuring the policy on PolicyRegistry, in your `StartUp` class, might then look something like this:
+Configuring the policy in your `StartUp` class might then look something like this:
 
     var registry = new PolicyRegistry()
     {
@@ -521,6 +529,8 @@ Configuring the policy on PolicyRegistry, in your `StartUp` class, might then lo
     services.AddHttpClient("MyFooApiClient", /* etc */)
         .AddPolicyHandlerFromRegistry("MyRetryPolicyResolvingILoggerAtRuntime");
 
+The example above has stored the policies in a `PolicyRegistry` and asked `HttpClientFactory` to retrieve them from the policy registry, but you can also use this technique with the `HttpClientFactory` overloads which do not involve a policy registry.
+
 Finally, at the call site, where you execute through the `HttpClient`, you set the `ILogger<T>` on the `Polly.Context` before executing. An example class consuming the above policy might look something like this:
 
     public class MyFooApi 
@@ -536,7 +546,7 @@ Finally, at the call site, where you execute through the `HttpClient`, you set t
             // If MyFooApi is configured with Transient or Scoped lifetime, 
             // you could alternatively call
             //     client = _httpClientFactory.CreateClient("MyFooApiClient") 
-            // here and store private readonly HttpClient client, rather than IHttpClientFactory
+            // here, and store private readonly HttpClient client, rather than IHttpClientFactory
         }
 
         public Task<SomeReturnType> SomeAction(...)
@@ -556,6 +566,6 @@ Finally, at the call site, where you execute through the `HttpClient`, you set t
         }
     }
 
-Note that with this technique, you have to use one of the `HttpClient.SendAsync(...)` overloads taking an `HttpRequestMessage` parameter, as shown above. 
+With this technique, you have to use one of the `HttpClient.SendAsync(...)` overloads taking an `HttpRequestMessage` parameter, as shown above. 
 
 The above examples use a named `HttpClient` configuration, but the same pattern can also be used with typed-clients on `HttpClientFactory`.
