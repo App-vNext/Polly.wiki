@@ -272,18 +272,22 @@ Instead:
 
 Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) as a central store for policies you might reuse in multiple places in your application.  Overloads of `.AddPolicyHandler(...)` exist allowing you to select a policy from the registry.
 
-The following example registers a `PolicyRegistry` with the `IServiceCollection`, adds some policies to the registry, and then defines two logical clients using different policies from the registry.
+The following example:
 
-    var registry = services.AddPolicyRegistry();
++ creates a `PolicyRegistry` and adds some policies to it using collection-initialisation syntax
++ registers that `PolicyRegistry` with the `IServiceCollection`,
++ defines a logical `HttpClient` configuration using different policies from the registry.
 
-    registry.Add("defaultretrystrategy", 
-        HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */));
-    registry.Add("defaultcircuitbreaker", 
-        HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */));
+Code:
 
-    services.AddHttpClient(/* etc */)
-        .AddPolicyHandlerFromRegistry("defaultretrystrategy");
-        
+    var registry = new PolicyRegistry()
+    {
+        { "defaultretrystrategy", HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */) },
+        { "defaultcircuitbreaker", HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */) },
+    };
+    
+    services.AddPolicyRegistry(registry);
+
     services.AddHttpClient(/* etc */)
         .AddPolicyHandlerFromRegistry("defaultretrystrategy")
         .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
