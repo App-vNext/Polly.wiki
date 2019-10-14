@@ -102,6 +102,8 @@ For completeness, here's an example of consuming the configured `HttpClient`.  F
         }
     }
 
+The call `await client.GetStringAsync("/someapi")` applies the configured policies _within the call_, as described in the next section.
+
 Again, [Steve Gordon](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore)'s and [Scott Hanselman](https://www.hanselman.com/blog/HttpClientFactoryForTypedHttpClientInstancesInASPNETCore21.aspx)'s blogs give richer examples, including if you prefer typed clients.
 
 ## How are the Polly policies applied?
@@ -389,6 +391,7 @@ For executions through `HttpClient`s configured with Polly via HttpClientFactory
     request.SetPolicyExecutionContext(context); 
 
     var response = await client.SendAsync(request, cancellationToken);
+    // (where client is an HttpClient instance obtained from HttpClientFactory)
 
 Polly passes that `Context` instance as an input parameter to any delegate hooks such as `onRetry` configured on the policy. For example, the `HttpClient` may have been pre-configured with a policy:
 
@@ -419,6 +422,9 @@ Delegate hooks may also set information on Context:
             context["RetriesInvoked"] = retryCount;
             // ...
         });
+
+    services.AddHttpClient("MyResiliencePolicy", /* etc */)
+        .AddPolicyHandler(retryPolicy);
 
 And this information can be read from the context after execution:
 
