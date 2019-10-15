@@ -167,11 +167,12 @@ Do not use `TimeoutStrategy.Pessimistic` with calls through `HttpClient`! All `H
 
 ### Combining timeout with retries
 
-For a **timeout-per-try**, place a `TimeoutPolicy` inside a `RetryPolicy` with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
++ For a **timeout-per-try**, place a `TimeoutPolicy` inside a `RetryPolicy` with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap)
++ For a **timeout applying to an operation overall, including any retries** (eg: up to N tries, but if the whole operation takes longer than one minute, time out), place a `TimeoutPolicy` outside a `RetryPolicy` with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
 
-For a **timeout applying to an operation overall, including any retries** (eg: up to N tries, but if the whole operation takes longer than one minute, time out), place a `TimeoutPolicy` outside a `RetryPolicy` with [`PolicyWrap`](https://github.com/App-vNext/Polly/wiki/PolicyWrap).
+More in ordering policies with PolicyWrap can be [found here](https://github.com/App-vNext/Polly/wiki/PolicyWrap#ordering-the-available-policy-types-in-a-wrap).
 
-For the specific case of applying an overall timeout to all tries where a retry policy is applied as a `DelegatingHandler` within `HttpClient` (perhaps configured through [`HttpClientFactory`](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory)), note that the `HttpClient.Timeout` property can provide this overall timeout: see our [`HttpClientFactory` doco](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-applying-timeouts) for more detail.
+For the specific case of applying an overall timeout to all tries where a retry policy is applied _as a_ `DelegatingHandler` _within_ `HttpClient` (perhaps configured through [`HttpClientFactory`](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory)), note that the `HttpClient.Timeout` property can/will also provide this overall timeout: see our [`HttpClientFactory` doco](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#use-case-applying-timeouts) for more detail.
 
 ## Thread safety and policy reuse
 
