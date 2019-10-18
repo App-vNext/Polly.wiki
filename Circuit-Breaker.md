@@ -80,7 +80,7 @@ For a powerful combination, consider using a circuit-breaker nested within a ret
 
 An instance of `CircuitBreakerPolicy` maintains internal state to track failures across multiple calls through the policy: you must re-use the same `CircuitBreakerPolicy` instance for each execution through a call site, not create a fresh instance on each traversal of the code.
 
-You may, further, share the same `CircuitBreakerPolicy` instance across multiple call sites, to cause them to break in common, as described in [Policy patterns](Some-policy-patterns#re-using-circuit-breaker-instances). 
+You may, further, share the same `CircuitBreakerPolicy` instance across multiple call sites, to [cause them to break in common](https://github.com/App-vNext/Polly/wiki/Statefulness-of-policies#circuitbreaker). 
 
 ### Thread-safety and locking
 
