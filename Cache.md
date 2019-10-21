@@ -252,6 +252,8 @@ This can be achieved by using a [`ResultTtl`](Cache#resultttl) strategy which re
 
 When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that item to the cache.
 
+_Note however some cautions_ about caching at the `HttpResponseMessage` level: see the discussion: [Is caching at the `HttpResponseMessage` level the right fit?](https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory#is-caching-at-the-httpresponsemessage-level-the-right-fit).
+
 ### Caching `default(TResult)` for value types
 
 At Polly v6, cache policies do not cache result values of `default(TResult)`,  by analogy with [an original convention from .NET Framework that a cache returning `null` means no value was found for that key in the cache](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.caching.memorycache.get).  An undesirable side effect is that this prevents caching `default(TResult)` for value types (for which `default(TResult) != null`).  At Polly v6, to ensure that you can cache `default(TResult)` for a value-type, change the execution type to `TResult?`.
