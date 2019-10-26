@@ -157,3 +157,7 @@ The internal operation of `BulkheadPolicy` is thread-safe: multiple calls may sa
 When a bulkhead instance is re-used across call sites, the call sites _share the capacity of the bulkhead_ (allowing you to group actions into bulkheads), rather than each receiving a bulkhead of the given capacity.  
 
 When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  
+
+## Related projects
+
+Polly policies are intentionally immutable.  However, our awesome community contributors have contributed Polly.Contrib.MutableBulkheadPolicy ([github](https://github.com/Polly-Contrib/Polly.Contrib.MutableBulkheadPolicy); [nuget](https://www.nuget.org/packages/Polly.Contrib.MutableBulkheadPolicy)).
