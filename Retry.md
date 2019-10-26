@@ -38,6 +38,47 @@ When an action is executed through the policy:
 
 The overall number of attempts that may be made to execute the action is one plus the number of retries configured.  For example, if the policy is configured .Retry(3), up to four attempts are made: the initial attempt, plus up to three retries.
 
+## Configurable policy delegates
+
+### onRetry / onRetryAsync
+
+An optional `onRetry` or `onRetryAsync` delegate and be configured on many policies.  The input parameters to the delegate may be some or all of:
+
+#### `int retryCount`
+
++ `1`, after the first attempt, before the first retry
++ `2`, after the first retry, before the second retry (etc)
+
+#### `Exception` or `DelegateResult<TResult>`
+
+`Exception`: the exception which triggered a retry, for retry policies which handle only exceptions and not also result values
+
+_or_
+
+`DelegateResult<TResult>`: the result of the preceding execution, which triggered a retry, for retry policies handling exceptions and/or results:
++ `DelegateResult<TResult>.Exception` will contain the exception which triggered a retry, if a handled exception triggered the retry; else `null`
++ `DelegateResult<TResult>.Result` will contain the handled result value which triggered a retry, if a handled result triggered a retry; else `default(TResult)`
+
+#### `TimeSpan`
+
+The duration of wait-before-next-try, for WaitAndRetry policies.  The `onRetry/Async` delegate is called before the wait commences.
+
+#### `Context`
+
+The [unique execution context](Keys-and-Context-Data) travelling with this execution through the policy.
+
+### sleepDurationProvider
+
+Some WaitAndRetry policies take a `sleepDurationProvider` as a function to provide the duration to wait for a particular retry attempt.  
+
+All versions of `sleepDurationProvider` have a return parameter `TimeSpan`, the time to wait before making the next retry.
+
+The input parameters to the delegate may be some or all of:
+
++ `int retryCount`: see above.
++ `Context`: see above.
++ `Exception` or `DelegateResult<TResult>`: see above.
+
 ## Exponential backoff
 
 A common retry strategy is exponential backoff: this allows for retries to be made initially quickly, but then at progressively longer intervals, to avoid hitting a subsystem with repeated frequent calls if the subsystem may be struggling.
