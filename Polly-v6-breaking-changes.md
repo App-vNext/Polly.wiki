@@ -26,9 +26,9 @@ In Polly v5,  [some overloads existed](https://github.com/App-vNext/Polly/blob/7
 
     Task ExecuteAsync(Func<Task> action, Context context)
 
-With such overloads the passed `Context` or `CancellationToken` parameters influenced _policy_ behaviour, but not _executed delegate_ behaviour.
+With such overloads, the passed `Context` or `CancellationToken` parameters influenced _policy_ behaviour, but not _executed delegate_ behaviour.
 
-In v6 all such overloads were deprecated in favour of overloads where the `action` delegate executed takes all passed parameters.  For example the overload quoted above would be deprecated in favour of: 
+In v6 all such overloads were deprecated in favour of overloads where the `action` delegate executed takes all passed parameters.  For example, the overload quoted above would be deprecated in favour of: 
 
     Task ExecuteAsync(Func<Context, Task> action, Context context)
 
@@ -40,7 +40,7 @@ By aligning the parameters passed to the executed delegate with the input parame
 
     Task<TResult> ExecuteAsync<T1, T2, TResult>(Func<T1, T2, Context, CancellationToken, Task<TResult>> func, T1 t1, T2 t2, Context context, CancellationToken token)
 
-Without the v6 standardisation of overloads this would not be possible.
+Without the v6 standardisation of overloads, this would not be possible.
 
 #### How to upgrade to v6
 
