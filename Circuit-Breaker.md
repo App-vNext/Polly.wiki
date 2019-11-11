@@ -52,9 +52,9 @@ While the circuit is in an open state:
 
 When the circuit is half-open:
 
-+ the next action will be treated as a trial, to determine the circuit's health.  
++ The next action will be treated as a trial, to determine the circuit's health: the action delegate passed to the `.Execute(...)` call will be attempted.
   - (One additional attempt will be permitted per `durationOfBreak`.  All other attempts during half-open state are rejected, throwing `BrokenCircuitException`.)
-+ The action delegate passed to the `.Execute(...)` (or similar) call will be attempted.  
++ In this trial period: 
   - If a handled exception is received, that exception is rethrown, and the circuit transitions immediately back to **open**, and remains open again for the configured timespan.
   - If a success result is received, the circuit transitions back to **closed**.
   - If an unhandled exception is received, the circuit remains in **half-open**.
