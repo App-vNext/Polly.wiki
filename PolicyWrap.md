@@ -17,16 +17,17 @@ fallback.Execute(() => waitAndRetry.Execute(() => breaker.Execute(action)));
 A `PolicyWrap` can express this:
 
 ```csharp
-Policy.Wrap(fallback, waitAndRetry, breaker).Execute(action);
-```
+fallback.Wrap(waitAndRetry).Wrap(breaker).Execute(action);
+``` 
 or equivalently:
 ```csharp
 fallback.Wrap(waitAndRetry.Wrap(breaker)).Execute(action);
 ``` 
 or equivalently:
 ```csharp
-fallback.Wrap(waitAndRetry).Wrap(breaker).Execute(action);
-``` 
+Policy.Wrap(fallback, waitAndRetry, breaker).Execute(action);
+```
+
 All `PolicyWrap` instances must contain two or more policies.
 
 ## Operation
@@ -53,21 +54,7 @@ For example, for `Policy.Wrap(fallback, waitAndRetry, breaker)`:
 
 _Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution) for more details._
 
-### Static syntax
-
-#### Static syntax for non-generic policy wrap
-
-```csharp
-PolicyWrap policyWrap = Policy.Wrap(fallback, cache, retry, breaker, bulkhead, timeout);
-```
-
-#### Static syntax for generic policy wrap
-
-```csharp
-PolicyWrap<TResult> genericPolicyWrap = Policy.Wrap<TResult>(fallback, cache, retry, breaker, bulkhead, timeout);
-```
-
-### Instance syntax
+### Instance-method syntax
 
 ```csharp
 var policyWrap = fallback.Wrap(cache).Wrap(retry).Wrap(breaker).Wrap(bulkhead).Wrap(timeout);
@@ -75,7 +62,25 @@ var policyWrap = fallback.Wrap(cache).Wrap(retry).Wrap(breaker).Wrap(bulkhead).W
 var policyWrap = fallback.Wrap(cache.Wrap(retry.Wrap(breaker.Wrap(bulkhead.Wrap(timeout)))));
 ```
 
-With instance syntax, the compiler can infer generic type parameters for a `PolicyWrap<TResult>` where necessary.
+The `.Wrap()` instance-method syntax is very flexible: the syntax can mix generic and non-generic policies. The compiler can infer generic type parameters for a `PolicyWrap<TResult>` where necessary.
+
+### Static-method syntax
+
+#### Static syntax for non-generic policy wrap
+
+```csharp
+PolicyWrap policyWrap = Policy.Wrap(fallback, cache, retry, breaker, bulkhead, timeout);
+```
+
+This syntax only wraps non-generic policies together.
+
+#### Static syntax for generic policy wrap
+
+```csharp
+PolicyWrap<TResult> genericPolicyWrap = Policy.Wrap<TResult>(fallback, cache, retry, breaker, bulkhead, timeout);
+```
+
+This syntax only wraps generic policies together.
 
 ## `PolicyWrap` characteristics
 
