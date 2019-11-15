@@ -83,7 +83,7 @@ We recommend using optimistic timeout wherever possible, as it consumes less res
 
 `TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
 
-What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  The underlying delegate is not magically cancelled - see **What happens to the timed-out delegate?** below.  
+What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  An underlying delegate which does not honour cancellation is not magically cancelled - see **What happens to the timed-out delegate?** below.  
 
 #### Additional notes: Pessimistic timeout for async executions
 
