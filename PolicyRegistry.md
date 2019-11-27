@@ -1,6 +1,6 @@
 # PolicyRegistry
 
-_available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3_
+_available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3, IConcurrentPolicyRegistry from v7.2_ 
 
 ## Purpose
 
@@ -8,14 +8,18 @@ _available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3_
 
 `PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and accessing them at point-of-use as an injected dependency.  
 
+`PolicyRegistry` is also thread-safe for dynamic read/write operations. For example, you can use `PolicyRegistry` to manage a circuit-breaker per downstream node in dynamic distributed systems where downstream nodes (and thus policies for them) may be being added/removed dynamically.
+
 ## Syntax
 
-`PolicyRegistry` has `Dictionary<string, Policy>`-like semantics.
+`PolicyRegistry` has `Dictionary<TKey, Policy>`-like semantics.
 
 ### Create a registry 
 
 ```csharp
 PolicyRegistry registry = new PolicyRegistry();
+// or if using Polly with HttpClientFactory, see also https://github.com/App-vNext/Polly/wiki/Polly-and-HttpClientFactory
+var registry = services.AddPolicyRegistry();
 ```
 
 ### Populate a registry with policies
@@ -45,9 +49,7 @@ public class MyServiceGateway
 }
 ```
 
-Other patterns are of course possible: for example, a `PolicyRegistry` instance could be exposed as a thread-safe singleton, allowing it to be used as an ambient context.
-
-For those who want to enforce separation of registry population (typically at startup) from registry usage, an `IReadOnlyPolicyRegistry<TKey>` interface exists, allowing you to pass a read-only registry to usage sites. 
+To enforce separation of registry population (typically at startup) from registry usage, you can pass the `IReadOnlyPolicyRegistry<TKey>` interface to call sites. 
 
 ### Use policies from the registry 
 
@@ -66,15 +68,26 @@ HttpResponseMessage response = await
     .ExecuteAsync<HttpResponseMessage>(...);
 ```
 
-### Further syntax
+### Interfaces and further syntax
 
-`PolicyRegistry` exposes further semantics, with standard dictionary-like behaviour:
+`PolicyRegistry` exposes dictionary-like semantics and behaviour. 
 
-+ `bool ContainsKey(TKey key)`
-+ `bool TryGet<TPolicy>(TKey key, out TPolicy policy)`
-+ `int Count`
-+ `void Clear()`
-+ `bool Remove(TKey key)`.
+| Interface | Method |
+| --- | --- | 
+| `IReadOnlyPolicyRegistry<TKey>` | `bool ContainsKey(TKey key)` |
+| `IReadOnlyPolicyRegistry<TKey>` | `TPolicy Get<TPolicy>(TKey key)` |
+| `IReadOnlyPolicyRegistry<TKey>` | `bool TryGet<TPolicy>(TKey key, out TPolicy policy)` |
+| `IReadOnlyPolicyRegistry<TKey>` | `int Count` |
+| `IPolicyRegistry<TKey>` |  `void Clear()` |
+| `IPolicyRegistry<TKey>` |  `void Add<TPolicy>(TKey key, TPolicy policy)` |
+| `IPolicyRegistry<TKey>` |  `bool Remove(TKey key)` |
+| `IConcurrentPolicyRegistry<TKey>` | `bool TryAdd<TPolicy>(TKey key, TPolicy policy)` |
+| `IConcurrentPolicyRegistry<TKey>` | `bool TryRemove<TPolicy>(TKey key, out TPolicy policy)` |
+| `IConcurrentPolicyRegistry<TKey>` | `bool TryUpdate<TPolicy>(TKey key, TPolicy newPolicy, TPolicy comparisonPolicy)` |
+| `IConcurrentPolicyRegistry<TKey>` | `TPolicy GetOrAdd<TPolicy>(TKey key, Func<TKey, TPolicy> policyFactory)` |
+| `IConcurrentPolicyRegistry<TKey>` | `TPolicy GetOrAdd<TPolicy>(TKey key, TPolicy policy)` |
+| `IConcurrentPolicyRegistry<TKey>` | `TPolicy AddOrUpdate<TPolicy>(TKey key, Func<TKey, TPolicy> addPolicyFactory, Func<TKey, TPolicy, TPolicy> updatePolicyFactory)` |
+| `IConcurrentPolicyRegistry<TKey>` | `TPolicy AddOrUpdate<TPolicy>(TKey key, TPolicy addPolicy, Func<TKey, TPolicy, TPolicy> updatePolicyFactory)` |
 
 ## Operation
 
@@ -82,7 +95,7 @@ The default implementation is in-memory, backed by `ConcurrentDictionary`.
 
 ### What does the key represent?
 
-The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for string keys.
+The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for TKey keys.
 
 ## Implementing an alternative registry with `IPolicyRegistry<TKey>` 
 
