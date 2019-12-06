@@ -2,8 +2,6 @@ The roadmap indicates currently envisaged or candidate development directions fo
 
 _Community feedback on features you would like, or priorities, is welcome._
 
-Comment on overall direction, new features, prioritisation requests under the [roadmap placeholder issue](https://github.com/App-vNext/Polly/issues/90).  
-
 If you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas. 
 
 # Medium priority
@@ -46,14 +44,17 @@ A mitigation could be splitting up the fluent syntax of step 2, policy configura
 
 ```csharp
 // Syntax under consideration
-Policy
+var retryPolicy = Policy
   .Handle<HttpRequestException>()
-  .Retry(3, i => TimeSpan.FromSeconds(Math.Pow(2,i)))
-  .OnRetry(ex, timespan => ...)
-  .Execute(...);
+  .RetryAsync(with => with
+      .RetryCount(3)
+      .DelayBeforeRetrying(...)
+      .OnRetry(ex, timespan => ...)
+   {
+  
+   }
+)
 ```
-
-Other alternative syntax changes are possible, including the `Action<IPolicyConfiguration>` style; and `IOptions<PolicyOptions>` style.
 
 Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
 
@@ -74,7 +75,7 @@ The primary benefit would be easier unit-testing of policy building, as `IPolicy
 
 Intellectually, this would be a good place for Polly to end up.  Challenges are:
 
-+ The new syntax would be a major breaking change.  Weigh benefits against disruption to wider userbase.
++ The new syntax would be a major breaking change.  (Weigh benefits against disruption.)
 + Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).
 + ASPNET Core HttpClientFactory [depends on concrete `PolicyBuilder`](https://github.com/aspnet/Extensions/blob/17b28e83aa85612289e00fa250ec4647cf26bba5/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L187-L236).
   - A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
@@ -123,6 +124,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_November 2019_: Concurrent methods on PolicyRegistry
 
 _September 2019_: New jitter formula (via Polly.Contrib.WaitAndRetry)
 
