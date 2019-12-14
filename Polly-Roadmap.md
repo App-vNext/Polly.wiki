@@ -38,12 +38,12 @@ If you are seeking a Rate-Limit policy in connection with these, be sure to expl
 
 ## Refresh syntax
 
-The number of overloads available to configure policies and execute actions can cause confusion.  
+The number of overloads available to configure policies can cause confusion.  
 
-A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently the mandatory parameters of policy configuration (eg how many retries to make) and optional delegate hooks (eg `OnRetry`) are configured in the same overload.  Separating out the optional delegate hooks into postfix methods as below would both reduce the overall number of overloads, and simplify overloads.
+A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently, all parameters of policy configuration (mandatory and optional) are configured in a single overload.  Separating out the parameters (particularly optional ones) into postfix builder methods as below would reduce the overloads.
 
 ```csharp
-// Syntax under consideration
+// Example syntax under consideration
 var retryPolicy = Policy
   .Handle<HttpRequestException>()
   .RetryAsync(with => with
