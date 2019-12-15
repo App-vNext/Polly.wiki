@@ -45,15 +45,11 @@ A mitigation could be splitting up the fluent syntax of step 2, policy configura
 ```csharp
 // Example syntax under consideration
 var retryPolicy = Policy
-  .Handle<HttpRequestException>()
+  .Handle<FooException>()
   .RetryAsync(with => with
       .RetryCount(3)
       .DelayBeforeRetrying(...)
-      .OnRetry(ex, timespan => ...)
-   {
-  
-   }
-)
+      .OnRetry(ex, timespan => ...);
 ```
 
 Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
