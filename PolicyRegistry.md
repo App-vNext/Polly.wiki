@@ -6,7 +6,7 @@ _available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3, IConc
 
 `PolicyRegistry` provides a registry for storing configured policy instances and retrieving them later for use. 
 
-`PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and accessing them at point-of-use as an injected dependency.  
+`PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and accessing them at point-of-use as an injected dependency.  This pattern also has benefits for [unit-testing with Polly](https://github.com/App-vNext/Polly/wiki/Unit-testing-with-Polly---with-examples#use-policyregistry-with-di-to-work-with-policy-collections).
 
 `PolicyRegistry` is also thread-safe for dynamic read/write operations. For example, you can use `PolicyRegistry` to manage a circuit-breaker per downstream node in dynamic distributed systems where downstream nodes (and thus policies for them) may be being added/removed dynamically.
 
