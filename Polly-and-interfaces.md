@@ -11,13 +11,13 @@ Polly's interfaces are intended to support [`PolicyRegistry`](PolicyRegistry) an
 There are two kinds of interface:
 
 + **Execution interfaces** define the executions which can be made through a policy via the `Execute(...)` (and similar) overloads
-+ **Policy-type interfaces** bring together common properties of all policies of a given type (for example, circuitbreaker policies) 
++ **Policy-type interfaces** bring together common behaviour and properties of all policies of a given type (for example, circuitbreaker policies) 
 
 ## The execution interfaces 
 
 The execution interfaces are `ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>`.
 
-These interfaces define the executions which can be made through a policy via the `Execute(...)`, `ExecuteAndCapture(...)` overloads and their async equivalents. 
+These interfaces define the executions which can be made through a policy: the available `Execute(...)` and `ExecuteAndCapture(...)` overloads, and their async equivalents. 
 
 | Interface | Usage |
 | --------- | ----- |
@@ -28,9 +28,10 @@ These interfaces define the executions which can be made through a policy via th
 
 ## The Policy-type interfaces
 
-A second, orthogonal set of interfaces denotes the policy type (eg `ICircuitBreakerPolicy`).  The full set of policy-type interfaces is:
+An orthogonal set of interfaces represents the behaviour and properties particular to a specific policy type (eg `ICircuitBreakerPolicy`).  The full set of policy-type interfaces is:
 
 + `IBulkheadPolicy` 
++ `ICachePolicy`
 + `ICircuitBreakerPolicy`
 + `IFallbackPolicy`
 + `INoOpPolicy`
@@ -42,9 +43,9 @@ A second, orthogonal set of interfaces denotes the policy type (eg `ICircuitBrea
 
 Each also exists in a generic form such as `ICircuitBreakerPolicy<TResult>`.
 
-### Policy-type interfaces expose features specific to that policy type
+### Policy-type interfaces expose behaviour and properties specific to that policy type
 
-Where a policy exposes public methods and properties about its state, these are defined on the given interface.  For instance, `ICircuitBreakerPolicy<TResult>` defines:
+Where a policy exposes public methods and properties about its state, these are defined on the given interface.  For instance, `ICircuitBreakerPolicy` defines:
 
 + `CircuitState CircuitState`
 + `Exception LastException`
@@ -63,12 +64,11 @@ The `IsPolicy` interface is an empty marker interface simply denoting that the i
 
 ## Implementing your own policies
 
-It is _not intended_ that the interfaces are used to implement new, custom policies.  Fulfilling all the overloads of (for example) `ISyncPolicy` would be a cumbersome approach. Polly's abstract base class `Policy` already covers this, and provides execution-dispatch which manages [context keys](https://github.com/App-vNext/Polly/wiki/Keys-and-Context-Data) and integration into `PolicyWrap`.  Custom policies should instead be implemented by extending the base classes as described in our [blog series on custom policies](http://www.thepollyproject.org/2019/02/13/introducing-custom-polly-policies-and-polly-contrib-custom-policies-part-i/).
-
+It is _not intended_ that the interfaces are used to implement new, custom policies.  Fulfilling all the execution overloads of (for example) `ISyncPolicy` would be a cumbersome approach. Polly's abstract base class `Policy` already covers this, and provides execution-dispatch which manages [context keys](https://github.com/App-vNext/Polly/wiki/Keys-and-Context-Data) and integration into [`PolicyWrap`](#PolicyWrap).  Custom policies should instead be implemented by extending the base classes as described in our [blog series on custom policies](http://www.thepollyproject.org/2019/02/13/introducing-custom-polly-policies-and-polly-contrib-custom-policies-part-i/).
 
 ## Other interfaces
 
-Away from the main policies, Polly also enables pluggability by defining interfaces for major extension points.  For example:
+Polly also enables pluggability via interfaces for some extension points which are not themselves policies.  For example:
 
-+ [`IPolicyRegistry<in TKey]`](PolicyRegistry), for implementing your own policy registry
++ [`IPolicyRegistry<in TKey>`](PolicyRegistry), for implementing your own policy registry
 + [`ISyncCacheProvider`](Cache#isynccacheprovider), [`IAsyncCacheProvider`](Cache#iasynccacheprovider) and [`ICacheItemSerializer<TResult, TSerialized>`](Cache#creating-and-using-serializers), for pluggable cache providers and serializers. 
