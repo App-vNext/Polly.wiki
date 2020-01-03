@@ -270,6 +270,8 @@ Instead:
      services.AddHttpClient(/* etc */)
         .AddPolicyHandler(request => /* some func sometimes returning */ circuitBreaker )
 
+_Note_ that there is one more advanced case.  If you are calling a dynamic set of downstream nodes guarded by circuit-breakers, you cannot pre-define (at DI configuration time) a circuit-breaker per downstream node; instead, you need to create a new circuit-breaker the first time a new node is used (policy factory approach), but then each subsequent time that node is used, select the same previously-generated circuit-breaker (policy selector approach).  For discussion of this case see the heading **Using a `GetOrAdd(...)`-style approach on PolicyRegistry** below.
+
 ### Selecting policies from a PolicyRegistry
 
 Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/PolicyRegistry) as a central store for policies you might reuse in multiple places in your application.  Overloads of `.AddPolicyHandler(...)` exist allowing you to select a policy from the registry.
@@ -297,6 +299,11 @@ Code:
 More complex use cases for `PolicyRegistry` include dynamically updating the policies in your registry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
 
 There are also [more complex overloads on HttpClientFactory](https://github.com/aspnet/Extensions/blob/c38f9c1e04a380870f4ae5b16bbcd7e2e49854b4/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L151-L185) which allow selecting policies from registry dynamically, based on the `HttpRequestMessage`.
+
+
+#### Using a `GetOrAdd(...)`-style approach on PolicyRegistry
+
+A more advanced case is where you may want to `.GetOrAdd(...)` policies in PolicyRegistry.  If you are calling a _dynamic_ set of downstream nodes guarded by circuit-breakers, you cannot pre-define (at DI configuration time) a circuit-breaker per downstream node; instead, you need to create a new circuit-breaker the first time a new node is used (policy factory approach), but then each subsequent time that node is used, select the same previously-generated circuit-breaker (policy selector approach).  For overloads supporting this scenario, see [this discussion](https://github.com/App-vNext/Polly/issues/624). This demonstrates an overload on `IHttpClientFactory` allowing you do store-and-retrieve policies (for example circuit-breakers) in `PolicyRegistry` using a `GetOrAdd(...)`-style approach.
 
 ## Use Case: Applying timeouts
 
