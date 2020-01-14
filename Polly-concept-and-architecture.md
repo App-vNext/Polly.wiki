@@ -56,7 +56,7 @@ To avoid code duplication in the most critical part of the codebase - the implem
 
 ### Abstract base classes common to all policy types
 
-Abstract base classes `Policy<TResult>` and `Policy` provide functionality common to all policy types, such as the full range of execution overloads:
+Abstract base classes `Policy`, `Policy<TResult>`, `AsyncPolicy` and `AsyncPolicy<TResult>` provide functionality common to all policy types, such as the full range of execution overloads:
 
 + `Execute(...)`
 + `ExecuteAndCapture(...)`
@@ -136,7 +136,7 @@ Polly [abstracts the system clock](https://github.com/App-vNext/Polly/blob/f5cc4
 
 The original Polly maintainers (prior to AppvNext) introduced the [`TimedLock` class](https://github.com/App-vNext/Polly/blob/f5cc4fe6da9f754dbc770fb64989684a1a7d9417/src/Polly.Shared/Utilities/TimedLock.cs).  Rather than deadlocking on a lock deadlock, this throws if the lock cannot be obtained within a given timeout, allowing easier debugging of deadlocks.  The implementation uses the same underlying `Monitor` class as the language's `lock` statement, and thus is of comparable performance.  
 
-Code analysis - and the fact that no circuit-breaker locks have been reported in five years - has long suggested this class could be removed, but it offers some regression value.  Future plans for circuit-breaker include moving to the use of `Interlocked`, which would also obviate the `TimedLock` class. 
+Code analysis - and the fact that no circuit-breaker locks have been reported in five years - has long suggested this class could be removed, but it offers some regression value that no locking bugs are introduced.  
 
 
 ## Unit tests
