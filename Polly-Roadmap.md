@@ -8,6 +8,23 @@ If you're interested in following and contributing to the development direction 
 
 _may be under active development_
 
+## Refresh syntax
+
+The number of overloads available to configure policies can cause confusion.  
+
+A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently, all parameters of policy configuration (mandatory and optional) are configured in a single overload.  Separating out the parameters (particularly optional ones) into postfix builder methods as below would reduce the overloads.
+
+```csharp
+// Example syntax under consideration
+var retryPolicy = Policy
+  .Handle<FooException>()
+  .RetryAsync(with => with
+      .RetryCount(3)
+      .DelayBeforeRetrying(...)
+      .OnRetry(ex, timespan => ...);
+```
+
+Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
 
 ## Rate-limit Policy
 
@@ -36,23 +53,6 @@ Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg C
 
 If you are seeking a Rate-Limit policy in connection with these, be sure to explore the alternative of [Retry policies honouring a 429 RetryAfter response code](https://github.com/App-vNext/Polly/issues/414).  CosmosDB and many cognitive services APIs return 429 responses indicating when a request may be retried.  Polly [already offers WaitAndRetry overloads which can calculate the duration to wait based on the returned result (ie the Retry-After header in this case)](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615).
 
-## Refresh syntax
-
-The number of overloads available to configure policies can cause confusion.  
-
-A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently, all parameters of policy configuration (mandatory and optional) are configured in a single overload.  Separating out the parameters (particularly optional ones) into postfix builder methods as below would reduce the overloads.
-
-```csharp
-// Example syntax under consideration
-var retryPolicy = Policy
-  .Handle<FooException>()
-  .RetryAsync(with => with
-      .RetryCount(3)
-      .DelayBeforeRetrying(...)
-      .OnRetry(ex, timespan => ...);
-```
-
-Whatever syntax reconfiguration could be chosen, policies should probably remain immutable once used.
 
 # Lower priority at present
 
@@ -67,23 +67,15 @@ The existing static `Policy.Handle<FooException>(...)` syntax returning concrete
 
 returning an `IPolicyBuilder` interface.
 
-The primary benefit would be easier unit-testing of policy building, as `IPolicyBuilder` can be mocked. The main use case is where handle-clauses (ie the exception types) or other aspects of policies are driven from external configuration.  Unit-testing styles without mocking are possible, but more indirect.
+The benefit would be easier unit-testing of policy building, as `IPolicyBuilder` can be mocked. The main use case is where handle-clauses (ie the exception types) or other aspects of policies are driven from external configuration.  Unit-testing styles without mocking are possible, but more indirect.  _Note:_ This only affects unit-testing `.Handle<>` clauses; all fully-configured policies are already returned as interfaces and fully mockable.
 
-Intellectually, this would be a good place for Polly to end up.  Challenges are:
+Intellectually, this would be a good place for Polly to end up.  Some challenges:
 
-+ The new syntax would be a major breaking change.  (Weigh benefits against disruption.)
-+ Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).
++ Breaking change for all reactive-policy configuration.
 + ASPNET Core HttpClientFactory [depends on concrete `PolicyBuilder`](https://github.com/aspnet/Extensions/blob/17b28e83aa85612289e00fa250ec4647cf26bba5/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L187-L236).
   - A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
   - It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for projects using HttpClientFactory but not built on the newer version of ASPNET Core. 
-
-## Ability to execute delegates taking strongly-typed input parameters
-
-This proposes execute overloads giving the ability to execute delegates taking input parameters, without using closures, as discussed in [#271](https://github.com/App-vNext/Polly/issues/271#issuecomment-315565304): 
-
-```csharp
-TResult Policy.ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> action, T1 input1, Context context, CancellationToken cancellationToken, bool continueOnCapturedContext)
-```
++ Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).  
 
 # Inactive
 
@@ -120,6 +112,8 @@ Expressions of interest in developing any of the above functionality welcome! (f
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
 # Features delivered from previous Roadmaps
+
+_Forthcoming in v8_: [#748](https://github.com/App-vNext/Polly/pull/748): Performance improvements (major reduction in allocations); ability to pass input parameters to executions without using a closure
 
 _November 2019_: Concurrent methods on PolicyRegistry
 
