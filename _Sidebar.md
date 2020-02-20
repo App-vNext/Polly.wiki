@@ -1,7 +1,6 @@
 ## Getting Started
 1. [[Home]]
 1. [[Polly RoadMap]]
-1. [[DISCUSSION PROPOSAL- Polly eventing and metrics architecture]]
 1. **Contributing**
    - [[Git Workflow]]
    - [[Fix your line endings!]]
@@ -38,3 +37,4 @@
 1. [[Polly concept and architecture]]
 1. [[Polly v6 breaking changes]]
 1. [[Polly v7 breaking changes]]
+1. [[DISCUSSION PROPOSAL- Polly eventing and metrics architecture]]
