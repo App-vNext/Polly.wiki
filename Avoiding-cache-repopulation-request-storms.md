@@ -6,4 +6,4 @@ If the underlying call to create that data is expensive (ie time-consuming to re
 
 The Polly-Contrib offers a [`DuplicateRequestCollapser` policy](https://github.com/Polly-Contrib/Polly.Contrib.DuplicateRequestCollapser) as a way to avoid these cache repopulation storms: `RequestCollapserPolicy` solves this problem by collapsing concurrent duplicate executions into a single downstream call.
 
-For large server farms, requests can further be collapsed using redis with a distributed lock. Please see https://github.com/Polly-Contrib/Polly.Contrib.DuplicateRequestCollapser for more information.
+For large server farms, requests can further be collapsed using redis with a distributed lock. Please see https://github.com/Polly-Contrib/Polly.Contrib.DuplicateRequestCollapser.RedisDistributedLock for more information.
