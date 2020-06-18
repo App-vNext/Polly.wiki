@@ -44,7 +44,7 @@ If you erroneously combine a synchronous policy with an asynchronous execute ove
 // Synchronous policy
 var policy = Policy
     .Handle<Exception>()
-    .Retry(3); // sync policy
+    .RetryAsync(3); // sync policy
 
 // Asynchronous execute overload
 var something = await policy.ExecuteAsync(async () => await DoSomethingAsync()); // async execute overload
