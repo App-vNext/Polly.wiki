@@ -1,1 +1,0 @@
- [懒得勤快](https://masuit.com/)
