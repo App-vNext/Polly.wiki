@@ -140,7 +140,7 @@ A retry policy can be used to maintain authorisation against a third-party syste
 var authorisationEnsuringPolicy = Policy
     .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.Unauthorized) 
     .RetryAsync(
-       retryCount: 1, // Consider how many retries. If auth lapses and you have valid credentials, one should be enough; too many tries can cause some auth systems to block it throttle the caller. 
+       retryCount: 1, // Consider how many retries. If auth lapses and you have valid credentials, one should be enough; too many tries can cause some auth systems to block or throttle the caller. 
        onRetryAsync: async (outcome, retryNumber, context) => FooRefreshAuthorizationAsync(context), 
       /* more configuration */); 
 
