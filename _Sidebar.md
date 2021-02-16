@@ -1,6 +1,7 @@
 ## Getting Started
 1. [[Home]]
 1. [[Polly RoadMap]]
+1. Easter Egg
 1. **Contributing**
    - [[Git Workflow]]
    - [[Fix your line endings!]]
