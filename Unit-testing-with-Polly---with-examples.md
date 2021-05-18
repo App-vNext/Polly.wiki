@@ -15,24 +15,28 @@ Equally, when you include Polly from the outset of a project, it can still make 
 ### Use DI to separate policy creation from policy usage
 
 A simple strategy uses dependency injection, so that creating the policy is outside the system-under-test:
-
-    public class Repository<T> : IRepository<T> {
-        public Repository(IAsyncPolicy policy, /* other constructor params */)
-        {
-            this.resiliencePolicy = policy;
-        }
-
-        public async Task<T> GetById(string id)
-        {
-            return await resiliencePolicy.ExecuteAsync(() => /* code for getting from the underlying system */);
-        }
-
-        // ...
+```csharp
+public class Repository<T> : IRepository<T> {
+    public Repository(IAsyncPolicy policy, /* other constructor params */)
+    {
+        this.resiliencePolicy = policy;
     }
+
+    public async Task<T> GetById(string id)
+    {
+        return await resiliencePolicy.ExecuteAsync(() => /* code for getting from the underlying system */);
+    }
+
+    // ...
+}
+```
+
 
 For tests where you want to remove Polly from the mix, you can then inject `NoOpPolicy` rather than the policies you use in production.  
 
-    var repoToTestWithNoPolly = new Repository<Foo>(Policy.NoOpAsync(), ...);
+```csharp
+var repoToTestWithNoPolly = new Repository<Foo>(Policy.NoOpAsync(), ...);
+```
 
 When code is executed through `NoOpPolicy`, it does nothing but execute the code as if Polly was not involved.  Polly is effectively stubbed out of the test.
 
@@ -42,13 +46,17 @@ _The example is a repository class, but the pattern can be used anywhere you use
 
 You can also construct tests using mocking tools like Moq or NSubstitute to inject eg a `Mock<IAsyncPolicy>`:
 
-    var mockPolicy = new Mock<IAsyncPolicy>();
-    var repoToTestWithMockPolicy = new Repository<Foo>(mockPolicy.Object, ...);
+```csharp
+var mockPolicy = new Mock<IAsyncPolicy>();
+var repoToTestWithMockPolicy = new Repository<Foo>(mockPolicy.Object, ...);
+```
 
 This allows you to write tests confirming that the system-under-test does use the passed-in policy:
 
-    var resultNotOfInterest = repoToTestWithMockPolicy.GetById("someId");
-    mockPolicy.Verify(p => p.ExecuteAsync(It.IsAny<Func<Task<Foo>>>()));
+```csharp
+var resultNotOfInterest = repoToTestWithMockPolicy.GetById("someId");
+mockPolicy.Verify(p => p.ExecuteAsync(It.IsAny<Func<Task<Foo>>>()));
+```
 
 ### Use PolicyRegistry with DI, to work with policy collections
 
@@ -60,17 +68,19 @@ If `IAsyncPolicy policy` will be resolved from a DI container, this can imply yo
 
 To consume policies by DI with PolicyRegistry, make a PolicyRegistry instance the item injected into the consuming classes. From that policy registry instance, retrieve the relevant policy/ies to use:
 
-    public class Repository<T> : IRepository<T> {
-        public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, /* other constructor params */)
-        {
-            this.resiliencePolicy = policyRegistry.Get<IAsyncPolicy>("MyRepositoryPolicy"); // As an example - of course you can use consts rather than magic strings.
-        }
-
-        public async Task<T> GetById(string id)
-        {
-            return await resiliencePolicy.ExecuteAsync(() => /* code for getting from the underlying system */);
-        }
+```csharp
+public class Repository<T> : IRepository<T> {
+    public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, /* other constructor params */)
+    {
+        this.resiliencePolicy = policyRegistry.Get<IAsyncPolicy>("MyRepositoryPolicy"); // As an example - of course you can use consts rather than magic strings.
     }
+
+    public async Task<T> GetById(string id)
+    {
+        return await resiliencePolicy.ExecuteAsync(() => /* code for getting from the underlying system */);
+    }
+}
+```
 
 At the point of use, we only want to read policies from the registry, so we can inject  `IReadOnlyPolicyRegistry<string>`.
 
@@ -78,10 +88,12 @@ At the point of use, we only want to read policies from the registry, so we can 
 
 With this pattern, tests can stub Polly out of the picture by configuring the policy registry to return `NoOpPolicy` policies:
 
-    var registryReturningNoOpPolicy = new PolicyRegistry {
-        { "MyRepositoryPolicy", Policy.NoOpAsync(); }
-    };
-    var repoToTestWithNoPolly = new Repository<T>(registryReturningNoOpPolicy, ...);
+```csharp
+var registryReturningNoOpPolicy = new PolicyRegistry {
+    { "MyRepositoryPolicy", Policy.NoOpAsync(); }
+};
+var repoToTestWithNoPolly = new Repository<T>(registryReturningNoOpPolicy, ...);
+```
 
 As an alternative route to achieving the same end as the above snippet, you could use a mocking tool like Moq and inject a `Mock<IReadOnlyPolicyRegistry<string>>` configured to return `Policy.NoOpAsync()` for the policy to use.
 
@@ -89,11 +101,13 @@ As an alternative route to achieving the same end as the above snippet, you coul
 
 Finally, with the PolicyRegistry case, you can also configure a registry to return mock policies:
 
-    var mockPolicy = new Mock<IAsyncPolicy>();
-    var registryReturningMockPolicy = new PolicyRegistry {
-        { "MyRepositoryPolicy", mockPolicy.Object; }
-    };
-    var repoWithMockPolicy = new Repository<T>(registryReturningMockPolicy, ...);
+```csharp
+var mockPolicy = new Mock<IAsyncPolicy>();
+var registryReturningMockPolicy = new PolicyRegistry {
+    { "MyRepositoryPolicy", mockPolicy.Object; }
+};
+var repoWithMockPolicy = new Repository<T>(registryReturningMockPolicy, ...);
+```
 
 ### Use a policy factory, if you generate policies dynamically
 
@@ -101,20 +115,24 @@ Some applications have a requirement to update policies dynamically at run-time,
 
 You may alternatively have code which generates policies dynamically each time they are needed, at run-time.  If taking this approach, we recommend extracting the policy-generation logic as a _policy factory_:
 
-    interface IPolicyFactory {
-        IAsyncPolicy CreatePolicy(); // (example overload - you may have a wider range)
-    }
+```csharp
+interface IPolicyFactory {
+    IAsyncPolicy CreatePolicy(); // (example overload - you may have a wider range)
+}
+```
 
 with consuming classes taking the `IPolicyFactory` by DI:
 
-    public class Repository<T> : IRepository<T> {
-        public Repository(IPolicyFactory policyFactory, /* other constructor params */)
-        {
-            this.resiliencePolicy = policyFactory.CreatePolicy();
-        }
-
-        // ...
+```csharp
+public class Repository<T> : IRepository<T> {
+    public Repository(IPolicyFactory policyFactory, /* other constructor params */)
+    {
+        this.resiliencePolicy = policyFactory.CreatePolicy();
     }
+
+    // ...
+}
+```
 
 With this pattern, all the strategies previously described for `PolicyRegistry` can be applied in tests:
 
@@ -134,56 +152,62 @@ With policy creation separated from policy consumption as described above, you c
 
 Let's expand our earlier respository example, imagining we have some underlying database, `IUnderlyingDatabase db`:
 
-    public class Repository<T> : IRepository<T> {
-        private IAsyncPolicy resiliencePolicy;
-        private IUnderlyingDatabase db;
+```csharp
+public class Repository<T> : IRepository<T> {
+    private IAsyncPolicy resiliencePolicy;
+    private IUnderlyingDatabase db;
 
-        public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, IUnderlyingDatabase db)
-        {
-            this.resiliencePolicy = policyRegistry.Get<IAsyncPolicy>("MyRepositoryPolicy");
-            this.db = db;
-        }
-
-        // (simple example - add CancellationToken support where available, in real code)
-        public async Task<T> GetById(string id);
-        {
-            return await resiliencePolicy.ExecuteAsync(() => db.GetByIdAsync(id));
-        }
+    public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, IUnderlyingDatabase db)
+    {
+        this.resiliencePolicy = policyRegistry.Get<IAsyncPolicy>("MyRepositoryPolicy");
+        this.db = db;
     }
+
+    // (simple example - add CancellationToken support where available, in real code)
+    public async Task<T> GetById(string id);
+    {
+        return await resiliencePolicy.ExecuteAsync(() => db.GetByIdAsync(id));
+    }
+}
+```
 
 To focus on structuring test code, we'll take a simple example, that the resilience policy just retries once for `TimeoutException`:
 
-    public PolicyRegistry<string> ConfigureResiliencePolicies()
-    {
-        return new PolicyRegistry {
-            { "MyRepositoryPolicy", Policy.Handle<TimeoutException>().Retry(1); },
-            // ... and other policies for elsewhere round the app 
-        };
-    }
+```csharp
+public PolicyRegistry<string> ConfigureResiliencePolicies()
+{
+    return new PolicyRegistry {
+        { "MyRepositoryPolicy", Policy.Handle<TimeoutException>().Retry(1); },
+        // ... and other policies for elsewhere round the app 
+    };
+}
+```
 
 In our integration test, we then use a mock of the underlying system (`IUnderlyingDb`) to throw particular faults or a certain fault sequence, and check that our policy handles them:
 
-    public async Task When_db_get_throws_single_TimeoutException_Then_policy_handles_exception()
-    {
-        // Arrange - registry
-        var registry = ConfigureResiliencePolicies(); // example kept simple; realistically, this method probably lives on a configuration or startup class in your app
+```csharp
+public async Task When_db_get_throws_single_TimeoutException_Then_policy_handles_exception()
+{
+    // Arrange - registry
+    var registry = ConfigureResiliencePolicies(); // example kept simple; realistically, this method probably lives on a configuration or startup class in your app
 
-        // Arrange - mock database to throw one TimeoutException
-        Mock<IUnderlyingDb> dbMock = new Mock<IUnderlyingDb>();
-        int invocations = 0;
-        Foo someFoo = new Foo();
-        dbMock.Setup(db => db.GetById<Foo>(It.IsAny<string>()))
-            .Returns(invocations++ == 0 ? throw new TimeoutException() : someFoo);
+    // Arrange - mock database to throw one TimeoutException
+    Mock<IUnderlyingDb> dbMock = new Mock<IUnderlyingDb>();
+    int invocations = 0;
+    Foo someFoo = new Foo();
+    dbMock.Setup(db => db.GetById<Foo>(It.IsAny<string>()))
+        .Returns(invocations++ == 0 ? throw new TimeoutException() : someFoo);
 
-        // Arrange - repository
-        var repo = new Repository(registry, dbMock.Object, ...);
+    // Arrange - repository
+    var repo = new Repository(registry, dbMock.Object, ...);
 
-        // Act
-        var returned = await repo.GetById("someId");
+    // Act
+    var returned = await repo.GetById("someId");
 
-        // Assert.
-        Assert.AreSame(someFoo, returned);
-    }
+    // Assert.
+    Assert.AreSame(someFoo, returned);
+}
+```
 
 This style of test can be useful if you want tests that the policies you have configured do handle particular faults in a certain way.  The tests can also have regression value: if somebody changes the resilience configuration, the test fails.  
 
@@ -191,20 +215,22 @@ This style of test can be useful if you want tests that the policies you have co
 
 With policy creation separated from policy consumption (as described in section [1] above), you can alternatively unit-test how your policies respond to faults, independent of the consuming system.
 
-    public async Task MyRepositoryPolicy_handles_single_TimeoutException()
-    {
-        // Arrange - registry
-        var registry = ConfigureResiliencePolicies(); 
-        var policy = registry.Get<IAsyncPolicy>("MyRepositoryPolicy");
+```csharp
+public async Task MyRepositoryPolicy_handles_single_TimeoutException()
+{
+    // Arrange - registry
+    var registry = ConfigureResiliencePolicies(); 
+    var policy = registry.Get<IAsyncPolicy>("MyRepositoryPolicy");
 
-        // Act
-        int invocations = 0;
-        var result = await policy
-            .ExecuteAsync<bool>(invocations++ == 0 ? throw new TimeoutException() : Task.FromResult(true));
+    // Act
+    int invocations = 0;
+    var result = await policy
+        .ExecuteAsync<bool>(invocations++ == 0 ? throw new TimeoutException() : Task.FromResult(true));
 
-        // Assert.
-        Assert.IsTrue(result);
-    }
+    // Assert.
+    Assert.IsTrue(result);
+}
+```
 
 #### Recommendation: Focus on testing your own logic rather than Polly
 
@@ -220,52 +246,56 @@ Polly policies all fulfil [execution interfaces](Polly-and-interfaces) (`ISyncPo
 
 You can configure these methods on a mock policy, to return or throw faults you want to simulate. Let's expand the `Repository<T>` example:
 
-    public class Repository<T> : IRepository<T> {
-        /* elided - private variables to store params */
+```csharp
+public class Repository<T> : IRepository<T> {
+    /* elided - private variables to store params */
 
-        public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, 
-            IUnderlyingDatabase db, 
-            ILogger<IRepository<T>> logger)
-        {
-            /* elided - assign params to private variables */
+    public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, 
+        IUnderlyingDatabase db, 
+        ILogger<IRepository<T>> logger)
+    {
+        /* elided - assign params to private variables */
+    }
+
+    public async Task<T> GetById(string id);
+    {
+        try {
+            return await resiliencePolicy.ExecuteAsync(() => db.GetByIdAsync(id));
         }
-
-        public async Task<T> GetById(string id);
+        catch (Exception ex)
         {
-            try {
-                return await resiliencePolicy.ExecuteAsync(() => db.GetByIdAsync(id));
-            }
-            catch (Exception ex)
-            {
-                logger.logError(ex, /* etc */);
-                throw;
-            }
+            logger.logError(ex, /* etc */);
+            throw;
         }
     }
+}
+```
 
 We can then write a test:
 
-    public async Task When_execution_eventually_fails_Then_logs()
-    {
-        // Arrange
-        var toThrow = new BrokenCircuitException();
-        var mockPolicy = new Mock<IAsyncPolicy>();
-        mockPolicy.Setup(p => p.ExecuteAsync(It.IsAny<Func<Task<Foo>>>())
-            .Throws(toThrow);
-        var registryReturningMockPolicy = new PolicyRegistry {
-            { "MyRepositoryPolicy", mockPolicy.Object; }
-        };
+```csharp
+public async Task When_execution_eventually_fails_Then_logs()
+{
+    // Arrange
+    var toThrow = new BrokenCircuitException();
+    var mockPolicy = new Mock<IAsyncPolicy>();
+    mockPolicy.Setup(p => p.ExecuteAsync(It.IsAny<Func<Task<Foo>>>())
+        .Throws(toThrow);
+    var registryReturningMockPolicy = new PolicyRegistry {
+        { "MyRepositoryPolicy", mockPolicy.Object; }
+    };
 
-        var mockLogger = new Mock<ILogger<IRepository<Foo>>>();
+    var mockLogger = new Mock<ILogger<IRepository<Foo>>>();
 
-        var repo = new Repository<Foo>(registryReturningMockPolicy, new Mock<IUnderlyingDb>().Object, mockLogger);
+    var repo = new Repository<Foo>(registryReturningMockPolicy, new Mock<IUnderlyingDb>().Object, mockLogger);
 
-        // Act
-        await Assert.ThrowsAsync<BrokenCircuitException>(() => repo.GetById("someId"));
+    // Act
+    await Assert.ThrowsAsync<BrokenCircuitException>(() => repo.GetById("someId"));
 
-        // Assert
-        mockLogger.Verify(l => l.LogError(toThrow, /* etc */));
-    }
+    // Assert
+    mockLogger.Verify(l => l.LogError(toThrow, /* etc */));
+}
+```
 
 If using the `policy.ExecuteAndCapture/Async(...)` methods, the return types `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
 
