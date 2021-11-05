@@ -14,7 +14,7 @@ From ASPNET Core 2.1, Polly integrates with IHttpClientFactory.  HttpClient fact
 
 + provides configurable logging (via `ILogger`) for all requests and responses performed by clients created with the factory;
 
-+ provides a simple API for adding middleware to outgoing calls, be that for logging, authorisation, service discovery, or resilience with Polly.
++ provides a simple API for adding middleware to outgoing calls, be that for logging, authorization, service discovery, or resilience with Polly.
 
 The [Microsoft early announcement](https://blogs.msdn.microsoft.com/webdev/2018/02/28/asp-net-core-2-1-preview1-introducing-httpclient-factory/) speaks more to these topics, and [Steve Gordon](https://github.com/stevejgordon/)'s quartet of blog posts ([1](https://www.stevejgordon.co.uk/introduction-to-httpclientfactory-aspnetcore); [2](https://www.stevejgordon.co.uk/httpclientfactory-named-typed-clients-aspnetcore); [3](https://www.stevejgordon.co.uk/httpclientfactory-aspnetcore-outgoing-request-middleware-pipeline-delegatinghandlers); [4](https://www.stevejgordon.co.uk/httpclientfactory-using-polly-for-transient-fault-handling)) are also an excellent read for deeper background and some great worked examples.  **UPDATE**: The [official documentation](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1) is also now out.
 
@@ -237,7 +237,7 @@ Likewise, if you combine PolicyHttpMessageHandler with other DelegatingHandlers,
 
 Overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dynamically based on the request.
 
-One use case for this is to apply different policy behaviour for endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behaviour of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
+One use case for this is to apply different policy behavior for endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behavior of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
 
     var retryPolicy = HttpPolicyExtensions
         .HandleTransientHttpError()
@@ -253,7 +253,7 @@ One use case for this is to apply different policy behaviour for endpoints which
         // Select a policy based on the request: retry for Get requests, noOp for other http verbs.
         .AddPolicyHandler(request => request.Method == HttpMethod.Get ? retryPolicy : noOpPolicy);
 
-The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behaviour.
+The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behavior.
 
 #### With stateful policies, use as selector, not factory
 
@@ -278,7 +278,7 @@ Polly also provides [PolicyRegistry](https://github.com/App-vNext/Polly/wiki/Pol
 
 The following example:
 
-+ creates a `PolicyRegistry` and adds some policies to it using collection-initialisation syntax
++ creates a `PolicyRegistry` and adds some policies to it using collection-initialization syntax
 + registers that `PolicyRegistry` with the `IServiceCollection`,
 + defines a logical `HttpClient` configuration using different policies from the registry.
 
@@ -371,7 +371,7 @@ Some additional considerations flow from the fact that caching with Polly CacheP
 
 If the `HttpResponseMessage` is the end content you wish to re-use (perhaps to re-serve in whole or in part), then caching at the `HttpResponseMessage` level may be a good fit.
 
-In cases such as calling to a webservice to obtain some serialized data which will then be deserialized to some local types in your  app, `HttpResponseMessage` may not be the optimal granularity for caching.
+In cases such as calling to a web service to obtain some serialized data which will then be deserialized to some local types in your  app, `HttpResponseMessage` may not be the optimal granularity for caching.
 
 In these cases, caching at the `HttpResponseMessage` level implies subsequent cache hits repeat the stream-read and deserialize-content operations, which is unnecessary from a performance perspective. 
 
@@ -379,7 +379,7 @@ It may be more appropriate to cache at a level higher-up - for example, cache th
 
 ### Considerations when caching `HttpResponseMessage`
 
-+ The `HttpResponseMessage` can contain `HttpContent` which behaves like a forward-only stream - you can only read it once.  This can mean that when CachePolicy retrieves it from cache the second time, the stream cannot be re-read unless you also reinitialise the stream pointer.  
++ The `HttpResponseMessage` can contain `HttpContent` which behaves like a forward-only stream - you can only read it once.  This can mean that when CachePolicy retrieves it from cache the second time, the stream cannot be re-read unless you also reinitialize the stream pointer.  
 
 + Consider [de-personalisation and timestamping](https://github.com/App-vNext/Polly/wiki/Anonymising-and-de-timestamping-cached-data).  Personal information (if any) and timestamps from a cached result may not be appropriate to re-supply to later requesters.
 
@@ -472,7 +472,7 @@ Note that the policy here obtains `ILogger<MyServiceHttpClient>`:
 
     services.GetService<ILogger<MyServiceHttpClient>>() /* etc */
 
-which means the logging will be [categorised with](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?view=aspnetcore-3.0#log-category) `MyServiceHttpClient`.  If you want the logging to be categorised with the class _consuming_ the policy, and if _multiple_ classes might consume the policy (meaning you do not know `T` for `ILogger<T>` at configuration time), then you can instead use the approach in the section below: pass an `ILogger<T>` to the policy at runtime using `Polly.Context`.
+which means the logging will be [categorized with](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?view=aspnetcore-3.0#log-category) `MyServiceHttpClient`.  If you want the logging to be categorized with the class _consuming_ the policy, and if _multiple_ classes might consume the policy (meaning you do not know `T` for `ILogger<T>` at configuration time), then you can instead use the approach in the section below: pass an `ILogger<T>` to the policy at runtime using `Polly.Context`.
 
 If you experience problems with logging being visible with IHttpClientFactory and Azure Functions, check out [this discussion](https://stackoverflow.com/questions/57935357/application-insights-not-working-with-startup-di-in-azure-functions) and [this sample](https://github.com/Runamok81/AzureFunctionHttpClientFactoryPollyLogging) (September 2019; issue may resolve once [azure-functions-host/issues/4345](https://github.com/Azure/azure-functions-host/issues/4345) closes).
 
