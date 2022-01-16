@@ -17,6 +17,7 @@
    - [[Implementing cache serializers]]
    - [[Anonymising and de timestamping cached data]]
    - [[Avoiding cache repopulation request storms]]
+1. [[Rate-Limit]]
 1. [[Fallback]]
 1. [[PolicyWrap]]
 1. [[NoOp]]
