@@ -1,4 +1,4 @@
-# Rate-Limit (v7.3.0 onwards)
+# Rate-Limit (v7.2.3 onwards)
 
 ## Purpose
 
