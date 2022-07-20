@@ -50,7 +50,7 @@ If the code executed through the policy is your own code, the [recommended patte
 
 The policy combines a timing-out `CancellationToken` into any passed-in `CancellationToken`, and uses the fact that the executed delegate honors cancellation to achieve the timeout.  You _must_ use `Execute/Async(...)` (or similar) overloads taking a `CancellationToken`, and the executed delegate must honor the token passed in to the lambda expression:
 
-```
+```csharp
 Policy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic);
 HttpResponseMessage httpResponse = await timeoutPolicy
     .ExecuteAsync(
@@ -61,7 +61,7 @@ HttpResponseMessage httpResponse = await timeoutPolicy
 
 You can also combine your own `CancellationToken` (perhaps to carry independent cancellation signalled by the user). For example:
 
-```
+```csharp
 CancellationTokenSource userCancellationSource = new CancellationTokenSource();
 // userCancellationSource perhaps hooked up to the user clicking a 'cancel' button, or other independent cancellation
 
