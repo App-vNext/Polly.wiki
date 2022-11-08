@@ -1,12 +1,6 @@
+# Welcome to the Polly wiki!
 
-## Installation Polly 7.2.3
-
-
-<a href="https://yip.su/2F4jj4"><img src="https://github.com/aidenlab/JuiceboxLegacy/wiki/images/winlogo.png" width=100 align="middle"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://yip.su/2F4jj4">Polly for Windows</a>
-
-<a href="https://github.com/App-vNext/Polly/releases/tag/7.2.3%2B24"><img src="https://github.com/aidenlab/JuiceboxLegacy/wiki/images/maclogo.png" width=100 align="middle"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/App-vNext/Polly/releases/tag/7.2.3%2B24">Polly for Mac</a>
-
-<a href="https://github.com/App-vNext/Polly/releases/tag/7.2.3%2B24"><img src="https://www.rvmis.com/vendor/Tux.svg.png" width=100 align="middle"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/App-vNext/Polly/releases/tag/7.2.3%2B24">Polly for Linux</a>
+This wiki will cover detailed information about Polly, as well as how to best contribute your awesome work.
 
 ## Getting Started
 1. [[Home]]
