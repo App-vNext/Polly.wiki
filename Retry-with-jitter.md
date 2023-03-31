@@ -18,7 +18,7 @@ Jitter can be achieved using any of the `.WaitAndRetry(...)` overloads which all
 
 To illustrate the principle, a simple jitter could be achieved by adding a randomly-varying extra delay to the wait before retrying:
 
-```
+```csharp
 Random jitterer = new Random(); 
 Policy
   .Handle<HttpRequestException>() // etc
