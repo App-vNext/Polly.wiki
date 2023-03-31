@@ -7,26 +7,30 @@ Implementations of this interface allow you to serialize items for placing in th
 ## Creating serializers
 
 The interface `ICacheItemSerializer<TResult, TSerialized>` is very simple to fulfil:
-
-    public interface ICacheItemSerializer<TResult, TSerialized>
-    {
-        TSerialized Serialize(TResult objectToSerialize);
-        TResult Deserialize(TSerialized objectToDeserialize);
-    }
-
+```csharp
+public interface ICacheItemSerializer<TResult, TSerialized>
+{
+    TSerialized Serialize(TResult objectToSerialize);
+    TResult Deserialize(TSerialized objectToDeserialize);
+}
+```
 ## Why do we need serializers?
 
 Some cache providers (such as Redis) store most items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types to those.  For example, for Redis you might have a:
 
-    RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
+```csharp
+RedisCacheProvider<string>: ISyncCacheProvider<string>, IAsyncCacheProvider<string>
+```
 
 The above `RedisCacheProvider<string>` (as is) would only be usable in `CachePolicy<string>`.  To use the cache for other result types, you might implement (for example using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)):
    
-    JsonSerializer<TResult> : ICacheItemSerializer<TResult, string>
-    {
-        string Serialize(TResult objectToSerialize);
-        TResult Deserialize(string objectToDeserialize);
-    }
+```csharp
+JsonSerializer<TResult> : ICacheItemSerializer<TResult, string>
+{
+    string Serialize(TResult objectToSerialize);
+    TResult Deserialize(string objectToDeserialize);
+}
+```
 
 _Note_: Redis and NewtonSoft.Json are referenced above to provide an easy-to-grok example of why you might need to implement a serializer.  For these specific solutions, however, Polly already provides:
 
@@ -39,13 +43,15 @@ An in-built extension method in Polly, `.WithSerializer<TResult, TSerialized>(..
 
 `ISyncCacheProvider<TSerialized>.WithSerializer<TResult, TSerialized>(...)` returns an `ISyncCacheProvider<TResult>`, the type needed in order to configure `CachePolicy<TResult>`.  For example:
 
-    ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
-    ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
+```csharp
+ISyncCacheProvider<string> redisCacheProvider = ... // configured earlier
+ICacheItemSerializer<TResult, string> jsonSerializer = ... // configured earlier
 
-    CachePolicy<TResult> cache = Policy.Cache<TResult>(
-        redisCacheProvider.WithSerializer(jsonSerializer), 
-        TimeSpan.FromMinutes(5) /* for example; see https://github.com/App-vNext/Polly/wiki/Cache#syntax for deeper options */
-    );
+CachePolicy<TResult> cache = Policy.Cache<TResult>(
+    redisCacheProvider.WithSerializer(jsonSerializer), 
+    TimeSpan.FromMinutes(5) /* for example; see https://github.com/App-vNext/Polly/wiki/Cache#syntax for deeper options */
+);
+```    
 
 The above examples are based around serializing to `string` using [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/) as this is one of the most commonly understood serialization approaches.  However, it is far from the only option.  For a fuller overview of serialization options available, see the [Microsoft Patterns-and-Practices article on Caching](https://docs.microsoft.com/en-us/azure/architecture/best-practices/caching), section **Serialization considerations**.
 
