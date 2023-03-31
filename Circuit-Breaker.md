@@ -115,7 +115,7 @@ CircuitState.Isolated
 A code pattern such as below can be used to reduce the number of `BrokenCircuitException`s thrown while the circuit is open, if those exceptions are a performance concern:
 
 ```csharp
-if (breaker.State != breakerState.Open && breaker.State != breakerState.Isolated)
+if (breaker.CircuitState != CircuitState.Open && breaker.CircuitState != CircuitState.Isolated)
 {
   breaker.Execute(...) // place call
 }
