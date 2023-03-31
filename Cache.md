@@ -133,8 +133,10 @@ For example, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should 
 
 This allows you to define a central cache policy that will use varying ttls in different call sites, by placing the desired ttl on Polly's execution context.  For example:
 
-    context[ContextualTtl.TimeSpanKey] = TimeSpan.FromMinutes(5);
-    context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, false is assumed
+```csharp
+context[ContextualTtl.TimeSpanKey] = TimeSpan.FromMinutes(5);
+context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, false is assumed
+```
 
 #### ResultTtl
 
@@ -157,15 +159,17 @@ _Prior v6, `OperationKey` was named `ExecutionKey`_.
 ### cacheKeyStrategy (optional)
 
 `Func<Context, string> cacheKeyStrategy`: allows the specification of a custom strategy for using a more specific cache key in the execution.  For instance, to cache items obtained through the execution by some guid:
+     
+```csharp
+// configuration
+CachePolicy cache = Policy.CacheAsync(cacheProvider, TimeSpan.FromMinutes(5), context => context.OperationKey + context["guid"]);
 
-     // configuration
-     CachePolicy cache = Policy.CacheAsync(cacheProvider, TimeSpan.FromMinutes(5), context => context.OperationKey + context["guid"]);
-
-     // usage, elsewhere
-     Guid guid = ... // from somewhere
-     Context policyExecutionContext = new Context("GetResource-");
-     policyExecutionContext["guid"] = guid.ToString();
-     TResult result = await cache.ExecuteAsync(async context => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
+// usage, elsewhere
+Guid guid = ... // from somewhere
+Context policyExecutionContext = new Context("GetResource-");
+policyExecutionContext["guid"] = guid.ToString();
+TResult result = await cache.ExecuteAsync(async context => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
+```    
 
 `ICacheKeyStrategy cacheKeyStrategy`: is available as a parameter in some overloads, for more complex funcs.
 
@@ -236,19 +240,21 @@ There can be occasions where you want to cache only certain responses of the exe
 
 This can be achieved by using a [`ResultTtl`](Cache#resultttl) strategy which returns a `Ttl` representing `TimeSpan.Zero` as the ttl for results you do not wish to cache:
 
+```csharp
+Func<Context, HttpResponseMessage, Ttl> cacheOnly200OKfilter =
+    (context, result) => new Ttl(
+        timeSpan: result.StatusCode == HttpStatusCode.OK ? TimeSpan.FromMinutes(5) : TimeSpan.Zero, 
+        slidingExpiration: true
+    );
 
-    Func<Context, HttpResponseMessage, Ttl> cacheOnly200OKfilter =
-        (context, result) => new Ttl(
-            timeSpan: result.StatusCode == HttpStatusCode.OK ? TimeSpan.FromMinutes(5) : TimeSpan.Zero, 
-            slidingExpiration: true
-        );
-
-    IAsyncPolicy<HttpResponseMessage> cacheOnly200OKpolicy = 
-        Policy.CacheAsync<HttpResponseMessage>(
-            cacheProvider: /* the cache provider you are using */,
-            ttlStrategy: new ResultTtl(cacheOnly200OKfilter),
-            onCacheError: /* whatever cache error logging */
-        ); // (or other richer CacheAsync overload taking an ITtlStrategy ttlStrategy)
+IAsyncPolicy<HttpResponseMessage> cacheOnly200OKpolicy = 
+    Policy.CacheAsync<HttpResponseMessage>(
+        cacheProvider: /* the cache provider you are using */,
+        ttlStrategy: new ResultTtl(cacheOnly200OKfilter),
+        onCacheError: /* whatever cache error logging */
+    ); // (or other richer CacheAsync overload taking an ITtlStrategy ttlStrategy)
+```
+    
 
 When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that item to the cache.
 
