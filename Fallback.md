@@ -56,7 +56,7 @@ _Syntax examples above are sync; comparable async overloads exist for asynchrono
 
 An optional `onFallback` / `onFallbackAsync` delegate allows specific code to be executed (for example for logging) before the fallback `Func`/`Action` is invoked. 
  
-```
+```csharp
 // Specify a substitute value or func, calling an action (eg for logging) if the fallback is invoked.
 Policy<UserAvatar>
    .Handle<Whatever>()
