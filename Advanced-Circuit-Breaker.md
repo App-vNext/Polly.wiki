@@ -14,7 +14,7 @@ The `AdvancedCircuitBreaker` offers a circuit-breaker which:
 
 ## Syntax
 
-```
+```csharp
 Policy
    .Handle<Whatever>(...)
    .AdvancedCircuitBreaker(
