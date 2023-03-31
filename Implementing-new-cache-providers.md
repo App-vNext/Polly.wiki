@@ -7,32 +7,35 @@ Both interfaces are simple to fulfil, to implement a new cache provider.
 ## ISyncCacheProvider
 
 To Polly v6:
+```csharp
+public interface ISyncCacheProvider
+{
+    object Get(String key);
+    void Put(string key, object value, Ttl ttl);
+}
 
-    public interface ISyncCacheProvider
-    {
-        object Get(String key);
-        void Put(string key, object value, Ttl ttl);
-    }
-
-    public interface ISyncCacheProvider<TResult>
-    {
-        TResult Get(String key);
-        void Put(string key, TResult value, Ttl ttl);
-    }
+public interface ISyncCacheProvider<TResult>
+{
+    TResult Get(String key);
+    void Put(string key, TResult value, Ttl ttl);
+}
+```
 
 From Polly v7:
 
-    public interface ISyncCacheProvider
-    {
-        (bool, object) TryGet(String key);
-        void Put(string key, object value, Ttl ttl);
-    }
+```csharp
+public interface ISyncCacheProvider
+{
+    (bool, object) TryGet(String key);
+    void Put(string key, object value, Ttl ttl);
+}
 
-    public interface ISyncCacheProvider<TResult>
-    {
-        (bool, TResult) TryGet(String key);
-        void Put(string key, TResult value, Ttl ttl);
-    }
+public interface ISyncCacheProvider<TResult>
+{
+    (bool, TResult) TryGet(String key);
+    void Put(string key, TResult value, Ttl ttl);
+}
+```    
 
 If the cache provider can only cache objects of a particular type (for example, some cache providers typically cache all items as strings), implement just the generic interface `ISyncCacheProvider<string>`.  
 
@@ -46,32 +49,35 @@ If the cache provider can cache objects of any type, implement the non-generic `
 
 To Polly v6:
 
-    public interface IAsyncCacheProvider
-    {
-        Task<object> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
+```csharp
+public interface IAsyncCacheProvider
+{
+    Task<object> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+}
 
-    public interface IAsyncCacheProvider<TResult>
-    {
-        Task<TResult> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
+public interface IAsyncCacheProvider<TResult>
+{
+    Task<TResult> GetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+}
+```    
 
 From Polly v7:
 
+```csharp
+public interface IAsyncCacheProvider
+{
+    Task<(bool, object)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+}
 
-    public interface IAsyncCacheProvider
-    {
-        Task<(bool, object)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, object value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
-
-    public interface IAsyncCacheProvider<TResult>
-    {
-        Task<(bool, TResult)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
-        Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
-    }
+public interface IAsyncCacheProvider<TResult>
+{
+    Task<(bool, TResult)> TryGetAsync(String key, CancellationToken cancellationToken, bool continueOnCapturedContext);
+    Task PutAsync(string key, TResult value, Ttl ttl, CancellationToken cancellationToken, bool continueOnCapturedContext);
+}
+```   
 
 
 Any `await` calls in the implementation should be decorated `.ConfigureAwait(continueOnCapturedContext)`.
