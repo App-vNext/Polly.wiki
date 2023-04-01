@@ -24,17 +24,19 @@ The [Microsoft early announcement](https://blogs.msdn.microsoft.com/webdev/2018/
 
 Have your project grab the ASPNET Core 2.1 packages from nuget.  You'll typically need the AspNetCore metapackage, and the extension package `Microsoft.Extensions.Http.Polly`.
 
-    <Project Sdk="Microsoft.NET.Sdk.Web">
-      <PropertyGroup>
-        <TargetFramework>netcoreapp2.1</TargetFramework>
-      </PropertyGroup>
+```xml
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>netcoreapp2.1</TargetFramework>
+  </PropertyGroup>
 
-      <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.App" Version="2.1.0" />
-        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="2.1.0" />
-      </ItemGroup>
-  
-    </Project>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.App" Version="2.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="2.1.0" />
+  </ItemGroup>
+
+</Project>
+```
 
 _Note_: later versions of these packages may be available when you read this.
 
@@ -44,17 +46,19 @@ _Note_: later versions of these packages may be available when you read this.
 
 In your standard `Startup.ConfigureServices(...)` method, start by configuring a named client as below: 
 
-    public void ConfigureServices(IServiceCollection services)
+```csharp
+public void ConfigureServices(IServiceCollection services)
+{
+    // Configure a client named as "GitHub", with various default properties.
+    services.AddHttpClient("GitHub", client =>
     {
-        // Configure a client named as "GitHub", with various default properties.
-        services.AddHttpClient("GitHub", client =>
-        {
-            client.BaseAddress = new Uri("https://api.github.com/");
-            client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
-        });
+        client.BaseAddress = new Uri("https://api.github.com/");
+        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+    });
 
-        // ...
-    }
+    // ...
+}
+```
 
 (We've used magic strings for clarity, but of course you can obtain those from config or declare them once as consts.)
 
@@ -64,17 +68,19 @@ We'll focus on configuring this with Polly policies, but there are many more opt
 
 To apply Polly policies, you simply extend the above example with some fluent configuration:
 
-    services.AddHttpClient("GitHub", client =>
-    {
-        client.BaseAddress = new Uri("https://api.github.com/");
-        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
-    })
-    .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
-    {
-        TimeSpan.FromSeconds(1),
-        TimeSpan.FromSeconds(5),
-        TimeSpan.FromSeconds(10)
-    }));
+```csharp
+services.AddHttpClient("GitHub", client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com/");
+    client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+})
+.AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+{
+    TimeSpan.FromSeconds(1),
+    TimeSpan.FromSeconds(5),
+    TimeSpan.FromSeconds(10)
+}));
+```    
 
 This example creates a policy which will handle typical transient faults, retrying the underlying http request up to 3 times if necessary. The policy will apply a delay of 1 second before the first retry; 5 seconds before a second retry; and 10 seconds before the third.
 
@@ -84,23 +90,25 @@ The overload `.AddTransientHttpErrorPolicy(...)` is one of a number of options, 
 
 For completeness, here's an example of consuming the configured `HttpClient`.  For a named client (as the above example), take an `IHttpClientFactory` by dependency injection at the usage site. Then use that factory to obtain an `HttpClient` configured to the specification you defined in `Startup`:
 
-    public class MyController : Controller
-    {
-        private readonly IHttpClientFactory _httpClientFactory;
- 
-        public MyController(IHttpClientFactory httpClientFactory)
-        {
-            _httpClientFactory = httpClientFactory;
-        }
- 
-        public Task<IActionResult> SomeAction()
-        {
-            // Get an HttpClient configured to the specification you defined in StartUp.
-            var client = _httpClientFactory.CreateClient("GitHub"); 
+```csharp
+public class MyController : Controller
+{
+    private readonly IHttpClientFactory _httpClientFactory;
 
-            return Ok(await client.GetStringAsync("/someapi"));
-        }
+    public MyController(IHttpClientFactory httpClientFactory)
+    {
+        _httpClientFactory = httpClientFactory;
     }
+
+    public Task<IActionResult> SomeAction()
+    {
+        // Get an HttpClient configured to the specification you defined in StartUp.
+        var client = _httpClientFactory.CreateClient("GitHub"); 
+
+        return Ok(await client.GetStringAsync("/someapi"));
+    }
+}
+```    
 
 The call `await client.GetStringAsync("/someapi")` applies the configured policies _within the call_, as described in the next section.
 
@@ -122,17 +130,19 @@ A `DelegatingHandler` is simply middleware for an outbound http call: see [Steve
 
 Let's look at the example from Step 2 above again:
 
-    services.AddHttpClient("GitHub", client =>
-    {
-        client.BaseAddress = new Uri("https://api.github.com/");
-        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
-    })
-    .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
-    {
-        TimeSpan.FromSeconds(1),
-        TimeSpan.FromSeconds(5),
-        TimeSpan.FromSeconds(10)
-    }));
+```csharp
+services.AddHttpClient("GitHub", client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com/");
+    client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+})
+.AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+{
+    TimeSpan.FromSeconds(1),
+    TimeSpan.FromSeconds(5),
+    TimeSpan.FromSeconds(10)
+}));
+```    
 
 This uses a new convenience method, `.AddTransientHttpErrorPolicy(...)`.  This configures a policy to handle errors typical of Http calls:
 
@@ -152,31 +162,38 @@ Overloads are also available taking any `IAsyncPolicy<HttpResponseMessage>`, so 
 
 This example demonstrates `.AddPolicyHandler(...)` to add a policy where we coded our own specification of faults to handle:
 
-    var retryPolicy = Policy.Handle<HttpRequestException>()
-        .OrResult<HttpResponseMessage>(response => MyCustomResponsePredicate(response))
-        .WaitAndRetryAsync(new[]
-        {
-            TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10)
-        }));
+```csharp
+var retryPolicy = Policy.Handle<HttpRequestException>()
+    .OrResult<HttpResponseMessage>(response => MyCustomResponsePredicate(response))
+    .WaitAndRetryAsync(new[]
+    {
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(10)
+    }));
 
-    services.AddHttpClient(/* etc */)
-        .AddPolicyHandler(retryPolicy);
+services.AddHttpClient(/* etc */)
+    .AddPolicyHandler(retryPolicy);
+```    
 
 As well as Polly's [**reactive** policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#handling-transient-faults-with-retry-and-circuit-breaker) (such as retry and circuit-breaker), these overloads mean you can also use [**proactive** policies](https://github.com/App-vNext/Polly/wiki/Transient-fault-handling-and-proactive-resilience-engineering#promoting-resilience-through-a-proactive-stability-oriented-approach) such as timeout:
 
-    var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);
+```csharp
+var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10);
 
-    services.AddHttpClient(/* etc */)
-        .AddPolicyHandler(timeoutPolicy);
+services.AddHttpClient(/* etc */)
+    .AddPolicyHandler(timeoutPolicy);
+```
+   
 
 All calls through `HttpClient` return an `HttpResponseMessage`, so the policies configured must be of type `IAsyncPolicy<HttpResponseMessage>`.  Non-generic policies `IAsyncPolicy` can also be converted to `IAsyncPolicy<HttpResponseMessage>` with a simple convenience method:
 
-    var timeoutPolicy = Policy.TimeoutAsync(10);
+```csharp
+var timeoutPolicy = Policy.TimeoutAsync(10);
 
-    services.AddHttpClient(/* etc */)
-        .AddPolicyHandler(timeoutPolicy.AsAsyncPolicy<HttpResponseMessage>());
+services.AddHttpClient(/* etc */)
+    .AddPolicyHandler(timeoutPolicy.AsAsyncPolicy<HttpResponseMessage>());
+```
 
 ### Extending the convenience `.AddTransientHttpErrorPolicy(...)` definition
 
@@ -184,30 +201,34 @@ The definition of errors handled by `.AddTransientHttpErrorPolicy(...)` is also 
 
 Using this allows you to take the base specification of errors to handle (`HttpRequestException`, HTTP 5xx, HTTP 408) and extend it.  For example, the policy configured below would handle status code 429 additionally:
 
-    using Polly.Extensions.Http; // After installing the nuget package: Polly.Extensions.Http
+```csharp
+using Polly.Extensions.Http; // After installing the nuget package: Polly.Extensions.Http
 
-    // ..
+// ..
 
-    var policy = HttpPolicyExtensions
-      .HandleTransientHttpError() // HttpRequestException, 5XX and 408
-      .OrResult(response => (int)response.StatusCode == 429) // RetryAfter
-      .WaitAndRetryAsync(/* etc */);
+var policy = HttpPolicyExtensions
+  .HandleTransientHttpError() // HttpRequestException, 5XX and 408
+  .OrResult(response => (int)response.StatusCode == 429) // RetryAfter
+  .WaitAndRetryAsync(/* etc */);
+```
 
 ### Applying multiple policies
 
 All overloads for configuring policies can also be chained to apply multiple policies:
 
-    services.AddHttpClient(/* etc */)
-        .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
-        {
-            TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10)
-        }))
-        .AddTransientHttpErrorPolicy(builder => builder.CircuitBreakerAsync(
-            handledEventsAllowedBeforeBreaking: 3,
-            durationOfBreak: TimeSpan.FromSeconds(30)
-        ));
+```csharp
+services.AddHttpClient(/* etc */)
+    .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+    {
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(10)
+    }))
+    .AddTransientHttpErrorPolicy(builder => builder.CircuitBreakerAsync(
+        handledEventsAllowedBeforeBreaking: 3,
+        durationOfBreak: TimeSpan.FromSeconds(30)
+    ));
+```    
 
 #### What order are multiple policies applied in?
 
@@ -239,19 +260,21 @@ Overloads of `.AddPolicyHandler(...)` exist allowing you to select policies dyna
 
 One use case for this is to apply different policy behavior for endpoints which are not [**idempotent**](https://en.wikipedia.org/wiki/Idempotence#Computer_science_meaning).  POST operations typically are not idempotent.  PUT operations should be idempotent, but may not be for a given API (there is no substitute for knowing the behavior of the API you are calling).  So, you might want to define a strategy which retries for GET requests but not for other http verbs:
 
-    var retryPolicy = HttpPolicyExtensions
-        .HandleTransientHttpError()
-        .WaitAndRetryAsync(new[]
-        {
-            TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10)
-        });
-    var noOpPolicy = Policy.NoOpAsync().AsAsyncPolicy<HttpResponseMessage>();
+```csharp
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(new[]
+    {
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(10)
+    });
+var noOpPolicy = Policy.NoOpAsync().AsAsyncPolicy<HttpResponseMessage>();
 
-    services.AddHttpClient(/* etc */)
-        // Select a policy based on the request: retry for Get requests, noOp for other http verbs.
-        .AddPolicyHandler(request => request.Method == HttpMethod.Get ? retryPolicy : noOpPolicy);
+services.AddHttpClient(/* etc */)
+    // Select a policy based on the request: retry for Get requests, noOp for other http verbs.
+    .AddPolicyHandler(request => request.Method == HttpMethod.Get ? retryPolicy : noOpPolicy);
+```    
 
 The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoOp) for http verbs other than GET. NoOp policy simply executes the underlying call 'as is', without any additional policy behavior.
 
@@ -259,16 +282,20 @@ The above example uses [NoOp policy](https://github.com/App-vNext/Polly/wiki/NoO
 
 When using the `.AddPolicyHandler(policySelector: request => ...)` (and similar) overloads on HttpClientClientFactory with [stateful policies such as circuit-breaker and bulkhead](https://github.com/App-vNext/Polly/wiki/Statefulness-of-policies), you must make sure that the `policySelector` does not manufacture a new instance per request, but instead _selects_ a single instance of the circuit-breaker or bulkhead. This is so that the single instance can be statefully reused across requests.  Do not code:
 
-     // BAD CODE (do not use)
-     services.AddHttpClient(/* etc */)
-        .AddPolicyHandler(request => /* some func sometimes returning */ 
-            HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...)) // This will manufacture a new circuit-breaker per request.
+```csharp
+// BAD CODE (do not use)
+services.AddHttpClient(/* etc */)
+   .AddPolicyHandler(request => /* some func sometimes returning */ 
+       HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...)) // This will manufacture a new circuit-breaker per request.
+```     
 
 Instead:
 
-     var circuitBreaker = HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...);
-     services.AddHttpClient(/* etc */)
-        .AddPolicyHandler(request => /* some func sometimes returning */ circuitBreaker )
+```csharp
+var circuitBreaker = HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(...);
+services.AddHttpClient(/* etc */)
+    .AddPolicyHandler(request => /* some func sometimes returning */ circuitBreaker )
+```
 
 _Note_ that there is one more advanced case.  If you are calling a dynamic set of downstream nodes guarded by circuit-breakers, you cannot pre-define (at DI configuration time) a circuit-breaker per downstream node; instead, you need to create a new circuit-breaker the first time a new node is used (policy factory approach), but then each subsequent time that node is used, select the same previously-generated circuit-breaker (policy selector approach).  For discussion of this case see the heading **Using a `GetOrAdd(...)`-style approach on PolicyRegistry** below.
 
@@ -284,17 +311,19 @@ The following example:
 
 Code:
 
-    var registry = new PolicyRegistry()
-    {
-        { "defaultretrystrategy", HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */) },
-        { "defaultcircuitbreaker", HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */) },
-    };
+```csharp
+var registry = new PolicyRegistry()
+{
+    { "defaultretrystrategy", HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(/* etc */) },
+    { "defaultcircuitbreaker", HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(/* etc */) },
+};
 
-    services.AddPolicyRegistry(registry);
+services.AddPolicyRegistry(registry);
 
-    services.AddHttpClient(/* etc */)
-        .AddPolicyHandlerFromRegistry("defaultretrystrategy")
-        .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
+services.AddHttpClient(/* etc */)
+    .AddPolicyHandlerFromRegistry("defaultretrystrategy")
+    .AddPolicyHandlerFromRegistry("defaultcircuitbreaker");
+```
 
 More complex use cases for `PolicyRegistry` include dynamically updating the policies in your registry from an external source, to facilitate [dynamic reconfiguration of policies during running](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running).
 
@@ -316,28 +345,30 @@ In this case, you may want the retry policy to retry if any individual try timed
 
 This example uses the Polly.Extensions.Http package described earlier, to extend the convenience error set (`HttpRequestException`, HTTP 5XX, and HTTP 408) with extra handling:
 
-    using Polly.Extensions.Http;
+```csharp
+using Polly.Extensions.Http;
 
-    var retryPolicy = HttpPolicyExtensions
-        .HandleTransientHttpError()
-        .Or<TimeoutRejectedException>() // thrown by Polly's TimeoutPolicy if the inner call times out
-        .WaitAndRetryAsync(new[]
-            {
-                TimeSpan.FromSeconds(1),
-                TimeSpan.FromSeconds(5),
-                TimeSpan.FromSeconds(10)
-            });
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .Or<TimeoutRejectedException>() // thrown by Polly's TimeoutPolicy if the inner call times out
+    .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        });
 
-    var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10); // Timeout for an individual try
+var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(10); // Timeout for an individual try
 
-    serviceCollection.AddHttpClient("GitHub", client =>
-    {
-        client.BaseAddress = new Uri("https://api.github.com/");
-        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
-        client.Timeout = TimeSpan.FromSeconds(60); // Overall timeout across all tries
-    })
-    .AddPolicyHandler(retryPolicy)
-    .AddPolicyHandler(timeoutPolicy); // We place the timeoutPolicy inside the retryPolicy, to make it time out each try.
+serviceCollection.AddHttpClient("GitHub", client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com/");
+    client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+    client.Timeout = TimeSpan.FromSeconds(60); // Overall timeout across all tries
+})
+.AddPolicyHandler(retryPolicy)
+.AddPolicyHandler(timeoutPolicy); // We place the timeoutPolicy inside the retryPolicy, to make it time out each try.
+```    
 
 Always use TimeoutPolicy's optimistic timeout with HttpClient ([more info](Timeout#Use-optimistic-timeout-with-HttpClient-calls)). (This is the default, so does not need to be explicitly stated - per the code sample above.)
 
@@ -361,7 +392,9 @@ The same consideration applies if you use Polly's other stateful policy, [`Bulkh
 
 Polly [`CachePolicy`](https://github.com/App-vNext/Polly/wiki/Cache) can be used in a DelegatingHandler configured via IHttpClientFactory.  Polly is generic (not tied to Http requests), so at time of writing, the Polly CachePolicy determines the cache key to use from the `Polly.Context`. This can be set on an `HttpRequestMessage request` immediately prior to placing the call through `HttpClient`, by using an extension method:  (add `using Polly;` to access the extension method)  
 
-    request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
+```csharp
+request.SetPolicyExecutionContext(new Polly.Context("CacheKeyToUseWithThisRequest")); 
+```
 
 Using CachePolicy with HttpClientFactory thus also requires that you use overloads on `HttpClient` which take an `HttpRequestMessage` as an input parameter.
 
@@ -391,57 +424,65 @@ An execution-scoped instance of the class `Polly.Context` travels with every exe
 
 For executions through `HttpClient`s configured with Polly via HttpClientFactory, you can use the extension method [`HttpRequestMessage.SetPolicyExecutionContext(context)`](https://github.com/aspnet/HttpClientFactory/blob/release/2.2/src/Microsoft.Extensions.Http.Polly/HttpRequestMessageExtensions.cs#L48), prior to execution, to set the `Polly.Context` that will be used with the Http call.  [`Context` has dictionary-semantics](https://github.com/App-vNext/Polly/blob/837c5e9c6738b4c4a6241917c385e47d0972b950/src/Polly.Shared/Context.Dictionary.cs), allowing you to pass any arbitrary data.
 
-    var context = new Polly.Context();
-    context["MyCustomData"] = foo;
+```csharp
+var context = new Polly.Context();
+context["MyCustomData"] = foo;
 
-    HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, requestUri);
-    request.SetPolicyExecutionContext(context); 
+HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+request.SetPolicyExecutionContext(context); 
 
-    var response = await client.SendAsync(request, cancellationToken);
-    // (where client is an HttpClient instance obtained from HttpClientFactory)
+var response = await client.SendAsync(request, cancellationToken);
+// (where client is an HttpClient instance obtained from HttpClientFactory)
+```
 
 Polly passes that `Context` instance as an input parameter to any delegate hooks such as `onRetry` configured on the policy. For example, the `HttpClient` may have been pre-configured with a policy:
 
-    var retryPolicy = HttpPolicyExtensions
-        .HandleTransientHttpError()
-        .WaitAndRetryAsync(new[]
-        {
-            TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10)
-        },
-        onRetryAsync: async (outcome, timespan, retryCount, context) => {
-            /* Do something with context["MyCustomData"] */
-            // ...
-        });
+```csharp
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(new[]
+    {
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(10)
+    },
+    onRetryAsync: async (outcome, timespan, retryCount, context) => {
+        /* Do something with context["MyCustomData"] */
+        // ...
+    });
+```    
 
 Delegate hooks may also set information on Context:
 
-    var retryPolicy = HttpPolicyExtensions
-        .HandleTransientHttpError()
-        .WaitAndRetryAsync(new[]
-        {
-            TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10)
-        },
-        onRetryAsync: async (outcome, timespan, retryCount, context) => {
-            context["RetriesInvoked"] = retryCount;
-            // ...
-        });
+```csharp
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(new[]
+    {
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(10)
+    },
+    onRetryAsync: async (outcome, timespan, retryCount, context) => {
+        context["RetriesInvoked"] = retryCount;
+        // ...
+    });
 
-    services.AddHttpClient("MyResiliencePolicy", /* etc */)
-        .AddPolicyHandler(retryPolicy);
+services.AddHttpClient("MyResiliencePolicy", /* etc */)
+    .AddPolicyHandler(retryPolicy);
+```    
 
 And this information can be read from the context after execution:
 
-    var response = await client.SendAsync(request, cancellationToken);
-    
-    var context = response.RequestMessage?.GetPolicyExecutionContext(); // (if not already held in a local variable)
-    if (context?.TryGetValue("RetriesInvoked", out int? retriesNeeded) ?? false)
-    {
-        // Do something with int? retriesNeeded
-    }
+```csharp
+var response = await client.SendAsync(request, cancellationToken);
+
+var context = response.RequestMessage?.GetPolicyExecutionContext(); // (if not already held in a local variable)
+if (context?.TryGetValue("RetriesInvoked", out int? retriesNeeded) ?? false)
+{
+    // Do something with int? retriesNeeded
+}
+```    
 
 Note that the context from `HttpRequestMessage.GetPolicyExecutionContext()` is only available post-execution if you used `HttpRequestMessage.SetPolicyExecutionContext(Context)` to set a context prior to execution.
 
@@ -453,24 +494,28 @@ An `.AddPolicyHandler(...)` overload exists allowing you to configure a policy w
 
 Because the typical .NET Core logging pattern prefers generic `ILogger<T>`, this approach plays well with [typed clients](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#typed-clients).
 
-    services.AddHttpClient<MyServiceHttpClient>(/* etc */)
-        .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
-            .WaitAndRetryAsync(new[]
-            {
-                TimeSpan.FromSeconds(1),
-                TimeSpan.FromSeconds(5),
-                TimeSpan.FromSeconds(10)
-            },             
-            onRetry: (outcome, timespan, retryAttempt, context) =>
-            {
-                services.GetService<ILogger<MyServiceHttpClient>>()?
-                    .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
-            }
-            ));
+```csharp
+services.AddHttpClient<MyServiceHttpClient>(/* etc */)
+    .AddPolicyHandler((services, request) => HttpPolicyExtensions.HandleTransientHttpError()
+        .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        },             
+        onRetry: (outcome, timespan, retryAttempt, context) =>
+        {
+            services.GetService<ILogger<MyServiceHttpClient>>()?
+                .LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
+        }
+        ));
+```    
 
 Note that the policy here obtains `ILogger<MyServiceHttpClient>`:
 
-    services.GetService<ILogger<MyServiceHttpClient>>() /* etc */
+```csharp
+services.GetService<ILogger<MyServiceHttpClient>>() /* etc */
+```
 
 which means the logging will be [categorized with](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?view=aspnetcore-3.0#log-category) `MyServiceHttpClient`.  If you want the logging to be categorized with the class _consuming_ the policy, and if _multiple_ classes might consume the policy (meaning you do not know `T` for `ILogger<T>` at configuration time), then you can instead use the approach in the section below: pass an `ILogger<T>` to the policy at runtime using `Polly.Context`.
 
@@ -491,90 +536,97 @@ Both cases can be solved by passing the `ILogger<T>` to the policy at the point 
 
 To pass an `ILogger<T>` to a Polly policy via `Polly.Context`, we will first define some helper methods on `Polly.Context`:
 
-    public static class PollyContextExtensions
+```csharp
+public static class PollyContextExtensions
+{
+    private static readonly string LoggerKey = "ILogger";
+
+    public static Context WithLogger<T>(this Context context, ILogger logger)
     {
-        private static readonly string LoggerKey = "ILogger";
+        context[LoggerKey] = logger;
+        return context;
+    }
 
-        public static Context WithLogger<T>(this Context context, ILogger logger)
+    public static ILogger GetLogger(this Context context)
+    {
+        if (context.TryGetValue(LoggerKey, out object logger))
         {
-            context[LoggerKey] = logger;
-            return context;
+            return logger as ILogger;
         }
 
-        public static ILogger GetLogger(this Context context)
-        {
-            if (context.TryGetValue(LoggerKey, out object logger))
-            {
-                return logger as ILogger;
-            }
+        return null;
+    }
 
-            return null;
-        }
-
+```
+    
 Note that these methods use the base interface `Microsoft.Extensions.Logging.Logger` because the policy's `onRetry` or `onRetryAsync` delegate is not generic and will not know the generic type `T`.  But the actual instance passed at runtime will still be an `ILogger<T>`.
 
 Configuring the policy in your `StartUp` class might then look something like this:
 
-    var registry = new PolicyRegistry()
-    {
-        { 
-            "MyRetryPolicyResolvingILoggerAtRuntime", 
-            HttpPolicyExtensions
-                .HandleTransientHttpError()
-                .WaitAndRetryAsync(new[]
-            {
-                TimeSpan.FromSeconds(1),
-                TimeSpan.FromSeconds(5),
-                TimeSpan.FromSeconds(10)
-            },             
-            onRetry: (outcome, timespan, retryAttempt, context) =>
-            {
-                context.GetLogger()?.LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
-            })
-        },
-    };
+```csharp
+var registry = new PolicyRegistry()
+{
+    { 
+        "MyRetryPolicyResolvingILoggerAtRuntime", 
+        HttpPolicyExtensions
+            .HandleTransientHttpError()
+            .WaitAndRetryAsync(new[]
+        {
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromSeconds(10)
+        },             
+        onRetry: (outcome, timespan, retryAttempt, context) =>
+        {
+            context.GetLogger()?.LogWarning("Delaying for {delay}ms, then making retry {retry}.", timespan.TotalMilliseconds, retryAttempt);
+        })
+    },
+};
 
-    services.AddPolicyRegistry(registry);
+services.AddPolicyRegistry(registry);
 
-    services.AddHttpClient("MyFooApiClient", /* etc */)
-        .AddPolicyHandlerFromRegistry("MyRetryPolicyResolvingILoggerAtRuntime");
+services.AddHttpClient("MyFooApiClient", /* etc */)
+    .AddPolicyHandlerFromRegistry("MyRetryPolicyResolvingILoggerAtRuntime");
+```    
 
 The example above has stored the policies in a `PolicyRegistry` and asked `HttpClientFactory` to retrieve them from the policy registry, but you can also use this technique with the `HttpClientFactory` overloads which do not involve a policy registry.
 
 Finally, at the call site, where you execute through the `HttpClient`, you set the `ILogger<T>` on the `Polly.Context` before executing. An example class consuming the above policy might look something like this:
 
-    public class MyFooApi 
+```csharp
+public class MyFooApi 
+{
+    private readonly IHttpClientFactory httpClientFactory;
+    private readonly ILogger<MyFooApi> logger;
+
+    public MyFooApi(IHttpClientFactory httpClientFactory, ILogger<MyFooApi> logger)
     {
-        private readonly IHttpClientFactory httpClientFactory;
-        private readonly ILogger<MyFooApi> logger;
+        this.logger = logger;
+        this.httpClientFactory = httpClientFactory;
 
-        public MyFooApi(IHttpClientFactory httpClientFactory, ILogger<MyFooApi> logger)
-        {
-            this.logger = logger;
-            this.httpClientFactory = httpClientFactory;
-
-            // If MyFooApi is configured with Transient or Scoped lifetime, 
-            // you could alternatively call
-            //     client = _httpClientFactory.CreateClient("MyFooApiClient") 
-            // here, and store private readonly HttpClient client, rather than IHttpClientFactory
-        }
-
-        public Task<SomeReturnType> SomeAction(...)
-        {
-            // (definition of SomeRequestUri and SomeCancellationToken omitted for brevity)
-
-            HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, SomeRequestUri);
-
-            var context = new Polly.Context().WithLogger(logger);
-            request.SetPolicyExecutionContext(context); 
-
-            var client = httpClientFactory.CreateClient("MyFooApiClient"); 
-
-            var response = await client.SendAsync(request, SomeCancellationToken);
-
-            // check for success, process the response and return it as SomeReturnType
-        }
+        // If MyFooApi is configured with Transient or Scoped lifetime, 
+        // you could alternatively call
+        //     client = _httpClientFactory.CreateClient("MyFooApiClient") 
+        // here, and store private readonly HttpClient client, rather than IHttpClientFactory
     }
+
+    public Task<SomeReturnType> SomeAction(...)
+    {
+        // (definition of SomeRequestUri and SomeCancellationToken omitted for brevity)
+
+        HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, SomeRequestUri);
+
+        var context = new Polly.Context().WithLogger(logger);
+        request.SetPolicyExecutionContext(context); 
+
+        var client = httpClientFactory.CreateClient("MyFooApiClient"); 
+
+        var response = await client.SendAsync(request, SomeCancellationToken);
+
+        // check for success, process the response and return it as SomeReturnType
+    }
+}
+```    
 
 With this technique, you have to use one of the `HttpClient.SendAsync(...)` overloads taking an `HttpRequestMessage` parameter, as shown above. 
 
