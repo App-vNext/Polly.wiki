@@ -4,10 +4,12 @@ Polly v5.6.0 adds new syntax to natively handle `InnerException`s, both of ordin
 
 ## Syntax
 
-    .HandleInner<TException>()                       // matches any inner exception of type TException
-    .HandleInner<TException>(Func<TException, bool>) // matches an inner TException matching the Func
-    .OrInner<TException>()                           // as above, 'Or' syntax
-    .OrInner<TException>(Func<TException, bool>)     // as above, 'Or' syntax
+```csharp
+.HandleInner<TException>()                       // matches any inner exception of type TException
+.HandleInner<TException>(Func<TException, bool>) // matches an inner TException matching the Func
+.OrInner<TException>()                           // as above, 'Or' syntax
+.OrInner<TException>(Func<TException, bool>)     // as above, 'Or' syntax
+```
 
 Handling inner exceptions can be freely combined with handling non-inner exceptions and with handling returned result values.
 
@@ -38,5 +40,6 @@ This prevents user code having to duplicate the logic to extract the inner excep
 
 If it is desired to retain the original `AggregateException` information (rather than substitute the matched inner exception) this can still be achieved, by handling the `AggregateException` directly: 
 
-    .Handle<AggregateException>(ae => /* etc */)  
-
+```csharp
+.Handle<AggregateException>(ae => /* etc */)  
+```
