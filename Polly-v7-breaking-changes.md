@@ -15,8 +15,9 @@ To Polly v6, it was possibly to call a synchronous `.Execute()` method on a conc
 
 Polly v6 had already reduced the impact of this legacy behaviour by introducing [execution interfaces](https://github.com/App-vNext/Polly/wiki/Polly-and-interfaces#the-execution-interfaces) limiting the execution overloads to those appropriate for the policy type (sync for sync policies; async for async policies).  _You will see no change in behaviour if you have already been referencing policies via the policy execution interfaces_:
 
-    IAsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
-
+```csharp
+IAsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```
 Polly v7 gives async policies their own concrete base classes. These entirely eliminate the possibility of calling async execute overloads on sync policies (and vice versa).  There are no changes for policies for synchronous executions.
 
 | Configuration overload | Created, Polly to v6 | Creates, from Polly v7 | 
@@ -43,38 +44,48 @@ _There are no changes for synchronous policies._
 
 Code referencing a configured async policy via the v6 concrete base type will cause a compilation error in v7:
 
-    Policy retryPolicy = Policy.Handle<Exception>().RetryAsync(); // intentional compile-time error from v7
+```csharp
+Policy retryPolicy = Policy.Handle<Exception>().RetryAsync(); // intentional compile-time error from v7
+```
 
 Replace the policy type either with the new, concrete async base type:
 
-    AsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```csharp
+AsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```
 
 or the relevant execution interface:
 
-    IAsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```csharp
+IAsyncPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```
 
 or `var`:
 
-    var retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```csharp
+var retryPolicy = Policy.Handle<Exception>().RetryAsync();
+```
 
 ##### If referencing async, generic policies via concrete base types
 
 Similarly for generic policies, replace:
 
-    Policy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* some predicate on HttpResponseMessage */).RetryAsync(); // intentional compile-time error from v7
+```csharp
+Policy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* some predicate on HttpResponseMessage */).RetryAsync(); // intentional compile-time error from v7
+```
 
 with:
-
-    AsyncPolicy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
-
+```csharp
+AsyncPolicy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
+```
 or:
-
-    IAsyncPolicy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
-
+```csharp
+IAsyncPolicy<HttpResponseMessage> retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
+```
 or:
-
-    var retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
-
+```csharp
+var retryPolicy = Policy.HandleResult<HttpResponseMessage>(r => /* etc */).RetryAsync();
+```
 ## Allow cache policies to cache values of type TResult
 
 #### What changed?
