@@ -23,22 +23,24 @@ As well as taking the delegate to execute, Polly `Execute()`/ `ExecuteAsync()` o
 
 
 In Polly v5,  [some overloads existed](https://github.com/App-vNext/Polly/blob/72f59a19d8b8302d58688a9905957f09ef7f125b/src/Polly.Shared/Policy.Async.ExecuteOverloads.cs#L43) where the `Context context` or `CancellationToken` parameters were passed but not used as input parameters to the delegate executed:
-
-    Task ExecuteAsync(Func<Task> action, Context context)
-
+```csharp
+Task ExecuteAsync(Func<Task> action, Context context)
+```
 With such overloads, the passed `Context` or `CancellationToken` parameters influenced _policy_ behaviour, but not _executed delegate_ behaviour.
 
 In v6 all such overloads were deprecated in favour of overloads where the `action` delegate executed takes all passed parameters.  For example, the overload quoted above would be deprecated in favour of: 
-
-    Task ExecuteAsync(Func<Context, Task> action, Context context)
-
+```csharp
+Task ExecuteAsync(Func<Context, Task> action, Context context)
+```
 #### Why?
 
 By aligning the parameters passed to the executed delegate with the input parameters to the executed delegate, we open up the possibility for adding future generic overloads allowing user-defined input parameters to be passed into the executed delegate without the use of closures:
 
-    Task<TResult> ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> func, T1 t1, Context context, CancellationToken token)
+```csharp
+Task<TResult> ExecuteAsync<T1, TResult>(Func<T1, Context, CancellationToken, Task<TResult>> func, T1 t1, Context context, CancellationToken token);
 
-    Task<TResult> ExecuteAsync<T1, T2, TResult>(Func<T1, T2, Context, CancellationToken, Task<TResult>> func, T1 t1, T2 t2, Context context, CancellationToken token)
+Task<TResult> ExecuteAsync<T1, T2, TResult>(Func<T1, T2, Context, CancellationToken, Task<TResult>> func, T1 t1, T2 t2, Context context, CancellationToken token);
+```
 
 Without the v6 standardisation of overloads, this would not be possible.
 
