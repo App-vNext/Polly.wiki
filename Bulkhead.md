@@ -1,5 +1,7 @@
 # Bulkhead isolation policy (v5.0 onwards)
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Purpose
 
 To limit the resources consumable by the governed actions, such that a fault 'storm' cannot cause a _cascading_ failure also bringing down other operations.
@@ -8,7 +10,7 @@ To limit the resources consumable by the governed actions, such that a fault 'st
 
 When a process begins to fault, it can build up a large number of requests, all potentially failing slowly in parallel. If unconstrained, these can chew up ever greater resource (CPU/threads/memory etc) in the host, degrading capability or eventually causing outright failure.
 
-In a variant, a faulted downstream system can lead to a 'backing up' of large numbers of requests in its consumers.  If ungoverned, these 'backed-up' calls can in turn consume all resources in the consumer, leading to a _cascading upstream failure_. 
+In a variant, a faulted downstream system can lead to a 'backing up' of large numbers of requests in its consumers.  If ungoverned, these 'backed-up' calls can in turn consume all resources in the consumer, leading to a _cascading upstream failure_.
 
 A **bulkhead** is a wall within a ship which separates one compartment from another, such that damage to one compartment does not cause the whole ship to sink.
 
@@ -39,7 +41,7 @@ Parameters:
 
 Throws:
 
-+ `BulkheadRejectedException`, when an execution is rejected due to bulkhead and queue capacity being exceeded 
++ `BulkheadRejectedException`, when an execution is rejected due to bulkhead and queue capacity being exceeded
 
 ## Operation
 
@@ -50,19 +52,19 @@ This is not however the implementation.  Instead, as Hystrix, the bulkhead is im
 When a call is placed, the bulkhead policy:
 
 + determines if an execution slot is available in the bulkhead, and executes immediately if so
-+ if not, determines if there is still space in the _queue_; 
-  - when no space remains in the queue, a `BulkheadRejectedException` is thrown.
-  - when space remains in the queue, the execution enters the queue, and blocks (synchonously or asynchronously according to whether the policy is sync/async) until an execution slot can be obtained in the bulkhead.
++ if not, determines if there is still space in the _queue_;
+  + when no space remains in the queue, a `BulkheadRejectedException` is thrown.
+  + when space remains in the queue, the execution enters the queue, and blocks (synchonously or asynchronously according to whether the policy is sync/async) until an execution slot can be obtained in the bulkhead.
 
 The policy itself does not place calls onto threads; it assumes upstream systems have already placed calls into threads, but limits their parallelization of execution.
 
-### What is the point of the 'queue'? 
+### What is the point of the 'queue'?
 
 The bulkhead's primary goal is to act like nightclub bouncer: to ensure that the maximum capacity of the 'club' inside is never exceeded.  At the same time, just as for a nightclub bouncer, a secondary goal is to ensure the inside of the club is always at maximum utilisation.  
 
 To achieve this, it can make sense to have a queue of 'ready punters' (on the pavement outside the nightclub, if you like), waiting to take execution slots within the bulkhead as soon as one becomes free.  This is the `maxQueuingActions`.
 
-For guidance on setting `maxQueuingActions`, see **Configuration recommendations** below. 
+For guidance on setting `maxQueuingActions`, see **Configuration recommendations** below.
 
 ### Scoping bulkhead instances
 
@@ -96,7 +98,7 @@ It is sufficient to place the call `bulkhead.Execute(...)`, and the bulkhead wil
 
 ## Configuration recommendations
 
-### Configuring maxParallelization - a business and architectural perspective 
+### Configuring maxParallelization - a business and architectural perspective
 
 A bulkhead policy acts both as an **isolation unit**, and (intentionally) as a **load-shedder**. To preserve the health of the underlying machine, the bulkhead intentionally sheds load when its capacity and queue are exhausted.
 
@@ -108,17 +110,17 @@ The capacity to set for a bulkhead will depend critically on:
 + **what other actions are being supported** (which can also be expected to operate simultaneously at load) by the underlying application or host hardware/VM/cloud instance
 + what **automated horizontal scaling** you have available.
 
-The recommended approach for configuring bulkhead capacity is to **configure based on load/saturation-testing in or on a replica of your production environment**. 
+The recommended approach for configuring bulkhead capacity is to **configure based on load/saturation-testing in or on a replica of your production environment**.
 
 It is important however _not_ to set the bulkhead capacity for an individual operation near the peak manageable load, as if that process was running in isolation.  Setting the bulkhead capacity at this level would provide no protection for other processes running simultaneously: the first process would have been permitted (when it faults) precisely to saturate all available resource, degrading other processes.  
 
 If your orientation is for **maximum resilience at high volumes**, and adequate automated horizontal scaling to support this is available, an application running four customer-critical processes, _all expected to run simultaneously at load_, might, for example, allocate bulkheads restricting these to _less_ than a quarter of the host's capacity for each process in isolation.   Such a **_stability_-orientation** _prefers_ to trigger horizontal scaling - to reduce overall latency for customers by preserving the health of underlying individual hosts.  
 
-Alternatively, you may have an orientation seeking to trade or contain the cost of horizontal scaling, for slightly greater risk, by not restricting each bulkhead capacity quite as severely as the divide-by-four example above suggests, or by **_sharing_ a bulkhead** across calls.  _Sharing_ a `BulkheadPolicy` instance across calls allows the group of calls to share the capacity: this can provide more flexibility (and more efficient use of resource) if the different calls can be expected, for example, to have different peak hours, at the expense that one stream of calls has more potential to degrade others.   
+Alternatively, you may have an orientation seeking to trade or contain the cost of horizontal scaling, for slightly greater risk, by not restricting each bulkhead capacity quite as severely as the divide-by-four example above suggests, or by **_sharing_ a bulkhead** across calls.  _Sharing_ a `BulkheadPolicy` instance across calls allows the group of calls to share the capacity: this can provide more flexibility (and more efficient use of resource) if the different calls can be expected, for example, to have different peak hours, at the expense that one stream of calls has more potential to degrade others.
 
-Finally, remember also that partitioning at a software level within the application (as a `BulkheadPolicy`) is only one level at which isolation for stability may be provided.  For instance, you might partition your systems also at the server level, reserving some servers purely for administrative functions, so that there vital administrative functions are always available even if consumer load crashes.  See [Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it) for further isolation patterns. 
+Finally, remember also that partitioning at a software level within the application (as a `BulkheadPolicy`) is only one level at which isolation for stability may be provided.  For instance, you might partition your systems also at the server level, reserving some servers purely for administrative functions, so that there vital administrative functions are always available even if consumer load crashes.  See [Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it) for further isolation patterns.
 
-### Configuring maxParallelization - a technical and software perspective 
+### Configuring maxParallelization - a technical and software perspective
 
 For **CPU-bound** work (such as, say, resizing uploaded customer images), it makes sense to configure a bulkhead capacity (considering a call in isolation) in close proportion to the number of processors in the host system, just as you would for a `Parallel.For`.  Limiting parallelism close to the number of processors prevents undue context-switching: there is usually a sweet spot for performance at or just above the number of processors in the host.
 
@@ -148,7 +150,7 @@ For very low latency, high throughput calls, it may make sense to allow a slight
 
 ### Thread safety
 
-The internal operation of `BulkheadPolicy` is thread-safe: multiple calls may safely be placed concurrently through a policy instance. 
+The internal operation of `BulkheadPolicy` is thread-safe: multiple calls may safely be placed concurrently through a policy instance.
 
 ### Policy reuse
 
@@ -160,4 +162,4 @@ When reusing policies, use an `OperationKey` to distinguish different call-site 
 
 ## Related projects
 
-Polly policies are intentionally immutable.  However, our awesome community contributors have contributed Polly.Contrib.MutableBulkheadPolicy ([github](https://github.com/Polly-Contrib/Polly.Contrib.MutableBulkheadPolicy); [nuget](https://www.nuget.org/packages/Polly.Contrib.MutableBulkheadPolicy)).
+Polly policies are intentionally immutable.  However, our awesome community contributors have contributed Polly.Contrib.MutableBulkheadPolicy ([github](https://github.com/Polly-Contrib/Polly.Contrib.MutableBulkheadPolicy); [NuGet](https://www.nuget.org/packages/Polly.Contrib.MutableBulkheadPolicy)).

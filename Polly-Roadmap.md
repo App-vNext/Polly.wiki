@@ -1,16 +1,18 @@
+# Polly Roadmap
+
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 The roadmap indicates currently envisaged or candidate development directions for Polly.
 
 _Community feedback on features you would like, or priorities, is welcome._
 
-If you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas. 
+If you're interested in following and contributing to the development direction of Polly, join our [public Slack channel](http://www.pollytalk.org/) for real-time discussion of ideas.
 
-# Medium priority
-
-_may be under active development_
+## Medium priority
 
 ## Refresh syntax
 
-The number of overloads available to configure policies can cause confusion.  
+The number of overloads available to configure policies can cause confusion.
 
 A mitigation could be splitting up the fluent syntax of step 2, policy configuration.  Currently, all parameters of policy configuration (mandatory and optional) are configured in a single overload.  Separating out the parameters (particularly optional ones) into postfix builder methods as below would reduce the overloads.
 
@@ -32,37 +34,35 @@ A policy to limit the number of calls placed through the policy per timespan.  U
 
 Compare [`BulkheadPolicy`](Bulkhead).  While `BulkheadPolicy` is a parallelism-throttle, `RateLimitPolicy` would be a serial throttle.
 
-_Note_: A rate-limiting design of the RateGate kind, which 'holds back' already-executing hot `Task`s or threads until it is their time/turn to proceed, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in high-volume scenarios where fresh requests consistently outstrip the permitted rate. Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).  
+_Note_: A rate-limiting design of the RateGate kind, which 'holds back' already-executing hot `Task`s or threads until it is their time/turn to proceed, is intrinsically vulnerable to memory bulges (all those waiting executions have to be held in memory) in high-volume scenarios where fresh requests consistently outstrip the permitted rate. Two possibilities to deal with this are co-operative demand control (aka [back-pressure](http://getakka.net/docs/streams/basics#back-pressure-explained)) and [load-shedding](https://en.wikipedia.org/wiki/Load_Shedding).
 
 In high-volume scenarios where you have control over the producers, co-operative demand control by back-pressure is recommended; [Akka streams](http://getakka.net/) is a mature solution for this.
 
 For those whose scenario is amenable to Rx, there may be the option of in-built operators such as throttle, buffer, sample and window.
 
-A `RateLimitPolicy` in Polly could still be useful, particularly if we can provide options for configurable load-limits/load-shedding.  Possibilities include: 
+A `RateLimitPolicy` in Polly could still be useful, particularly if we can provide options for configurable load-limits/load-shedding.  Possibilities include:
 
 + a configurable upper-bound on the number of executions (across all threads) that are allowed to queue. (This would have nice symmetry with the queue on `BulkheadPolicy`.)
-+ shedding actions which have been queuing longer than a configurable `TimeSpan` (which `TimeoutPolicy` already provides).  
++ shedding actions which have been queuing longer than a configurable `TimeSpan` (which `TimeoutPolicy` already provides).
 
-Discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068) also drew out the difference between being the _rate-abiding_ or _rate-imposing_ party.  Being the rate-imposing party sounds as simple as rejecting excess calls immediately rather than allowing them to queue. 
-
-_See also important alternative below re RetryAfter_
+Discussion in our Slack channel [around here](https://pollytalk.slack.com/archives/C2EASUABD/p1489419182998068) also drew out the difference between being the _rate-abiding_ or _rate-imposing_ party.  Being the rate-imposing party sounds as simple as rejecting excess calls immediately rather than allowing them to queue.
 
 ### Honouring RetryAfter as an alternative to Rate-Limit Policy
 
-Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg CosmosDB, and many of the cognitive services.  
+Many Azure APIs impose a rate-limit on usage dependent on the pricing tier, eg CosmosDB, and many of the cognitive services.
 
 If you are seeking a Rate-Limit policy in connection with these, be sure to explore the alternative of [Retry policies honouring a 429 Retry-After response code](https://github.com/App-vNext/Polly/issues/414).  CosmosDB and many cognitive services APIs return 429 responses indicating when a request may be retried.  Polly [already offers WaitAndRetry overloads which can calculate the duration to wait based on the returned result (i.e. the Retry-After header in this case)](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615).
 
-# Lower priority at present
-
-_awaiting/seeking development resource, or evaluating importance_
+## Lower priority at present
 
 ## Consider moving handle-predicates to instance/interface-configuration style
 
 The existing static `Policy.Handle<FooException>(...)` syntax returning concrete-class `PolicyBuilder` could be replaced with an instance-based style:
 
-    new PolicyBuilder()
-        .Handle<FooException>()
+```csharp
+new PolicyBuilder()
+    .Handle<FooException>()
+```
 
 returning an `IPolicyBuilder` interface.
 
@@ -72,15 +72,15 @@ Intellectually, this would be a good place for Polly to end up.  Some challenges
 
 + Breaking change for all reactive-policy configuration.
 + ASPNET Core HttpClientFactory [depends on concrete `PolicyBuilder`](https://github.com/aspnet/Extensions/blob/17b28e83aa85612289e00fa250ec4647cf26bba5/src/HttpClientFactory/Polly/src/DependencyInjection/PollyHttpClientBuilderExtensions.cs#L187-L236).
-  - A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
-  - It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for projects using HttpClientFactory but not built on the newer version of ASPNET Core. 
-+ Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).  
+  + A change by Polly to `IPolicyBuilder` would have to be co-ordinated with a major release of ASPNET Core.
+  + It would not be possible to use the newer Polly (with `IPolicyBuilder`) with older versions of ASPNET Core.  This would effectively lock the Polly version (cannot access any future releases) for projects using HttpClientFactory but not built on the newer version of ASPNET Core.
++ Using an `IPolicyBuilder` probably [means the builder syntax would have to expose properties/methods which aren't part of a valid policy-building path](https://github.com/App-vNext/Polly/issues/685#issuecomment-531419796).
 
-# Inactive
+## Inactive
 
 _not currently in line for active development_ (usually due to unavailable developer resource)
 
-## Emit events, aggregate metrics to dashboards
+### Emit events, aggregate metrics to dashboards
 
 _Old-ish proposal:_ [PROPOSAL--Polly-eventing-and-metrics-architecture](DISCUSSION-PROPOSAL--Polly-eventing-and-metrics-architecture)
 
@@ -92,7 +92,7 @@ With the number of resilience strategies now available from Polly v5, emitting P
 
 Timings to completion/failure of Policy executions is now available via [Polly.Contrib.TimingPolicy](https://github.com/Polly-Contrib/Polly.Contrib.TimingPolicy).
 
-## Circuit-breaker customisation
+### Circuit-breaker customisation
 
 Some user requests concern refining circuit-breaker behaviour:
 
@@ -100,17 +100,17 @@ Some user requests concern refining circuit-breaker behaviour:
 
 We could add a `CustomCircuitBreaker(ICircuitController myCustomController)` to open up circuit-breaker customisation.
 
-# Getting involved!
+## Getting involved
 
 Comment on this roadmap [here](https://github.com/App-vNext/Polly/issues/90)
 
-Expressions of interest in developing any of the above functionality welcome! (for major features, contact the Polly team first to avoid duplication of effort).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!  
+Expressions of interest in developing any of the above functionality welcome! (for major features, contact the Polly team first to avoid duplication of effort).  Some issues are also marked as 'up-for-grabs' at any time, in the [Issues](https://github.com/App-vNext/Polly/issues) list.  See also the [notes for contributors](https://github.com/App-vNext/Polly/wiki)!
 
-# Status
+## Status
 
 The roadmap is published for transparency and to solicit community input, but is by its nature indicative and subject to change: proposed features may be more difficult to implement than envisaged, or may be down-prioritised as we continue to seek the balance for the library between power and simplicity.
 
-# Features delivered from previous Roadmaps
+## Features delivered from previous Roadmaps
 
 _Forthcoming in v8_: [#748](https://github.com/App-vNext/Polly/pull/748): Performance improvements (major reduction in allocations); ability to pass input parameters to executions without using a closure
 
@@ -122,7 +122,7 @@ _September 2019_: Distributed Circuit Breaker (via Polly.Contrib.AzureFunctions.
 
 _February 2019_: Clarified sync/async policy separation.  Added Source Link support.
 
-_February 2019_: custom policies.  Polly.Contrib.  
+_February 2019_: custom policies.  Polly.Contrib.
 
 _April 2018_: [integration to IHttpClientFactory](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-2.1#use-polly-based-handlers) for ASPNET Core 2.1
 
@@ -139,11 +139,12 @@ _May 2017_: Share rich information between execution and control delegates ([blo
 _February 2017_: NoOp Policy (thanks to [@lakario](https://github.com/lakario))
 
 _December 2016_:  Polly v5.0.3 RTM:
-+ Full .NET Standard 1.0 compatibility 
+
++ Full .NET Standard 1.0 compatibility
 + Bulkhead policy
 + Timeout policy (including walking away from executions with no in-built timeout)
 + Fallback policy
-+ PolicyWrap, 
++ PolicyWrap,
 + PolicyKeys and ContextData
 + Rationalised .NET40 async support
 

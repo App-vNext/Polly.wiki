@@ -1,5 +1,7 @@
 # Rate-Limit (v7.2.3 onwards)
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Purpose
 
 Provides a policy which limits the number of executions which can be performed during a rolling window of time.
@@ -26,7 +28,7 @@ RateLimitPolicy<MyResult> rateLimitOfT = Policy
 
 The above examples will create a rate-limit policy which will allow up to 20 executions of any action handled by the policy within a 1 second window.
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see the [README](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution)._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see the [README](https://github.com/App-vNext/Polly/tree/7.2.4#asynchronous-support) and [wiki](Asynchronous-action-execution)._
 
 ### Parameters
 

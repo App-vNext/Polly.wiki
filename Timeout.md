@@ -1,8 +1,10 @@
 # Timeout policy (v5.0 onwards)
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Purpose
 
-To ensure the caller never has to wait beyond the configured timeout.  
+To ensure the caller never has to wait beyond the configured timeout.
 
 To enforce a timeout on actions having no in-built timeout.
 
@@ -10,7 +12,7 @@ To enforce a timeout on actions having no in-built timeout.
 
 Waiting forever (having no timeout) is a bad design strategy: it specifically leads to the blocking up of threads or connections (itself often a cause of further failure), during a faulting scenario.
 
-Beyond a certain wait, success is unlikely.  
+Beyond a certain wait, success is unlikely.
 
 ## Syntax
 
@@ -35,8 +37,7 @@ Parameters:
 
 Throws:
 
-+ `TimeoutRejectedException`, when an execution is abandoned due to timeout. 
-
++ `TimeoutRejectedException`, when an execution is abandoned due to timeout.
 
 ## Operation
 
@@ -44,7 +45,7 @@ Throws:
 
 ### Optimistic timeout
 
-`TimeoutStrategy.Optimistic` assumes that delegates you execute support [co-operative cancellation](https://msdn.microsoft.com/en-us/library/dd997364.aspx) (ie honor `CancellationToken`s), and that the delegates express that timeout by throwing `OperationCanceledException` (as is standard for most .NET library code).  
+`TimeoutStrategy.Optimistic` assumes that delegates you execute support [co-operative cancellation](https://msdn.microsoft.com/en-us/library/dd997364.aspx) (ie honor `CancellationToken`s), and that the delegates express that timeout by throwing `OperationCanceledException` (as is standard for most .NET library code).
 
 If the code executed through the policy is your own code, the [recommended pattern](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-cancellation) is to call [`cancellationToken.ThrowIfCancellationRequested()`](https://docs.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken.throwifcancellationrequested) at suitable intervals in the cancellable work.
 
@@ -69,21 +70,21 @@ IAsyncPolicy timeoutPolicy = Policy.TimeoutAsync(30, TimeoutStrategy.Optimistic)
 
 HttpResponseMessage httpResponse = await timeoutPolicy
     .ExecuteAsync(
-        async ct => await httpClient.GetAsync(requestEndpoint, ct), 
+        async ct => await httpClient.GetAsync(requestEndpoint, ct),
         userCancellationSource.Token
         );
     // GetAsync(...) will be cancelled when either the timeout occurs, or userCancellationSource is signalled.
 ```
 
-We recommend using optimistic timeout wherever possible, as it consumes less resource.  Optimistic timeout is the default.  
+We recommend using optimistic timeout wherever possible, as it consumes less resource.  Optimistic timeout is the default.
 
 ### Pessimistic timeout
 
-`TimeoutStrategy.Pessimistic` recognises that there are cases where you may need to execute delegates which have no in-built timeout, and do not honor cancellation.  
+`TimeoutStrategy.Pessimistic` recognises that there are cases where you may need to execute delegates which have no in-built timeout, and do not honor cancellation.
 
-`TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout. 
+`TimeoutStrategy.Pessimistic` is designed to allow you nonetheless to enforce a timeout in these cases, guaranteeing still returning to the caller on timeout.
 
-What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  An underlying delegate which does not honour cancellation is not magically cancelled - see **What happens to the timed-out delegate?** below.  
+What is meant by timeout in this case is that the caller 'walks away': stops waiting for the underlying delegate to complete.  An underlying delegate which does not honour cancellation is not magically cancelled - see **What happens to the timed-out delegate?** below.
 
 #### Additional notes: Pessimistic timeout for async executions
 
@@ -95,7 +96,7 @@ _Unit tests attempting to demonstrate async timeout policy against a_ `Thread.Sl
 
 #### Additional notes: Pessimistic timeout for sync executions
 
-For synchronous executions, the ability of the calling thread to 'walk away' from an otherwise un-timeout-able action comes at a cost: to allow the current thread to walk away, **the policy executes the user delegate as a `Task` on a `ThreadPool` thread**.  
+For synchronous executions, the ability of the calling thread to 'walk away' from an otherwise un-timeout-able action comes at a cost: to allow the current thread to walk away, **the policy executes the user delegate as a `Task` on a `ThreadPool` thread**.
 
 Because of this cost _we do not recommend pessimistic synchronous TimeoutPolicy in scenarios where the number of concurrent requests handled is potentially high or unbounded_.  In such high/unbounded scenarios, that cost (effectively doubling the number of threads used) may be very expensive.
 
@@ -106,30 +107,30 @@ We recommend pessimistic synchronous TimeoutPolicy in conjunction with explicitl
 + using a circuit-breaker policy upstream of the TimeoutPolicy, with the circuit-breaker configured to break if too many downstream calls are timing out.  The prevents an excessive number of calls being put through to the downstream system (and blocking threads) when it is timing out
 + any other in-built parallelism controls of the calling environment.
 
-### What happens to the timed-out delegate? 
+### What happens to the timed-out delegate?
 
-A key question with any timeout policy is what to do with the abandoned (timed-out) task.  
+A key question with any timeout policy is what to do with the abandoned (timed-out) task.
 
-#### Pessimistic timeout
+### Pessimistic timeout
 
-Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.  
+Polly will **not** risk the state of your application by unilaterally terminating threads.  Instead, for _pessimistic_ executions, `TimeoutPolicy` _captures_ and passes the abandoned execution to you as the `Task` parameter of the `onTimeout/onTimeoutAsync` delegate.
 
 This prevents these tasks disappearing into the ether (with _pessimistic_ executions, we are talking _by definition_ about delegates over which we expect to have no control by cancellation token: they will continue executing until they either belatedly complete or fault).
 
 The `task` property of `onTimeout/Async` allows you to clean up gracefully even after these otherwise ungovernable calls.  When they eventually terminate, you can dispose resources, carry out other clean-up, and capture any exception the timed-out task may eventually raise (important, to prevent these manifesting as [`UnobservedTaskException`](https://blogs.msdn.microsoft.com/pfxteam/2011/09/28/task-exception-handling-in-net-4-5/)s):
 
 ```csharp
-Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) => 
+Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
     {
-        task.ContinueWith(t => { // ContinueWith important!: the abandoned task may very well still be executing, when the caller times out on waiting for it! 
+        task.ContinueWith(t => { // ContinueWith important!: the abandoned task may very well still be executing, when the caller times out on waiting for it!
 
-            if (t.IsFaulted) 
+            if (t.IsFaulted)
             {
                 logger.Error($"{context.PolicyKey} at {context.OperationKey}: execution timed out after {timespan.TotalSeconds} seconds, eventually terminated with: {t.Exception}.");
             }
             else if (t.IsCanceled)
             {
-               // (If the executed delegates do not honour cancellation, this IsCanceled branch may never be hit.  It can be good practice however to include, in case a Policy configured with TimeoutStrategy.Pessimistic is used to execute a delegate honouring cancellation.)  
+               // (If the executed delegates do not honour cancellation, this IsCanceled branch may never be hit.  It can be good practice however to include, in case a Policy configured with TimeoutStrategy.Pessimistic is used to execute a delegate honouring cancellation.)
                logger.Error($"{context.PolicyKey} at {context.OperationKey}: execution timed out after {timespan.TotalSeconds} seconds, task cancelled.");
             }
             else
@@ -145,9 +146,9 @@ Policy.Timeout(30, TimeoutStrategy.Pessimistic, (context, timespan, task) =>
 
 _Note:_ In the async case of the above code, _do not code_ `await task.ContinueWith(...)`, as that will make the `onTimeoutAsync:` delegate await the completion of the abandoned `task` which the policy has just walked away from ... causing the policy to wait the full execution time of `task` and defeating the timeout.  The async case must just attach the continuation, TPL-style; not `await` it.
 
-#### Optimistic timeout
+### Optimistic timeout
 
-For optimistic executions, it is assumed the `CancellationToken` will cause the timed-out execution to clean up (if necessary) and then terminate by throwing for cancellation, per standard [co-operative cancellation semantics](https://msdn.microsoft.com/en-us/library/dd997364.aspx).  
+For optimistic executions, it is assumed the `CancellationToken` will cause the timed-out execution to clean up (if necessary) and then terminate by throwing for cancellation, per standard [co-operative cancellation semantics](https://msdn.microsoft.com/en-us/library/dd997364.aspx).
 
 This terminates the timed-out task and expresses that termination back to the caller. There is no separate, continuing, walked-away-from task as there was in the pessimistic case. The `Task` parameter passed to `onTimeout/onTimeoutAsync` is therefore intentionally always `null` for optimistic timeout.
 
@@ -159,7 +160,7 @@ For a good discussion on walking away from executions you cannot cancel (pessimi
 
 ## Configuration recommendations
 
-*Every* action which could block a thread, or block waiting for a resource or response, should have a timeout. [[Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it)]. 
+*Every* action which could block a thread, or block waiting for a resource or response, should have a timeout. [[Michael Nygard: Release It!](https://pragprog.com/book/mnee/release-it)].
 
 ### Use optimistic timeout with HttpClient calls
 
@@ -178,10 +179,10 @@ For the specific case of applying an overall timeout to all tries where a retry 
 
 ### Thread safety
 
-The operation of `TimeoutPolicy` is thread-safe: multiple calls may safely be placed concurrently through a policy instance. 
+The operation of `TimeoutPolicy` is thread-safe: multiple calls may safely be placed concurrently through a policy instance.
 
 ### Policy reuse
 
-`TimeoutPolicy` instances may be re-used across multiple call sites.  
+`TimeoutPolicy` instances may be re-used across multiple call sites.
 
-When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.

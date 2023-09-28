@@ -1,7 +1,8 @@
 # Asynchronous action execution
 
-_For an overview of syntax and policies available, read first the readme: https://github.com/App-vNext/Polly#asynchronous-support.  This article describes the asynchronous operation of policies in detail._
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
+_For an overview of syntax and policies available, [first read the readme](https://github.com/App-vNext/Polly/tree/7.2.4#asynchronous-support)  This article describes the asynchronous operation of policies in detail._
 
 Polly fully supports asynchronous executions, using the asynchronous methods:
 
@@ -16,17 +17,17 @@ in place of their synchronous counterparts `Retry`, `WaitAndRetry` etc.
 
 A policy instance is defined for either sync or async execution but not both.  You must use a synchronous execution overload (eg `Execute`) with synchronous-defined policies (eg `Retry`); and asynchronous execution overloads (eg `ExecuteAsync`) with asynchronous-defined policies (eg `RetryAsync`).  
 
-### Async / await
+## Async / await
 
 In asynchronous execution, all delegates are `async` and run with `await`.
 
-### SynchronizationContext ###
+## SynchronizationContext
 
 As recommended for libraries offering an async API, by default, async continuations (when a method resumes from an `await`) are not run on a captured synchronization context.  
 
 If you require the whole `.ExecuteAsync(…)` call to continue on the captured synchronization context, use the overloads taking a `bool continueOnCapturedContext`, and set this to `true`.
 
-### Cancellation support ###
+## Cancellation support
 
 Using an `.ExecuteAsync(…)` (or similar) method taking a `CancellationToken` allows async action execution to be cancelled.  Cancellation can occur:
 
@@ -36,7 +37,7 @@ Using an `.ExecuteAsync(…)` (or similar) method taking a `CancellationToken` a
 
 All cancellation throws the usual `OperationCanceledException`.  
 
-### Use async policies consistently for async execution
+## Use async policies consistently for async execution
 
 If you erroneously combine a synchronous policy with an asynchronous execute overload as below (or vice versa):
 

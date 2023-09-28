@@ -1,10 +1,12 @@
 # PolicyRegistry
 
-_available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3, IConcurrentPolicyRegistry from v7.2_ 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
+Available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3, IConcurrentPolicyRegistry from v7.2.
 
 ## Purpose
 
-`PolicyRegistry` provides a registry for storing configured policy instances and retrieving them later for use. 
+`PolicyRegistry` provides a registry for storing configured policy instances and retrieving them later for use.
 
 `PolicyRegistry` promotes separation of policy definition and usage, enabling common patterns such as defining policies centrally on start-up, and accessing them at point-of-use as an injected dependency.  This pattern also has benefits for [unit-testing with Polly](https://github.com/App-vNext/Polly/wiki/Unit-testing-with-Polly---with-examples#use-policyregistry-with-di-to-work-with-policy-collections).
 
@@ -14,7 +16,7 @@ _available from v5.2 onwards, IReadOnlyPolicyRegistry interface from v5.3, IConc
 
 `PolicyRegistry` has `Dictionary<TKey, Policy>`-like semantics.
 
-### Create a registry 
+### Create a registry
 
 ```csharp
 PolicyRegistry registry = new PolicyRegistry();
@@ -40,40 +42,40 @@ PolicyRegistry registry = new PolicyRegistry()
 
 ```csharp
 // Pass the registry instance to usage sites by DI, perhaps
-public class MyServiceGateway 
+public class MyServiceGateway
 {
     public void MyServiceGateway(..., IReadOnlyPolicyRegistry<string> registry, ...)
     {
        ...
-    } 
+    }
 }
 ```
 
-To enforce separation of registry population (typically at startup) from registry usage, you can pass the `IReadOnlyPolicyRegistry<TKey>` interface to call sites. 
+To enforce separation of registry population (typically at startup) from registry usage, you can pass the `IReadOnlyPolicyRegistry<TKey>` interface to call sites.
 
-### Use policies from the registry 
+### Use policies from the registry
 
 ```csharp
 var policy = registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience");
 HttpResponseMessage response = await policy.ExecuteAsync<HttpResponseMessage>(...);
 
 // Or:
-HttpResponseMessage response = await 
+HttpResponseMessage response = await
     registry.Get<IAsyncPolicy<HttpResponseMessage>>("StandardHttpResilience")
     .ExecuteAsync<HttpResponseMessage>(...);
 
 // Or:
-HttpResponseMessage response = await 
+HttpResponseMessage response = await
     ((IAsyncPolicy<HttpResponseMessage>)registry["StandardHttpResilience"])
     .ExecuteAsync<HttpResponseMessage>(...);
 ```
 
 ### Interfaces and further syntax
 
-`PolicyRegistry` exposes dictionary-like semantics and behaviour. 
+`PolicyRegistry` exposes dictionary-like semantics and behaviour.
 
 | Interface | Method |
-| --- | --- | 
+| --- | --- |
 | `IReadOnlyPolicyRegistry<TKey>` | `bool ContainsKey(TKey key)` |
 | `IReadOnlyPolicyRegistry<TKey>` | `TPolicy Get<TPolicy>(TKey key)` |
 | `IReadOnlyPolicyRegistry<TKey>` | `bool TryGet<TPolicy>(TKey key, out TPolicy policy)` |
@@ -97,7 +99,7 @@ The default implementation is in-memory, backed by `ConcurrentDictionary`.
 
 The default implementation is (intentionally) agnostic about what the string `key` represents, for maximum flexibility.  Users may define their own patterns for TKey keys.
 
-## Implementing an alternative registry with `IPolicyRegistry<TKey>` 
+## Implementing an alternative registry with `IPolicyRegistry<TKey>`
 
 Polly also exposes an `IPolicyRegistry<TKey>` interface.  You may fulfil this interface with your own implementation.  This could be used, for example:
 

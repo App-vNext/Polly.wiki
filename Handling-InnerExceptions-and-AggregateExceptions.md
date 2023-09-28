@@ -1,6 +1,8 @@
 # Handling InnerExceptions and AggregateExceptions
 
-Polly v5.6.0 adds new syntax to natively handle `InnerException`s, both of ordinary exceptions and of `AggregateException`. 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
+Polly v5.6.0 adds new syntax to natively handle `InnerException`s, both of ordinary exceptions and of `AggregateException`.
 
 ## Syntax
 
@@ -19,13 +21,11 @@ Handling inner exceptions can be freely combined with handling non-inner excepti
 
 When the operation executed through the policy throws an `AggregateException`, the policy will additionally check the flattened `InnerExceptions` for matches.
 
-When the operation executed through the policy throws an ordinary (non-aggregate) `Exception`, the policy will additionally recursively check any `InnerException`s for matches.   
-
-
+When the operation executed through the policy throws an ordinary (non-aggregate) `Exception`, the policy will additionally recursively check any `InnerException`s for matches.
 
 ## Communicating matched inner exceptions to calling code
 
-When a `.HandleInner<TException>(...)` clause matches an inner exception, for convenience, the policy substitutes the matched inner exception (rather than supplying the wrapping outer exception) in any place that communicates matched exceptions to calling code.  
+When a `.HandleInner<TException>(...)` clause matches an inner exception, for convenience, the policy substitutes the matched inner exception (rather than supplying the wrapping outer exception) in any place that communicates matched exceptions to calling code.
 
 |Feature|Code element that will be passed the inner exception|
 |:--|---|
@@ -38,8 +38,8 @@ This prevents user code having to duplicate the logic to extract the inner excep
 
 ### Retaining full `AggregateException` information
 
-If it is desired to retain the original `AggregateException` information (rather than substitute the matched inner exception) this can still be achieved, by handling the `AggregateException` directly: 
+If it is desired to retain the original `AggregateException` information (rather than substitute the matched inner exception) this can still be achieved, by handling the `AggregateException` directly:
 
 ```csharp
-.Handle<AggregateException>(ae => /* etc */)  
+.Handle<AggregateException>(ae => /* etc */)
 ```

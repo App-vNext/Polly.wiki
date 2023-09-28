@@ -1,29 +1,35 @@
 # PolicyWrap (v5.0 onwards)
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Purpose
 
 To provide a simple way to combine resilience strategies.
 
 ## Concept
 
-`PolicyWrap` provides a flexible way to encapsulate applying multiple resilience policies to delegates in a nested fashion (sometimes known as the 'Russian-Doll' or 'onion-skin-layers' model).  
+`PolicyWrap` provides a flexible way to encapsulate applying multiple resilience policies to delegates in a nested fashion (sometimes known as the 'Russian-Doll' or 'onion-skin-layers' model).
 
 Rather than the longhand:
 
 ```csharp
 fallback.Execute(() => waitAndRetry.Execute(() => breaker.Execute(action)));
-``` 
+```
 
 A `PolicyWrap` can express this:
 
 ```csharp
 fallback.Wrap(waitAndRetry).Wrap(breaker).Execute(action);
-``` 
+```
+
 or equivalently:
+
 ```csharp
 fallback.Wrap(waitAndRetry.Wrap(breaker)).Execute(action);
-``` 
+```
+
 or equivalently:
+
 ```csharp
 Policy.Wrap(fallback, waitAndRetry, breaker).Execute(action);
 ```
@@ -32,8 +38,9 @@ All `PolicyWrap` instances must contain two or more policies.
 
 ## Operation
 
-`PolicyWrap` executes the supplied delegate through the layers or wrap: 
-+ the outermost (leftmost in reading order) policy executes the next inner, which executes the next inner, etc; until the innermost policy executes the user delegate; 
+`PolicyWrap` executes the supplied delegate through the layers or wrap:
+
++ the outermost (leftmost in reading order) policy executes the next inner, which executes the next inner, etc; until the innermost policy executes the user delegate;
 + exceptions bubble back outwards (until handled) through the layers.
 
 For example, for `Policy.Wrap(fallback, waitAndRetry, breaker)`:
@@ -42,17 +49,17 @@ For example, for `Policy.Wrap(fallback, waitAndRetry, breaker)`:
 
 [(click to enlarge)](https://user-images.githubusercontent.com/9608723/32406633-c494200e-c173-11e7-819e-6d778e460ff4.PNG)
 
-+ `fallback` is the outermost policy; it places its call through `waitAndRetry`; 
-  - `waitAndRetry` places its call through `breaker`; 
-    - `breaker` is the innermost policy, and (unless the circuit is open) executes the passed delegate.
-      - the passed delegate succeeds; or returns a handled result; or throws. 
-    - `breaker` will update circuit stats for that outcome, then pass it back to ...
-  - `waitAndRetry`, which will (for a fault) wait-and-retry, or fail when retries are exhausted; (for a success) return it; and pass back to ...
++ `fallback` is the outermost policy; it places its call through `waitAndRetry`;
+  + `waitAndRetry` places its call through `breaker`;
+    + `breaker` is the innermost policy, and (unless the circuit is open) executes the passed delegate.
+      + the passed delegate succeeds; or returns a handled result; or throws.
+    + `breaker` will update circuit stats for that outcome, then pass it back to ...
+  + `waitAndRetry`, which will (for a fault) wait-and-retry, or fail when retries are exhausted; (for a success) return it; and pass back to ...
 + `fallback`, which will (for a fault) substitute the fallback result; (for a success) return it.
 
 ## Syntax and examples
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution) for more details._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation.  See [readme](https://github.com/App-vNext/Polly/tree/7.2.4#asynchronous-support) and [wiki](Asynchronous-action-execution) for more details._
 
 ### Instance-method syntax
 
@@ -88,13 +95,13 @@ This syntax only wraps generic policies together.
 
 A `PolicyWrap` is just another `Policy`, and has the same qualities:
 
-+ it is **thread-safe** 
++ it is **thread-safe**
 + it can be **reused across multiple call sites**
-+ a non-generic `PolicyWrap` can be used with the generic `.Execute/Async<TResult>(...)` methods, across multiple `TResult` types.   
++ a non-generic `PolicyWrap` can be used with the generic `.Execute/Async<TResult>(...)` methods, across multiple `TResult` types.
 
 ### Functional composition
 
-From a functional-programming or mathematical perspective, a `PolicyWrap` is **functional composition** of a higher-order function, as in Linq or Rx.   
+From a functional-programming or mathematical perspective, a `PolicyWrap` is **functional composition** of a higher-order function, as in Linq or Rx.
 
 If applying a policy to a delegate is `f(x)` (where `f` is the Polly policy and `x` the delegate), a `PolicyWrap` allows you to express `a(b(c(d(e(f(x))))))` (or: `a(b(c(d(e(f)))))(x)`), (where `a` to `f` are policies, and `x` the delegate).
 
@@ -124,7 +131,7 @@ Reputation reps = Policy
    .Handle<Whatever>()
    .Fallback<Reputation>(Reputation.NotAvailable)
    .Wrap(commonResilience)
-   .Execute(() => { /* get reputation */ });    
+   .Execute(() => { /* get reputation */ });
 ```
 
 ### Non-generic versus generic
@@ -140,7 +147,8 @@ When you include a generic-typed `SomePolicy<TResult>` in a wrap, the `PolicyWra
 ```csharp
 fallback<int>(...).Execute(() => breaker<string>(...).Execute(() => retry<Foo>(...).Execute<Bar>(func)));
 ```
-just as Linq and Rx do not let you do this.  
+
+just as LINQ and Rx do not let you do this.
 
 You can however [mix non-generic and generic policies in the same `PolicyWrap<TResult>`](Non-generic-and-generic-policies#mixing-non-generic-and-generic-in-a-policywraptresult), provided all the generic policies are for the same `TResult` type and provided the instance configuration syntax is used.
 
@@ -158,9 +166,10 @@ Policies can be combined flexibly in any order. It is worth however considering 
 |`TimeoutPolicy`| Outside any `RetryPolicy`, `CircuitBreaker` or `BulkheadPolicy`| ... to apply an overall timeout to executions, including any delays-between-tries or waits-for-bulkhead-slot |
 |`RetryPolicy` and `CircuitBreaker`|  Either retry wraps breaker, or vice versa.|  Judgment call.  With longer delays between retries, we suggest `WaitAndRetry` wraps `CircuitBreaker` (the circuit-state might reasonably change in the delay between tries).  With no/short delays between retries, we suggest `CircuitBreaker` wraps `Retry` (don't take hammering the underlying system with three closely-spaced tries as cause to break the circuit).|
 |`BulkheadPolicy`| Usually innermost unless wraps a final `TimeoutPolicy`; certainly inside any `WaitAndRetry` | Bulkhead intentionally limits parallelization.  You want that parallelization devoted to running the delegate, not eg occupied by waits for a retry.    |
-|`TimeoutPolicy`| Inside any `RetryPolicy`, `CircuitBreaker` or `BulkheadPolicy`, closest to the delegate.| ... to apply a timeout to an individual try. <br/> <br/>You might alternatively put a `TimeoutPolicy` outside the bulkhead, if you are allowing calls to queue for the bulkhead, and want to time-out how long they queue for. |     
+|`TimeoutPolicy`| Inside any `RetryPolicy`, `CircuitBreaker` or `BulkheadPolicy`, closest to the delegate.| ... to apply a timeout to an individual try. <br/> <br/>You might alternatively put a `TimeoutPolicy` outside the bulkhead, if you are allowing calls to queue for the bulkhead, and want to time-out how long they queue for. |
 
-The typical ordering of policies outlined above gives rise to an execution flow similar to the below: <br/>
+The typical ordering of policies outlined above gives rise to an execution flow similar to the below:
+
 [(click to enlarge)](https://user-images.githubusercontent.com/9608723/32406632-bb7d2a06-c173-11e7-8a83-3f07549eb819.PNG)
 
 ![Execution flow through a PolicyWrap using all policies in a typical order](https://user-images.githubusercontent.com/9608723/32406632-bb7d2a06-c173-11e7-8a83-3f07549eb819.PNG)
@@ -171,7 +180,7 @@ While the above presents one typical ordering and a fully-fledged strategy, `Pol
 
 You may use the same policy-type multiple times (eg two `RetryPolicy`s; two `FallbackPolicy`s) in the same wrap.  This is particularly useful for setting different handling strategies for different faults, as part of the overall strategy for a given call site.
 
-+ You might retry more times or with shorter delay for one kind of exception, than another. 
++ You might retry more times or with shorter delay for one kind of exception, than another.
 + You might have one retry policy for typical transient faults; and a separate retry policy for a special case such as reauthentication; or honouring 429 RetryAfter headers.
 + You may want one kind of exception to immediately break the circuit; others to break more cautiously.
 + You can provide different fallback values/messages for different handled faults.
@@ -203,7 +212,7 @@ The wrap's `PolicyKey` is exposed on the execution `Context` as the property:
 context.PolicyWrapKey
 ```
 
-In a multiply-nested wrap, the `PolicyKey` attached to the outermost wrap carries all through the execution as the `context.PolicyWrapKey`. 
+In a multiply-nested wrap, the `PolicyKey` attached to the outermost wrap carries all through the execution as the `context.PolicyWrapKey`.
 
 The future Polly roadmap envisages adding metrics to Polly, with metrics for the overall execution time (latency) across a `PolicyWrap` or elements of a wrap.
 
@@ -213,7 +222,7 @@ Returns the outer policy of the pair represented by this `PolicyWrap` instance.
 
 ### `Inner`
 
-Returns the inner policy of the pair represented by this `PolicyWrap` instance. 
+Returns the inner policy of the pair represented by this `PolicyWrap` instance.
 
 ## Methods
 
@@ -229,15 +238,14 @@ _All the below_ `GetPolicies()` _methods are available from Polly v5.6+._
 
 `TPolicy GetPolicy<TPolicy>(Func<TPolicy, bool>)` returns a single of type `TPolicy` in this `PolicyWrap` instance matching the `filter`; or `null` if none match.
 
-
-## Thread safety and policy reuse 
+## Thread safety and policy reuse
 
 ### Thread safety
 
-`PolicyWrap` is thread-safe: multiple calls may safely be placed concurrently through a policy instance. 
+`PolicyWrap` is thread-safe: multiple calls may safely be placed concurrently through a policy instance.
 
 ### Policy reuse
 
-`PolicyWrap` instances may be re-used across multiple call sites.  
+`PolicyWrap` instances may be re-used across multiple call sites.
 
-When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.

@@ -1,7 +1,9 @@
 
 # What is `Polly.Context`?
 
-An execution-scoped instance of the `Polly.Context` class travels with every execution through a Polly policy. 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
+An execution-scoped instance of the `Polly.Context` class travels with every execution through a Polly policy.
 
 The role of this class is to provide execution context and to allow the exchange of information between the pre-execution, mid-execution, and post-execution phases.
 
@@ -34,12 +36,11 @@ The following four pre-defined keys are available as properties directly on `Con
 | `OperationKey` | call site <br/> (if code specifies it) |pass `new`&nbsp;`Context("someOperationKey")` into the Execute call | `null` |Indicate _where_ the policy in use<br/><br/>Used by `CachePolicy` as the cache key for the execution |
 | `CorrelationId` | an individual execution | not user-settable |a unique guid | Uniquely correlate logs/ metrics for a single execution|
 
-### Changes between Polly &lt;v6 and >=v6 
+## Changes between Polly &lt;v6 and >=v6
 
 `OperationKey` was named `ExecutionKey` [prior to v6](https://github.com/App-vNext/Polly/issues/426).
 
 `CorrelationId` was named `ExecutionGuid` [prior to v6](https://github.com/App-vNext/Polly/issues/426).
-
 
 ## Example: Using pre-defined keys
 
@@ -58,7 +59,7 @@ var policy = Policy
 // Identify call sites with an OperationKey, by passing in a Context
 var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails"));
 
-// "MyDataAccessPolicy" -> context.PolicyKey 
+// "MyDataAccessPolicy" -> context.PolicyKey
 // "GetCustomerDetails" -> context.OperationKey
 
 ```
@@ -67,12 +68,16 @@ var customerDetails = policy.Execute(myDelegate, new Context("GetCustomerDetails
 
 `Context` [has](https://github.com/App-vNext/Polly/blob/02bc9cfe8f0d04ea34c29c0168e1eaed7455ca80/src/Polly.Shared/Context.Dictionary.cs#L11) full `Dictionary<string, object>` semantics.  You can set data on an instance of `Context`
 
-    var context = new Polly.Context();
-    context["MyCustomData"] = foo;
+```csharp
+var context = new Polly.Context();
+context["MyCustomData"] = foo;
+```
 
 and get it back later anywhere `context` is available - within an `onRetry` hook, within the delegate executed through the policy, after policy execution:
 
-    var myFooFromElsewhere = context["MyCustomData"];
+```csharp
+var myFooFromElsewhere = context["MyCustomData"];
+``````
 
 ## Example: Pass information into an execution to enrich logging
 
@@ -95,7 +100,7 @@ An example call site could pass in extra information (abbreviated example code):
 public class EntityDataAccess<T>
 {
     private IAsyncPolicy Policy { get; }
-    
+
     public EntityDataAccess(IAsyncPolicy policy) { Policy = policy; }
 
     public async T GetAsync(int id)
@@ -109,7 +114,6 @@ public class EntityDataAccess<T>
     }
 }
 ```
-
 
 ## Example: Varying the `ILogger` used within an `onRetry` delegate
 

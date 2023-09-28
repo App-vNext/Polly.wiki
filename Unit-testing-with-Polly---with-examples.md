@@ -1,12 +1,16 @@
+# Unit testing with Polly - with examples
+
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 How to approach unit-testing code wrapped in Polly policies depends what you are aiming to test.
 
 _This page provides a longer version of our [main unit-testing page](Unit-testing-with-Polly), adding code examples._
 
-## [1] I want to unit-test what my code does, independent of Polly policies I apply 
+## [1] I want to unit-test what my code does, independent of Polly policies I apply
 
 **TL:DR; Polly's [`NoOpPolicy`](NoOp) allows you to stub out Polly, to test your code as if Polly were not in the mix. Use DI to provide policies to consuming classes; tests can then stub out Polly by injecting `NoOpPolicy` in place of real policies**.
 
-A common need is to test the logic of your system-under-test as if Polly were not part of the mix.  
+A common need is to test the logic of your system-under-test as if Polly were not part of the mix.
 
 Perhaps you have code modules for which you already had unit tests, including success and failure cases.  You then retro-fit Polly for resilience.  How does having the Polly policy in play affect your existing unit tests?  Do all the tests need adjusting?  How do I test what my code does without Polly 'interfering'?
 
@@ -15,6 +19,7 @@ Equally, when you include Polly from the outset of a project, it can still make 
 ### Use DI to separate policy creation from policy usage
 
 A simple strategy uses dependency injection, so that creating the policy is outside the system-under-test:
+
 ```csharp
 public class Repository<T> : IRepository<T> {
     public Repository(IAsyncPolicy policy, /* other constructor params */)
@@ -31,8 +36,7 @@ public class Repository<T> : IRepository<T> {
 }
 ```
 
-
-For tests where you want to remove Polly from the mix, you can then inject `NoOpPolicy` rather than the policies you use in production.  
+For tests where you want to remove Polly from the mix, you can then inject `NoOpPolicy` rather than the policies you use in production.
 
 ```csharp
 var repoToTestWithNoPolly = new Repository<Foo>(Policy.NoOpAsync(), ...);
@@ -60,7 +64,7 @@ mockPolicy.Verify(p => p.ExecuteAsync(It.IsAny<Func<Task<Foo>>>()));
 
 ### Use PolicyRegistry with DI, to work with policy collections
 
-The above example was intentionally the simplest possible to demonstrate providing policies by DI, and using `NoOpPolicy` or mocks to stub out Polly.  However, injecting `IAsyncPolicy policy` directly is too simplistic for many scenarios.  
+The above example was intentionally the simplest possible to demonstrate providing policies by DI, and using `NoOpPolicy` or mocks to stub out Polly.  However, injecting `IAsyncPolicy policy` directly is too simplistic for many scenarios.
 
 If `IAsyncPolicy policy` will be resolved from a DI container, this can imply you only have one registration of `IAsyncPolicy` for the whole application. (This would be the case for example with .NET Core's in-built DI.)  For real-world applications using Polly in multiple areas, this is unrealistic - you typically need different resilience strategies for multiple external systems.
 
@@ -111,7 +115,7 @@ var repoWithMockPolicy = new Repository<T>(registryReturningMockPolicy, ...);
 
 ### Use a policy factory, if you generate policies dynamically
 
-Some applications have a requirement to update policies dynamically at run-time, for example to respond to changes in external configuration.  One approach to this is to [have changes in configuration push updates to a PolicyRegistry](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running). If you use that approach, testing patterns for the code consuming policies would follow the strategies with PolicyRegistry above.  
+Some applications have a requirement to update policies dynamically at run-time, for example to respond to changes in external configuration.  One approach to this is to [have changes in configuration push updates to a PolicyRegistry](https://github.com/App-vNext/Polly/wiki/Dynamic-reconfiguration-during-running). If you use that approach, testing patterns for the code consuming policies would follow the strategies with PolicyRegistry above.
 
 You may alternatively have code which generates policies dynamically each time they are needed, at run-time.  If taking this approach, we recommend extracting the policy-generation logic as a _policy factory_:
 
@@ -178,7 +182,7 @@ public PolicyRegistry<string> ConfigureResiliencePolicies()
 {
     return new PolicyRegistry {
         { "MyRepositoryPolicy", Policy.Handle<TimeoutException>().Retry(1); },
-        // ... and other policies for elsewhere round the app 
+        // ... and other policies for elsewhere round the app
     };
 }
 ```
@@ -209,7 +213,7 @@ public async Task When_db_get_throws_single_TimeoutException_Then_policy_handles
 }
 ```
 
-This style of test can be useful if you want tests that the policies you have configured do handle particular faults in a certain way.  The tests can also have regression value: if somebody changes the resilience configuration, the test fails.  
+This style of test can be useful if you want tests that the policies you have configured do handle particular faults in a certain way.  The tests can also have regression value: if somebody changes the resilience configuration, the test fails.
 
 ### [2b] Test policies with unit-tests, independent of consuming code
 
@@ -219,7 +223,7 @@ With policy creation separated from policy consumption (as described in section 
 public async Task MyRepositoryPolicy_handles_single_TimeoutException()
 {
     // Arrange - registry
-    var registry = ConfigureResiliencePolicies(); 
+    var registry = ConfigureResiliencePolicies();
     var policy = registry.Get<IAsyncPolicy>("MyRepositoryPolicy");
 
     // Act
@@ -242,7 +246,7 @@ _Note:_ With either [2a] or [2b], it is easy to stray towards recreating Polly's
 
 You may want to test how your code reacts to results or faults returned by an execution through Polly.  For instance, you may want to test how your code reacts if, despite resilience strategies, the execution eventually fails.
 
-Polly policies all fulfil [execution interfaces](Polly-and-interfaces) (`ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>`). These interfaces describe the `.Execute/Async()` overloads available on policies.  
+Polly policies all fulfil [execution interfaces](Polly-and-interfaces) (`ISyncPolicy`, `ISyncPolicy<TResult>`, `IAsyncPolicy` and `IAsyncPolicy<TResult>`). These interfaces describe the `.Execute/Async()` overloads available on policies.
 
 You can configure these methods on a mock policy, to return or throw faults you want to simulate. Let's expand the `Repository<T>` example:
 
@@ -250,8 +254,8 @@ You can configure these methods on a mock policy, to return or throw faults you 
 public class Repository<T> : IRepository<T> {
     /* elided - private variables to store params */
 
-    public Repository(IReadOnlyPolicyRegistry<string> policyRegistry, 
-        IUnderlyingDatabase db, 
+    public Repository(IReadOnlyPolicyRegistry<string> policyRegistry,
+        IUnderlyingDatabase db,
         ILogger<IRepository<T>> logger)
     {
         /* elided - assign params to private variables */
@@ -297,8 +301,7 @@ public async Task When_execution_eventually_fails_Then_logs()
 }
 ```
 
-If using the `policy.ExecuteAndCapture/Async(...)` methods, the return types `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.   
-
+If using the `policy.ExecuteAndCapture/Async(...)` methods, the return types `PolicyResult` and `PolicyResult<TResult>` have public factory methods, allowing you to mock `.ExecuteAndCapture(...)` overloads to return the `PolicyResult` of your choice.
 
 ## [4] I want to unit-test that the Polly policies I apply actually do what they say on the tin
 
@@ -306,7 +309,7 @@ If using the `policy.ExecuteAndCapture/Async(...)` methods, the return types `Po
 
 An understandable desire when introducing Polly to a project is to want to check the Polly policy does what it says on the tin.  If I configure `Policy.Handle<FooException>().Retry(3)`, it would be nice to check it really works, right?
 
-Writing unit-tests to verify that Polly works can be a very valuable way to explore and understand what Polly does.  But,  to allow you to concentrate on delivering your business value rather than reinventing Polly's test wheel, keep in mind that the Polly codebase tests its own operation extensively.  (As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/master/src/Polly.Specs).)  
+Writing unit-tests to verify that Polly works can be a very valuable way to explore and understand what Polly does.  But,  to allow you to concentrate on delivering your business value rather than reinventing Polly's test wheel, keep in mind that the Polly codebase tests its own operation extensively.  (As at Polly v6.0, the Polly codebase has [around 1700 tests per target framework](https://github.com/App-vNext/Polly/tree/7.2.4/src/Polly.Specs).)
 
 You can also explore and run the [Polly-samples](https://github.com/App-vNext/Polly-Samples) to see policies working individually, and in combination.
 

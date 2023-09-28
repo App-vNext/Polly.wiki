@@ -1,3 +1,7 @@
+# Git Workflow
+
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 The general process for working with Polly is:
 
 1. [Fork](http://help.github.com/forking/) on GitHub
@@ -5,7 +9,7 @@ The general process for working with Polly is:
 1. Clone your fork locally
 1. Configure the upstream repo (`git remote add upstream git://github.com/App-vNext/Polly`)
 1. Switch to the default branch (e.g. main, using `git checkout main`)
-1. Create a local branch from that (`git checkout -b myBranch`). 
+1. Create a local branch from that (`git checkout -b myBranch`).
 1. Work on your feature
 1. Rebase if required (see below)
 1. Push the branch up to GitHub (`git push origin myBranch`)

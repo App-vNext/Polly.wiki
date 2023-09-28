@@ -1,31 +1,32 @@
 # Cache (v5.4.0 onwards)
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Purpose
 
 To provide results from cache where available.
 
-## Premise: 'Some proportion of requests may be similar' 
+## Premise: 'Some proportion of requests may be similar'
 
-The Polly `CachePolicy` is an implementation of read-through cache, also known as the [cache-aside pattern](https://msdn.microsoft.com/en-us/library/dn589799.aspx).  Providing results from cache where possible reduces overall call duration and can reduce network traffic.  
+The Polly `CachePolicy` is an implementation of read-through cache, also known as the [cache-aside pattern](https://msdn.microsoft.com/en-us/library/dn589799.aspx).  Providing results from cache where possible reduces overall call duration and can reduce network traffic.
 
 Retrieving a result from an in-memory cache can eliminate a downstream call entirely.  A distributed cache can be used to provide a shared cache across upstream nodes; to retrieve values from a nearer-by network resource than the underlying called system might be; or where caching requirements exceed in-memory storage.
 
 ## Working with CacheProviders
 
 Polly `CachePolicy` operates in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation.
- 
-The following existing implementations are available via separate nuget packages: 
+
+The following existing implementations are available via separate nuget packages:
 
 | Package  | Description | Supported targets|
 | :------------ |:------------- |------------- |
 | `Polly.Caching.Memory`<br/><sub>([nuget for Polly >=6.0.1](https://www.nuget.org/packages/Polly.Caching.Memory)&nbsp;;&nbsp;[nuget for Polly <=5.9.0](https://www.nuget.org/packages/Polly.Caching.MemoryCache)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.MemoryCache))</sub>|An in-memory cache implementation using the standard .NET Framework / .NET Core `MemoryCache` providers. | .NET 4.0<br/>.NET 4.5<br/>.NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)<br/>.NET&nbsp;Standard&nbsp;2.0|
 |`Polly.Caching.Distributed`<br/><sub>([nuget](https://www.nuget.org/packages/Polly.Caching.Distributed)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.IDistributedCache))</sub> | Supports any implementation of  .NET Core's [`IDistributedCache`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.caching.distributed.idistributedcache), including the [Redis implementation and SQL-server-based implementations that Microsoft provides](https://docs.microsoft.com/en-us/aspnet/core/performance/caching/distributed). | .NET&nbsp;Standard&nbsp;1.1 (supports .NET&nbsp;Core and Xamarin)<br/>.NET&nbsp;Standard&nbsp;2.0|
 
-
 Use the below compatibility grid to select the correct version of cache providers to use with your version of Polly:
 
 | Version of Polly | Version of above cache providers to use |
-| --- | --- | 
+| --- | --- |
 | to V6 | v2 |
 | v7 onwards | v3 onwards |
 
@@ -35,12 +36,12 @@ New cache providers can also be implemented against the [easy to fulfil `ISyncCa
 
 + The cache key to use is determined according to the supplied (or default) cache key strategy.
 + Where the cache holds a value under the corresponding key:
-  - the delegate passed to `.Execute(...)` or similar is not called
-  - the value from cache is returned instead.
+  + the delegate passed to `.Execute(...)` or similar is not called
+  + the value from cache is returned instead.
 + Where the cache does not hold a result under the corresponding key:
-  - the delegate passed to `.Execute(...)` or similar is called as usual
-  - the retrieved value is put in the cache, using the configured time-to-live strategy
-  - the retrieved value is returned.  
+  + the delegate passed to `.Execute(...)` or similar is called as usual
+  + the retrieved value is put in the cache, using the configured time-to-live strategy
+  + the retrieved value is returned.
 
 ## Syntax
 
@@ -56,7 +57,7 @@ CachePolicy cache = Policy
               [, Action<Context, string> onCacheGet
                , Action<Context, string> onCacheMiss
                , Action<Context, string> onCachePut
-               , Action<Context, string, Exception> onCacheGetError 
+               , Action<Context, string, Exception> onCacheGetError
                , Action<Context, string, Exception> onCachePutError]
            );
 
@@ -69,7 +70,7 @@ CachePolicy cache = Policy
               [, Action<Context, string> onCacheGet
                , Action<Context, string> onCacheMiss
                , Action<Context, string> onCachePut
-               , Action<Context, string, Exception> onCacheGetError 
+               , Action<Context, string, Exception> onCacheGetError
                , Action<Context, string, Exception> onCachePutError]
            );
 
@@ -89,7 +90,7 @@ Like any other policy, a CachePolicy may be re-used across multiple call sites. 
 TResult result = await cachePolicy.ExecuteAsync(context => getFoo(), new Context("FooKey"));
 ```
 
-The above pattern assumes you are using the [default CacheKeyStrategy](#default-cachekeystrategy-if-none-specified).  
+The above pattern assumes you are using the [default CacheKeyStrategy](#default-cachekeystrategy-if-none-specified).
 
 You can also specify a [custom cache key strategy](#cachekeystrategy-optional) when configuring the policy, to vary this behaviour.
 
@@ -97,7 +98,7 @@ You can also specify a [custom cache key strategy](#cachekeystrategy-optional) w
 
 ### cacheProvider
 
-`cacheProvider`: The underlying cache provider to use.  
+`cacheProvider`: The underlying cache provider to use.
 
 `CachePolicy` must be used in conjunction with an `ISyncCacheProvider` or `IAsyncCacheProvider` implementation: existing providers are available via Nuget (see above) or you may implement your own.
 
@@ -107,9 +108,9 @@ The same `cacheProvider` and serializer instances may be used across multiple ca
 
 ### ttl
 
-`TimeSpan ttl`: Time-to-live (ttl) for the cache item, as a relative, non-sliding duration from the moment the item is put in the cache.  
+`TimeSpan ttl`: Time-to-live (ttl) for the cache item, as a relative, non-sliding duration from the moment the item is put in the cache.
 
-For example, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should consider the item valid for 5 minutes. 
+For example, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should consider the item valid for 5 minutes.
 
 ### ttlStrategy (alternative to ttl above)
 
@@ -125,11 +126,11 @@ For example, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should 
 
 #### SlidingTtl
 
-`SlidingTtl(TimeSpan slidingTtl)`: indicates that the `cacheProvider` should treat the cached item as having a sliding ttl of the specified timespan.  For instance, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should consider the item valid for a further 5 minutes, each time the cache item is touched. 
+`SlidingTtl(TimeSpan slidingTtl)`: indicates that the `cacheProvider` should treat the cached item as having a sliding ttl of the specified timespan.  For instance, if `TimeSpan.FromMinutes(5)` is passed, the `cacheProvider` should consider the item valid for a further 5 minutes, each time the cache item is touched.
 
 #### ContextualTtl
 
-`ContextualTtl`: specifies that the execution should take the `ttl` from a property on the `Context` passed to execution, `context[ContextualTtl.TimeSpanKey]`.  
+`ContextualTtl`: specifies that the execution should take the `ttl` from a property on the `Context` passed to execution, `context[ContextualTtl.TimeSpanKey]`.
 
 This allows you to define a central cache policy that will use varying ttls in different call sites, by placing the desired ttl on Polly's execution context.  For example:
 
@@ -140,7 +141,7 @@ context[ContextualTtl.SlidingExpirationKey] = true; // if desired; if not set, f
 
 #### ResultTtl
 
-`ResultTtl`: specifies a function that will be used to calculate the `ttl` based on the `TResult` item to be cached.  This is useful in any scenario where the result indicates (perhaps via a header) how long the result should be cached for.  An example can be where a call obtains an authorisation token and the call result also tells you how long that token is valid. 
+`ResultTtl`: specifies a function that will be used to calculate the `ttl` based on the `TResult` item to be cached.  This is useful in any scenario where the result indicates (perhaps via a header) how long the result should be cached for.  An example can be where a call obtains an authorisation token and the call result also tells you how long that token is valid.
 
 `ResultTtl(Func<TResult, Ttl>)`: specifies a function to calculate the Ttl based on the `TResult` item being cached.
 
@@ -152,14 +153,14 @@ If no `cacheKeyStrategy` is specified, the cache key to use is taken as the `Ope
 
 `TResult result = await cache.ExecuteAsync(async context => await getFooAsync(), new Context("FooKey")); // "FooKey" is the cache key to use in this execution.`
 
-If `context.OperationKey` is not specified (no `Context` is passed to the execution, or `context.OperationKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called. 
+If `context.OperationKey` is not specified (no `Context` is passed to the execution, or `context.OperationKey` is not set), caching behaviour is ignored, and the underlying delegate passed to `.Execute(...)` (or similar) is called.
 
 _Prior v6, `OperationKey` was named `ExecutionKey`_.
 
 ### cacheKeyStrategy (optional)
 
 `Func<Context, string> cacheKeyStrategy`: allows the specification of a custom strategy for using a more specific cache key in the execution.  For instance, to cache items obtained through the execution by some guid:
-     
+
 ```csharp
 // configuration
 CachePolicy cache = Policy.CacheAsync(cacheProvider, TimeSpan.FromMinutes(5), context => context.OperationKey + context["guid"]);
@@ -169,24 +170,23 @@ Guid guid = ... // from somewhere
 Context policyExecutionContext = new Context("GetResource-");
 policyExecutionContext["guid"] = guid.ToString();
 TResult result = await cache.ExecuteAsync(async context => await getResourceAsync(guid), policyExecutionContext); // "Resource-SomeGuid" is the key used in this execution, if guid == SomeGuid.
-```    
+```
 
 `ICacheKeyStrategy cacheKeyStrategy`: is available as a parameter in some overloads, for more complex funcs.
 
 ## Working with serializers
 
-Some cache providers (such as Redis) store items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types to those.  
- 
-The following existing serializers are available for use with Polly policies: 
+Some cache providers (such as Redis) store items as specific types (eg `string` or `byte[]`), requiring you to serialize more complex types to those.
 
-| Package  | Description | 
+The following existing serializers are available for use with Polly policies:
+
+| Package  | Description |
 | :------------ |:------------- |
-| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](https://nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. | 
+| `Polly.Caching.Serialization.Json`<br/><sub>([nuget](https://nuget.org/packages/Polly.Caching.Serialization.Json)&nbsp;;&nbsp;[github and doco](https://github.com/App-vNext/Polly.Caching.Serialization.Json))</sub>|A [Newtonsoft.Json](https://www.nuget.org/packages/Newtonsoft.Json/)-based serializer for serializing any type to JSON string. |
 
-[See here](Implementing-cache-serializers#using-a-serializer-with-the-polly-cachepolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).  
+[See here](Implementing-cache-serializers#using-a-serializer-with-the-polly-cachepolicy) for notes on using serializers with Polly `CachePolicy`.  New serializers are also [easy to implement](Implementing-cache-serializers).
 
 ## Interacting with policy operation
-
 
 ### onCacheGet
 
@@ -200,7 +200,7 @@ An optional `onCacheMiss` delegate allows specific code to be executed (for exam
 
 An optional `onCachePut` delegate allows specific code to be executed (for example for logging), after a value has been put to the cache.
 
-### onCacheError 
+### onCacheError
 
 An optional `onCacheError` delegate allows specific code to be executed (for example for logging), if any call to the underlying `cacheProvider` throws an exception.  If the `onCacheError` delegate is configured, it is used for both `onCacheGetError` and `onCachePutError`.
 
@@ -221,8 +221,8 @@ All delegates above take as input parameters the execution `Context` and the `st
 No exceptions due to caching operations are thrown. If the underlying `cacheProvider` throws an exception during a cache operation:
 
 + the exception is passed to the relevant `onCacheError`, `onCacheGetError` or `onCachePutError` delegate, if configured.
-+ the execution continues.  For example, if the underlying `cacheProvider` throws while checking if the cache contained a value for the given key, the execution treats this as a cache-miss, and calls the delegate passed to `.Execute(...)`.  
-  - In other words, the execution intentionally swallows the exception after having passed the exception to `onCacheError`, `onCacheGetError` or `onCachePutError` for (say) logging.  This is so that caching in itself can never bring the application down.  
++ the execution continues.  For example, if the underlying `cacheProvider` throws while checking if the cache contained a value for the given key, the execution treats this as a cache-miss, and calls the delegate passed to `.Execute(...)`.
+  + In other words, the execution intentionally swallows the exception after having passed the exception to `onCacheError`, `onCacheGetError` or `onCachePutError` for (say) logging.  This is so that caching in itself can never bring the application down.
 
 ## Usage recommendations
 
@@ -232,7 +232,7 @@ See [guidance on ordering the available policy types in a wrap](PolicyWrap#order
 
 ### `void` executions
 
-If an execution returning `void` is placed through a `CachePolicy`, caching operation is silently bypassed (there is no result to cache) rather than an exception thrown.  This allows for a `CachePolicy` to be included in a `PolicyWrap` which might sometimes be used for `TResult`-returning executions, sometimes for `void`-returning, without exceptions being thrown. 
+If an execution returning `void` is placed through a `CachePolicy`, caching operation is silently bypassed (there is no result to cache) rather than an exception thrown.  This allows for a `CachePolicy` to be included in a `PolicyWrap` which might sometimes be used for `TResult`-returning executions, sometimes for `void`-returning, without exceptions being thrown.
 
 ### Caching responses only selectively
 
@@ -243,18 +243,17 @@ This can be achieved by using a [`ResultTtl`](Cache#resultttl) strategy which re
 ```csharp
 Func<Context, HttpResponseMessage, Ttl> cacheOnly200OKfilter =
     (context, result) => new Ttl(
-        timeSpan: result.StatusCode == HttpStatusCode.OK ? TimeSpan.FromMinutes(5) : TimeSpan.Zero, 
+        timeSpan: result.StatusCode == HttpStatusCode.OK ? TimeSpan.FromMinutes(5) : TimeSpan.Zero,
         slidingExpiration: true
     );
 
-IAsyncPolicy<HttpResponseMessage> cacheOnly200OKpolicy = 
+IAsyncPolicy<HttpResponseMessage> cacheOnly200OKpolicy =
     Policy.CacheAsync<HttpResponseMessage>(
         cacheProvider: /* the cache provider you are using */,
         ttlStrategy: new ResultTtl(cacheOnly200OKfilter),
         onCacheError: /* whatever cache error logging */
     ); // (or other richer CacheAsync overload taking an ITtlStrategy ttlStrategy)
 ```
-    
 
 When the `ITtlStrategy` returns `TimeSpan.Zero`, the policy skips putting that item to the cache.
 
@@ -274,20 +273,20 @@ The internal operation of `CachePolicy` is thread-safe: multiple calls may safel
 
 ### Policy reuse
 
-`CachePolicy` instances may be re-used across multiple call sites.  
+`CachePolicy` instances may be re-used across multiple call sites.
 
 `cacheProvider` instances may be re-used across multiple `CachePolicy`s and call sites.
 
 Serializer instances may be re-used across multiple `CachePolicy`s and call sites.
 
-When reusing policies, use differing `OperationKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use differing `OperationKey` to specify cache key (if `DefaultCacheKeyStrategy` is used), and to distinguish different call-site usages within logging and metrics.
 
-# Implementing cache providers and serializers
+## Implementing cache providers and serializers
 
-## Cache providers
+### Cache providers
 
 See [Implementing new cache providers](Implementing-new-cache-providers)
 
-## Creating and using serializers
+### Creating and using serializers
 
 See [Implementing cache serializers](Implementing-cache-serializers)

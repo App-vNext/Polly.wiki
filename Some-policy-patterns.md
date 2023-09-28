@@ -1,16 +1,20 @@
-The examples below show some common Policy patterns and address queries which have arisen through github issues.  There are however many ways of using Polly - the examples are not intended to be prescriptive!  
+# Some policy patterns
+
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
+The examples below show some common Policy patterns and address queries which have arisen through github issues.  There are however many ways of using Polly - the examples are not intended to be prescriptive!
 
 Patterns on this page apply equally to .Execute(...) and .ExecuteAsync(...) variants
 
 ## Re-using retry instances
 
-A retry policy instance can safely be used for multiple calls.  Each call to `.Execute(...)` establishes new, independent underlying policy state.  
+A retry policy instance can safely be used for multiple calls.  Each call to `.Execute(...)` establishes new, independent underlying policy state.
 
 ``` csharp
 var retryPolicy = Policy.Handle<SomeException>().Retry(3);
 
 // Imagine Foo() encounters exceptions twice but succeeds on the third try ...
-retryPolicy.Execute(() => Foo()); 
+retryPolicy.Execute(() => Foo());
  // ... Bar() still gets a full three retries after the initial try.
 retryPolicy.Execute(() => Bar());
 ```
@@ -38,7 +42,7 @@ public class SubsystemGateway()
 
 ## Re-using circuit-breaker instances
 
-A circuit-breaker policy instance can be shared across multiple call sites.  This can be used to make all calls break in common if failure in one is likely to mean failure in another - for example they depend on availability of the same underlying subsystem.  
+A circuit-breaker policy instance can be shared across multiple call sites.  This can be used to make all calls break in common if failure in one is likely to mean failure in another - for example they depend on availability of the same underlying subsystem.
 
 In the below example, the shared circuit-breaker means if multiple CallA failures cause the circuit to break, CallB calls can use that knowledge and also fail fast while the circuit is broken.
 
@@ -62,7 +66,6 @@ public class SubsystemGateway()
 ```
 
 Choose when and when not to share circuit-breaker instances according to the pattern of failure you expect.
-
 
 ## Reusing policies and thread-safety
 

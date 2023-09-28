@@ -1,5 +1,7 @@
 # Retry
 
+> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+
 ## Syntax
 
 ```csharp
@@ -10,9 +12,9 @@ RetryPolicy retry = Policy
 
 The above example will create a retry policy which will retry up to three times if an action fails with an exception handled by the Policy.
 
-_For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see https://github.com/App-vNext/Polly#retry._
+_For full retry syntax and overloads (including retry-forever, wait-and-retry, and related variants), see <https://github.com/App-vNext/Polly/tree/7.2.4#retry>._
 
-_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see [readme](https://github.com/App-vNext/Polly/blob/master/README.md#asynchronous-support) and [wiki](Asynchronous-action-execution)._
+_Syntax examples given are sync; comparable async overloads exist for asynchronous operation: see [readme](https://github.com/App-vNext/Polly/tree/7.2.4#asynchronous-support) and [wiki](Asynchronous-action-execution)._
 
 ## How Polly Retry works
 
@@ -21,18 +23,17 @@ _Syntax examples given are sync; comparable async overloads exist for asynchrono
 When an action is executed through the policy:
 
 + The retry policy attempts the action passed in the `.Execute(…)` (or similar) delegate.
-  - If the action executes successfully, the return value (if relevant) is returned and the policy exits.
-  - If the action throws an unhandled exception, it is rethrown and the policy exits: no further tries are made.
+  + If the action executes successfully, the return value (if relevant) is returned and the policy exits.
+  + If the action throws an unhandled exception, it is rethrown and the policy exits: no further tries are made.
 + If the action throws a handled exception (or when handling faults: returns a handled fault), the policy:
-  - Counts the exception/fault
-  - Checks whether another retry is permitted.  
-    * If not, the exception is rethrown (/the fault is returned) and the policy terminates.
-    * If another try is permitted, the policy:
-      - for wait-and-retry policies, calculates the duration to wait from the supplied sleep duration configuration
-      - raises the onRetry delegate (if configured)
-      - for wait-and-retry policies, waits for the calculated duration.
-      - Returns to the beginning of the cycle, to retry executing the action again.
-
+  + Counts the exception/fault
+  + Checks whether another retry is permitted.
+    + If not, the exception is rethrown (/the fault is returned) and the policy terminates.
+    + If another try is permitted, the policy:
+      + for wait-and-retry policies, calculates the duration to wait from the supplied sleep duration configuration
+      + raises the onRetry delegate (if configured)
+      + for wait-and-retry policies, waits for the calculated duration.
+      + Returns to the beginning of the cycle, to retry executing the action again.
 
 ## Overall number of attempts
 
@@ -53,9 +54,10 @@ An optional `onRetry` or `onRetryAsync` delegate and be configured on many polic
 
 `Exception`: the exception which triggered a retry, for retry policies which handle only exceptions and not also result values
 
-_or_
+or:
 
 `DelegateResult<TResult>`: the result of the preceding execution, which triggered a retry, for retry policies handling exceptions and/or results:
+
 + `DelegateResult<TResult>.Exception` will contain the exception which triggered a retry, if a handled exception triggered the retry; else `null`
 + `DelegateResult<TResult>.Result` will contain the handled result value which triggered a retry, if a handled result triggered a retry; else `default(TResult)`
 
@@ -69,7 +71,7 @@ The [unique execution context](Keys-and-Context-Data) travelling with this execu
 
 ### sleepDurationProvider
 
-Some WaitAndRetry policies take a `sleepDurationProvider` as a function to provide the duration to wait for a particular retry attempt.  
+Some WaitAndRetry policies take a `sleepDurationProvider` as a function to provide the duration to wait for a particular retry attempt.
 
 All versions of `sleepDurationProvider` have a return parameter `TimeSpan`, the time to wait before making the next retry.
 
@@ -104,8 +106,8 @@ or by calculation:
 ```csharp
 Policy
   .Handle<SomeExceptionType>()
-  .WaitAndRetry(3, retryAttempt => 
-    TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)) 
+  .WaitAndRetry(3, retryAttempt =>
+    TimeSpan.FromSeconds(Math.Pow(2, retryAttempt))
   );
 ```
 
@@ -126,9 +128,9 @@ For occasionally tweaking parameters of policies which otherwise remain fairly c
 
 ## RetryAfter: When the response specifies how long to wait
 
-Some systems specify how long to wait before retrying as part of the fault response returned.  This is typically expressed as a [`Retry-After` header](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.37) with a 429 response code.  
+Some systems specify how long to wait before retrying as part of the fault response returned.  This is typically expressed as a [`Retry-After` header](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.37) with a 429 response code.
 
-This can be handled by using `WaitAndRetry/Forever/Async(...)` overloads where the `sleepDurationProvider` takes the handled fault/exception as an input parameter ([example overload](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615-L616); [discussion and sample code](https://github.com/App-vNext/Polly/issues/414)). 
+This can be handled by using `WaitAndRetry/Forever/Async(...)` overloads where the `sleepDurationProvider` takes the handled fault/exception as an input parameter ([example overload](https://github.com/App-vNext/Polly/blob/9c133b6303ca70d2879fddf16fb201c209eb6fd2/src/Polly.Shared/Retry/RetryTResultSyntaxAsync.cs#L615-L616); [discussion and sample code](https://github.com/App-vNext/Polly/issues/414)).
 
 Some SDKs wrap RetryAfter in custom responses or exceptions: for example, the underlying Azure CosmosDB architecture (and RESTful api) [sends a 429 response code (too many requests) with a `x-ms-retry-after-ms` header](https://docs.microsoft.com/en-us/azure/cosmos-db/performance-tips#429), but the Azure client SDK expresses this back to calling code by throwing a [DocumentClientException with RetryAfter property](https://docs.microsoft.com/en-us/dotnet/api/microsoft.azure.documents.documentclientexception.retryafter?view=azure-dotnet#Microsoft_Azure_Documents_DocumentClientException_RetryAfter).  The same overloads can be used to handle these.  For the CosmosDB case with Azure client SDK, some [example code is here](https://github.com/App-vNext/Polly/issues/247#issuecomment-438335852).
 
@@ -138,11 +140,11 @@ A retry policy can be used to maintain authorisation against a third-party syste
 
 ```csharp
 var authorisationEnsuringPolicy = Policy
-    .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.Unauthorized) 
+    .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.Unauthorized)
     .RetryAsync(
-       retryCount: 1, // Consider how many retries. If auth lapses and you have valid credentials, one should be enough; too many tries can cause some auth systems to block or throttle the caller. 
-       onRetryAsync: async (outcome, retryNumber, context) => FooRefreshAuthorizationAsync(context), 
-      /* more configuration */); 
+       retryCount: 1, // Consider how many retries. If auth lapses and you have valid credentials, one should be enough; too many tries can cause some auth systems to block or throttle the caller.
+       onRetryAsync: async (outcome, retryNumber, context) => FooRefreshAuthorizationAsync(context),
+      /* more configuration */);
 
 var response = authorisationEnsuringPolicy.ExecuteAsync(context => DoSomethingThatRequiresAuthorization(context), cancellationToken);
 ```
