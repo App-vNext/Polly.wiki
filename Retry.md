@@ -149,7 +149,7 @@ var authorisationEnsuringPolicy = Policy
 var response = authorisationEnsuringPolicy.ExecuteAsync(context => DoSomethingThatRequiresAuthorization(context), cancellationToken);
 ```
 
-The `FooRefreshAuthorizationAsync(...)` method can obtain a new authorization token and pass it to the delegate executed through the policy using `Polly.Context`.  For a worked example, see [Jerrie Pelser's blog: Refresh a Google Access Token with Polly](https://www.jerriepelser.com/blog/refresh-google-access-token-with-polly/).
+The `FooRefreshAuthorizationAsync(...)` method can obtain a new authorization token and pass it to the delegate executed through the policy using `Polly.Context`.  For a worked example, see [Jerrie Pelser's blog: Refresh a Google Access Token with Polly](https://web.archive.org/web/20230127073358/https://www.jerriepelser.com/blog/refresh-google-access-token-with-polly/).
 
 If you wish to combine retry-for-reauthentication (as above) with retry-for-transient-faults, each retry policy can be expressed separately, and then combined with [`PolicyWrap`](PolicyWrap).
 
