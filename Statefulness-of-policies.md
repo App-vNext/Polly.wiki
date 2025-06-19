@@ -1,6 +1,7 @@
 # Statefulness of policies
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 All Polly policy instances are thread-safe to use at multiple call sites and for concurrent calls.
 

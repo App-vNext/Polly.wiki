@@ -1,6 +1,7 @@
 # Unit testing with Polly
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 _This page is a concise_ conceptual _overview of different unit-testing approaches you may take with Polly.  This page also exists in a [longer version with worked examples](Unit-testing-with-Polly---with-examples)_
 

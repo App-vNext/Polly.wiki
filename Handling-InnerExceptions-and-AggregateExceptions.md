@@ -1,6 +1,7 @@
 # Handling InnerExceptions and AggregateExceptions
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 Polly v5.6.0 adds new syntax to natively handle `InnerException`s, both of ordinary exceptions and of `AggregateException`.
 

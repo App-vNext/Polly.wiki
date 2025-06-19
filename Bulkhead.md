@@ -1,6 +1,7 @@
 # Bulkhead isolation policy (v5.0 onwards)
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 ## Purpose
 
@@ -45,9 +46,9 @@ Throws:
 
 ## Operation
 
-A useful way to envisage the policy is that separate bulkheads place calls into separate thread pools of the defined size.  
+A useful way to envisage the policy is that separate bulkheads place calls into separate thread pools of the defined size.
 
-This is not however the implementation.  Instead, as Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  Thus, a bulkhead policy is a simple parallelism throttle.  
+This is not however the implementation.  Instead, as Hystrix, the bulkhead is implemented as a **max parallelization semaphore** on actions through the bulkhead.  Thus, a bulkhead policy is a simple parallelism throttle.
 
 When a call is placed, the bulkhead policy:
 
@@ -60,7 +61,7 @@ The policy itself does not place calls onto threads; it assumes upstream systems
 
 ### What is the point of the 'queue'?
 
-The bulkhead's primary goal is to act like nightclub bouncer: to ensure that the maximum capacity of the 'club' inside is never exceeded.  At the same time, just as for a nightclub bouncer, a secondary goal is to ensure the inside of the club is always at maximum utilisation.  
+The bulkhead's primary goal is to act like nightclub bouncer: to ensure that the maximum capacity of the 'club' inside is never exceeded.  At the same time, just as for a nightclub bouncer, a secondary goal is to ensure the inside of the club is always at maximum utilisation.
 
 To achieve this, it can make sense to have a queue of 'ready punters' (on the pavement outside the nightclub, if you like), waiting to take execution slots within the bulkhead as soon as one becomes free.  This is the `maxQueuingActions`.
 
@@ -74,7 +75,7 @@ An instance of BulkheadPolicy maintains internal state of the number of operatio
 
 ### OnBulkheadRejected
 
-An optional `onBulkheadRejected` / `onBulkheadRejectedAsync` delegate allows specific code to be executed (for example for logging) when the bulkhead rejects an execution.  
+An optional `onBulkheadRejected` / `onBulkheadRejectedAsync` delegate allows specific code to be executed (for example for logging) when the bulkhead rejects an execution.
 
 ### State
 
@@ -91,7 +92,7 @@ _Note_: Code such as this is not necessary:
 if (bulkhead.BulkheadAvailableCount + bulkhead.QueueAvailableCount > 0)
 {
    bulkhead.Execute(...); // place call
-} 
+}
 ```
 
 It is sufficient to place the call `bulkhead.Execute(...)`, and the bulkhead will decide for itself whether the action can be executed or queued.  In addition, users should be clear that the above code does not guarantee the bulkhead will not block the execution: in a highly concurrent environment, state could change between evaluating the if condition and executing the action. However, a code pattern such as above can be used to reduce the number of `BulkheadRejectedException`s thrown while the bulkhead is at capacity, if this is a performance concern.
@@ -112,9 +113,9 @@ The capacity to set for a bulkhead will depend critically on:
 
 The recommended approach for configuring bulkhead capacity is to **configure based on load/saturation-testing in or on a replica of your production environment**.
 
-It is important however _not_ to set the bulkhead capacity for an individual operation near the peak manageable load, as if that process was running in isolation.  Setting the bulkhead capacity at this level would provide no protection for other processes running simultaneously: the first process would have been permitted (when it faults) precisely to saturate all available resource, degrading other processes.  
+It is important however _not_ to set the bulkhead capacity for an individual operation near the peak manageable load, as if that process was running in isolation.  Setting the bulkhead capacity at this level would provide no protection for other processes running simultaneously: the first process would have been permitted (when it faults) precisely to saturate all available resource, degrading other processes.
 
-If your orientation is for **maximum resilience at high volumes**, and adequate automated horizontal scaling to support this is available, an application running four customer-critical processes, _all expected to run simultaneously at load_, might, for example, allocate bulkheads restricting these to _less_ than a quarter of the host's capacity for each process in isolation.   Such a **_stability_-orientation** _prefers_ to trigger horizontal scaling - to reduce overall latency for customers by preserving the health of underlying individual hosts.  
+If your orientation is for **maximum resilience at high volumes**, and adequate automated horizontal scaling to support this is available, an application running four customer-critical processes, _all expected to run simultaneously at load_, might, for example, allocate bulkheads restricting these to _less_ than a quarter of the host's capacity for each process in isolation.   Such a **_stability_-orientation** _prefers_ to trigger horizontal scaling - to reduce overall latency for customers by preserving the health of underlying individual hosts.
 
 Alternatively, you may have an orientation seeking to trade or contain the cost of horizontal scaling, for slightly greater risk, by not restricting each bulkhead capacity quite as severely as the divide-by-four example above suggests, or by **_sharing_ a bulkhead** across calls.  _Sharing_ a `BulkheadPolicy` instance across calls allows the group of calls to share the capacity: this can provide more flexibility (and more efficient use of resource) if the different calls can be expected, for example, to have different peak hours, at the expense that one stream of calls has more potential to degrade others.
 
@@ -129,20 +130,20 @@ For **async** operations governing **I/O bound work**, the picture is more nuanc
 This is a feature where we expect users' individual configurations to vary according to the actions they are governing: to help other users, we would be interested to hear your stories.
 
 ### Configuring maxQueuingActions
-  
-`maxQueuingActions` provides flexibility by allowing you to limit parallelization, but not immediately reject executions.  It also helps maximise throughput by providing for next actions to be ready-and-waiting, as soon as a bulkhead execution slot becomes available.  
+
+`maxQueuingActions` provides flexibility by allowing you to limit parallelization, but not immediately reject executions.  It also helps maximise throughput by providing for next actions to be ready-and-waiting, as soon as a bulkhead execution slot becomes available.
 
 It is advisable however not to set `maxQueuingActions` high, for the following reasons:
 
 #### Synchronous case (CPU-bound work)
 
-In the (current) sync implementation, a queueing item will be blocking a thread.  For this reason, we recommend setting `maxQueuingActions` only at 0 or 1 in the current synchronous case.  
+In the (current) sync implementation, a queueing item will be blocking a thread.  For this reason, we recommend setting `maxQueuingActions` only at 0 or 1 in the current synchronous case.
 
 (Future releases of Polly may explore an alternative policy for scheduling synchronous work, such as a `SchedulerPolicy` which would schedule work on an underlying `TaskScheduler`.  This would allow sync work to 'queue' outside a bulkhead without occupying a thread, but probably requires a new syntax combining elements of the existing synchronous `Execute()` and async `ExecuteAsync()` overloads.)
 
 #### Asynchronous case (I/O-bound work)
 
-Ideal configuration may depend on the characteristics of the governed calls, and should be established through experiment.  
+Ideal configuration may depend on the characteristics of the governed calls, and should be established through experiment.
 
 For very low latency, high throughput calls, it may make sense to allow a slightly higher queue level, so that next actions are always immediately available to fill a bulkhead slot as it becomes available.  There is little point however in setting very high queue values: calls which queue of course experience higher latency while they wait for bulkhead slots to become available, so queue length should be set just enough to keep the bulkhead supplied at maximum throughput, while not introducing undue latency.  Primary focus should be on getting the main capacity of the bulkhead right, and then monitoring for reducing bulkhead capacity or rejected calls, as the trigger for horizontal scaling.
 
@@ -154,11 +155,11 @@ The internal operation of `BulkheadPolicy` is thread-safe: multiple calls may sa
 
 ### Policy reuse
 
-`BulkheadPolicy` instances may be re-used across multiple call sites.  
+`BulkheadPolicy` instances may be re-used across multiple call sites.
 
-When a bulkhead instance is re-used across call sites, the call sites _share the capacity of the bulkhead_ (allowing you to group actions into bulkheads), rather than each receiving a bulkhead of the given capacity.  
+When a bulkhead instance is re-used across call sites, the call sites _share the capacity of the bulkhead_ (allowing you to group actions into bulkheads), rather than each receiving a bulkhead of the given capacity.
 
-When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.  
+When reusing policies, use an `OperationKey` to distinguish different call-site usages within logging and metrics.
 
 ## Related projects
 

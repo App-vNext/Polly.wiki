@@ -1,6 +1,7 @@
 # Why does Polly offer both non-generic and generic policies?
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 **TL;DR** `Policy<TResult>` policies generic-typed to `TResult` enable compile-time type-binding and intellisense:
 

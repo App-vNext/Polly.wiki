@@ -1,6 +1,7 @@
 # Polly v7 breaking changes
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 [Polly v7](https://www.nuget.org/packages/Polly/7.0.0) contains the following breaking changes over v6.
 

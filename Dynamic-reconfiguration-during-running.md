@@ -1,6 +1,7 @@
 # Dynamic reconfiguration during running
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 A typical pattern with Polly is to configure policies once at startup, then apply those policies around the application where needed.
 

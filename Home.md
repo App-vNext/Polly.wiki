@@ -1,6 +1,7 @@
 # Welcome to the Polly wiki
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 This wiki will cover detailed information about Polly, as well as how to best contribute your awesome work.
 

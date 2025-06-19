@@ -1,7 +1,8 @@
 
 # What is `Polly.Context`?
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 An execution-scoped instance of the `Polly.Context` class travels with every execution through a Polly policy.
 

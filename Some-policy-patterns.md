@@ -1,6 +1,7 @@
 # Some policy patterns
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 The examples below show some common Policy patterns and address queries which have arisen through github issues.  There are however many ways of using Polly - the examples are not intended to be prescriptive!
 

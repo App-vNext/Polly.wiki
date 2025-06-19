@@ -1,6 +1,7 @@
 # Using Polly with HttpClient factory from ASPNET Core 2.1 onwards
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 **TL;DR** HttpClient factory in ASPNET Core 2.1 provides a way to pre-configure instances of `HttpClient` which apply Polly policies to every outgoing call (among other benefits).
 

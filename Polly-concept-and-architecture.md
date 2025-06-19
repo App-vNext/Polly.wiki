@@ -1,6 +1,7 @@
 # Polly concept and architecture
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 _This post provides a brief overview of the internal concept and architecture of Polly [as at v5.5.0](https://github.com/App-vNext/Polly/tree/5790df9c525b8c3f77229c511aac8e8267fa6bc5)._
 

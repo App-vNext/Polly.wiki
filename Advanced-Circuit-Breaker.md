@@ -1,6 +1,7 @@
 # The original CircuitBreaker
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 The original Polly `CircuitBreaker` takes the number of consecutive exceptions thrown as its indicator of the health of the underlying actions.  This remains highly effective in many scenarios, is easy to understand, and simple to configure.  We recommend it as the starting point for many situations.
 

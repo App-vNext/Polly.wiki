@@ -1,6 +1,7 @@
 # Avoiding cache repopulation request storms
 
-> ℹ️ This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
+> [!NOTE]
+> This documentation describes the previous Polly v7 API. If you are using the new v8 API, please refer to [pollydocs.org](https://www.pollydocs.org/).
 
 In high-throughput systems using caching, a concern can arise around request storms to repopulate expensive-to-create cached data.
 
